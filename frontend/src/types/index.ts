@@ -282,3 +282,123 @@ export interface IngestSubmitResponse {
   progress_percent: number;
   message: string;
 }
+
+export interface ContradictionPair {
+  claim_id_a: string;
+  claim_id_b: string;
+  subject_id: string;
+  subject_name?: string;
+  predicate: string;
+  object_id_a: string;
+  object_name_a?: string;
+  object_id_b: string;
+  object_name_b?: string;
+  polarity_a: Polarity;
+  polarity_b: Polarity;
+  temporal_scope_a?: string;
+  temporal_scope_b?: string;
+  evidence_quotes_a?: string[];
+  evidence_quotes_b?: string[];
+  documents_a?: string[];
+  documents_b?: string[];
+  contradiction_type: string;
+  explanation: string;
+}
+
+export interface BenchmarkOverview {
+  benchmark_id: string;
+  total_cases: number;
+  split_distribution: Record<string, number>;
+  category_distribution: Record<string, number>;
+}
+
+export interface MetricDetail {
+  name: string;
+  value: number;
+  numerator?: number;
+  denominator?: number;
+  sample_size?: number;
+  details?: Record<string, any>;
+}
+
+export interface ExperimentSummaryItem {
+  experiment_id: string;
+  status: string;
+  system_name?: string;
+  mode?: string;
+  split?: string;
+  total_cases: number;
+  completed_cases: number;
+  failed_cases: number;
+  duration_seconds: number;
+  reason?: string | null;
+  completed_at?: string | null;
+  resumption_instructions?: any;
+}
+
+export interface ExperimentDetails {
+  experiment_id: string;
+  status: string;
+  reason?: string | null;
+  resumption_instructions?: any;
+  summary: {
+    total_cases?: number;
+    completed_cases?: number;
+    duration_seconds?: number;
+    metrics?: Record<string, MetricDetail>;
+    split_breakdown?: {
+      dev?: { metrics?: Record<string, MetricDetail> };
+      test?: { metrics?: Record<string, MetricDetail> };
+    };
+    architectural_limitations?: Record<string, string>;
+    [key: string]: any;
+  };
+  metadata: Record<string, any>;
+  cases_evaluated: number;
+  results: Array<{
+    case_id: string;
+    question: string;
+    category: string;
+    difficulty: string;
+    split: string;
+    is_exact_match: boolean;
+    precision: number;
+    recall: number;
+    f1: number;
+    predicted_entities: string[];
+    expected_entities: string[];
+    latency_ms: number;
+    contradiction_detected: boolean;
+    abstained: boolean;
+    citations?: string[];
+    raw_response?: string;
+    metadata?: Record<string, any>;
+  }>;
+}
+
+export interface EvaluationSummaryData {
+  status: string;
+  human_study_status: string;
+  systems_evaluated: string[];
+  summaries: Record<string, any>;
+  incomplete_experiments: Array<{
+    experiment_id: string;
+    system_name: string;
+    reason?: string;
+    resumption_instructions?: any;
+  }>;
+  infrastructure_failures: Array<{
+    experiment_id: string;
+    system_name: string;
+    reason?: string;
+  }>;
+}
+
+export type NavigationTab =
+  | 'investigation'
+  | 'atlas'
+  | 'vault'
+  | 'radar'
+  | 'stress'
+  | 'bench'
+  | 'validation';

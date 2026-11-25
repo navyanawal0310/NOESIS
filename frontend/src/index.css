@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-graphite-950 text-neutral-200 font-sans;
+    @apply bg-obsidian-950 text-slate-200 font-sans antialiased;
     margin: 0;
     padding: 0;
     overflow-x: hidden;
@@ -13,16 +13,26 @@
 
 /* Custom scrollbars for high information density */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #121316;
+  background: #0b0d11;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2c3038;
-  border-radius: 3px;
+  background: #262c3d;
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f4550;
+  background: #424c64;
+}
+
+/* Cytoscape container styling */
+.cytoscape-canvas {
+  outline: none;
+}
+
+/* Tooltip & badge transitions */
+.transition-fast {
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }

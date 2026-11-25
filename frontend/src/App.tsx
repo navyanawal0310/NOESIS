@@ -1,15 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { Claim, Entity, HealthData, IngestionJob, LLMStatus, ReasoningResult, StructuredQueryPlan } from './types';
+import {
+  Claim,
+  Entity,
+  HealthData,
+  IngestionJob,
+  LLMStatus,
+  NavigationTab,
+  ReasoningResult,
+  StructuredQueryPlan,
+} from './types';
 import { api } from './services/api';
-import { Header } from './components/Header';
+import { NavigationSidebar } from './components/NavigationSidebar';
+import { TopHeader } from './components/TopHeader';
 import { InvestigationWorkspace } from './components/InvestigationWorkspace';
 import { KnowledgeGraphExplorer } from './components/KnowledgeGraphExplorer';
 import { SourceVault } from './components/SourceVault';
+import { ConflictRadar } from './components/ConflictRadar';
+import { StressLab } from './components/StressLab';
+import { ResearchBench } from './components/ResearchBench';
+import { ValidationCenter } from './components/ValidationCenter';
+import { EvidenceInspectorDrawer } from './components/EvidenceInspectorDrawer';
 import { EntityDetailModal } from './components/EntityDetailModal';
-import { ClaimDetailModal } from './components/ClaimDetailModal';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'workspace' | 'graph' | 'vault'>('workspace');
+  const [activeTab, setActiveTab] = useState<NavigationTab>('investigation');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [health, setHealth] = useState<HealthData | null>(null);
   const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null);
   const [entities, setEntities] = useState<Entity[]>([]);
@@ -17,26 +32,62 @@ export const App: React.FC = () => {
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
   const [vaultDocId, setVaultDocId] = useState<string | null>(null);
   const [activeJob, setActiveJob] = useState<IngestionJob | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [lastRefreshTimestamp, setLastRefreshTimestamp] = useState<number>(Date.now());
 
   const refreshAll = async () => {
+    setIsRefreshing(true);
     try {
-      const [h, ents] = await Promise.all([api.getHealth(), api.getEntities()]);
+      const [h, ents, llm] = await Promise.all([
+        api.getHealth(),
+        api.getEntities(),
+        api.getLLMStatus().catch(() => null),
+      ]);
       setHealth(h);
       setEntities(ents);
+      if (llm) setLlmStatus(llm);
       setLastRefreshTimestamp(Date.now());
     } catch (err) {
-      console.error('Error refreshing telemetry after ingestion:', err);
+      console.error('Error refreshing telemetry:', err);
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
   useEffect(() => {
-    // Initial telemetry fetch
     refreshAll();
-    api
-      .getLLMStatus()
-      .then((s) => setLlmStatus(s))
-      .catch((err) => console.error('LLM status fetch error:', err));
+  }, []);
+
+  // Keyboard shortcut navigation (1-7) when not typing in an input
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+
+      const keyMap: Record<string, NavigationTab> = {
+        '1': 'investigation',
+        '2': 'atlas',
+        '3': 'vault',
+        '4': 'radar',
+        '5': 'stress',
+        '6': 'bench',
+        '7': 'validation',
+      };
+
+      if (keyMap[e.key]) {
+        setActiveTab(keyMap[e.key]);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   const handleSelectDocument = (docId: string) => {
@@ -53,53 +104,95 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-graphite-950 text-neutral-200 flex flex-col font-sans">
-      <Header
+    <div className="flex h-screen w-screen overflow-hidden bg-obsidian-950 text-slate-200 font-sans antialiased">
+      {/* Collapsible Left Navigation Sidebar */}
+      <NavigationSidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        collapsed={sidebarCollapsed}
+        setCollapsed={setSidebarCollapsed}
         health={health}
         llmStatus={llmStatus}
         activeJob={activeJob}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6">
-        {activeTab === 'workspace' && (
-          <InvestigationWorkspace
-            entities={entities}
-            llmStatus={llmStatus}
-            onSelectEntity={(ent) => setSelectedEntity(ent)}
-            onSelectClaim={(clm) => setSelectedClaim(clm)}
-            onSelectDocument={handleSelectDocument}
-            onNavigateToGraph={() => setActiveTab('graph')}
-            onExecuteQuery={handleExecuteQuery}
-          />
-        )}
+      {/* Main Investigation Canvas */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        {/* Top Header */}
+        <TopHeader
+          activeTab={activeTab}
+          activeJob={activeJob}
+          onRefresh={refreshAll}
+          isRefreshing={isRefreshing}
+        />
 
-        {activeTab === 'graph' && (
-          <KnowledgeGraphExplorer
-            onSelectEntity={(ent) => setSelectedEntity(ent)}
-            onSelectClaim={(clm) => setSelectedClaim(clm)}
-            onSelectDocument={handleSelectDocument}
-            lastRefreshTimestamp={lastRefreshTimestamp}
-          />
-        )}
+        {/* Scrollable View Content */}
+        <main className="flex-1 overflow-y-auto p-6 bg-obsidian-950">
+          {activeTab === 'investigation' && (
+            <InvestigationWorkspace
+              entities={entities}
+              llmStatus={llmStatus}
+              onSelectEntity={(ent) => setSelectedEntity(ent)}
+              onSelectClaim={(clm) => setSelectedClaim(clm)}
+              onSelectDocument={handleSelectDocument}
+              onNavigateToGraph={() => setActiveTab('atlas')}
+              onExecuteQuery={handleExecuteQuery}
+            />
+          )}
 
-        {activeTab === 'vault' && (
-          <SourceVault
-            initialDocumentId={vaultDocId}
-            llmStatus={llmStatus}
-            onIngestionComplete={handleIngestionComplete}
-            onActiveJobChange={setActiveJob}
-          />
-        )}
-      </main>
+          {activeTab === 'atlas' && (
+            <KnowledgeGraphExplorer
+              onSelectEntity={(ent) => setSelectedEntity(ent)}
+              onSelectClaim={(clm) => setSelectedClaim(clm)}
+              onSelectDocument={handleSelectDocument}
+              lastRefreshTimestamp={lastRefreshTimestamp}
+            />
+          )}
 
-      {/* Modals */}
-      <EntityDetailModal entity={selectedEntity} onClose={() => setSelectedEntity(null)} />
-      <ClaimDetailModal
+          {activeTab === 'vault' && (
+            <SourceVault
+              initialDocumentId={vaultDocId}
+              llmStatus={llmStatus}
+              onIngestionComplete={handleIngestionComplete}
+              onActiveJobChange={setActiveJob}
+            />
+          )}
+
+          {activeTab === 'radar' && (
+            <ConflictRadar
+              onSelectClaim={(clm) => setSelectedClaim(clm)}
+              onSelectDocument={handleSelectDocument}
+              onSelectEntity={(ent) => setSelectedEntity(ent)}
+              onNavigateToAtlas={() => setActiveTab('atlas')}
+            />
+          )}
+
+          {activeTab === 'stress' && (
+            <StressLab
+              onSelectEntity={(ent) => setSelectedEntity(ent)}
+              onSelectClaim={(clm) => setSelectedClaim(clm)}
+              onSelectDocument={handleSelectDocument}
+            />
+          )}
+
+          {activeTab === 'bench' && <ResearchBench />}
+
+          {activeTab === 'validation' && <ValidationCenter />}
+        </main>
+      </div>
+
+      {/* Reusable Evidence Inspector Drawer */}
+      <EvidenceInspectorDrawer
         claim={selectedClaim}
         onClose={() => setSelectedClaim(null)}
         onSelectDocument={handleSelectDocument}
+        onSelectEntity={(ent) => setSelectedEntity(ent)}
+      />
+
+      {/* Entity Detail Modal */}
+      <EntityDetailModal
+        entity={selectedEntity}
+        onClose={() => setSelectedEntity(null)}
       />
     </div>
   );

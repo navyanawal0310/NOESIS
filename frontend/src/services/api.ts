@@ -1,11 +1,16 @@
 import {
   AblationReport,
+  BenchmarkOverview,
   Claim,
+  ContradictionPair,
   Document,
   DocumentStatusResponse,
   DocumentUploadResponse,
   Entity,
+  EvaluationSummaryData,
   Evidence,
+  ExperimentDetails,
+  ExperimentSummaryItem,
   GroundedAnswer,
   GraphPayload,
   HealthData,
@@ -103,6 +108,12 @@ export const api = {
     return res.json();
   },
 
+  async getClaims(): Promise<Claim[]> {
+    const res = await fetch(`${API_BASE}/claims`);
+    if (!res.ok) throw new Error(`Fetch claims failed: ${res.statusText}`);
+    return res.json();
+  },
+
   async getClaim(id: string): Promise<Claim> {
     const res = await fetch(`${API_BASE}/claims/${id}`);
     if (!res.ok) throw new Error(`Fetch claim ${id} failed`);
@@ -155,13 +166,41 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query_plan: plan, target_entity_id: targetEntityId }),
     });
-    if (!res.ok) throw new Error(`Counterfactual ablation failed: ${res.statusText}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(err.detail || `Counterfactual ablation failed: ${res.statusText}`);
+    }
     return res.json();
   },
 
-  async getContradictions(): Promise<any> {
+  async getContradictions(): Promise<ContradictionPair[]> {
     const res = await fetch(`${API_BASE}/contradictions`);
     if (!res.ok) throw new Error(`Fetch contradictions failed: ${res.statusText}`);
+    return res.json();
+  },
+
+  // Research Evaluation APIs
+  async getBenchmarkOverview(): Promise<BenchmarkOverview> {
+    const res = await fetch(`${API_BASE}/evaluation/benchmark`);
+    if (!res.ok) throw new Error(`Fetch benchmark overview failed: ${res.statusText}`);
+    return res.json();
+  },
+
+  async getExperiments(): Promise<{ experiments: ExperimentSummaryItem[] }> {
+    const res = await fetch(`${API_BASE}/evaluation/experiments`);
+    if (!res.ok) throw new Error(`Fetch experiments failed: ${res.statusText}`);
+    return res.json();
+  },
+
+  async getExperimentDetails(experimentId: string): Promise<ExperimentDetails> {
+    const res = await fetch(`${API_BASE}/evaluation/experiments/${encodeURIComponent(experimentId)}`);
+    if (!res.ok) throw new Error(`Fetch experiment ${experimentId} failed: ${res.statusText}`);
+    return res.json();
+  },
+
+  async getEvaluationSummary(): Promise<EvaluationSummaryData> {
+    const res = await fetch(`${API_BASE}/evaluation/summary`);
+    if (!res.ok) throw new Error(`Fetch evaluation summary failed: ${res.statusText}`);
     return res.json();
   },
 };
