@@ -131,6 +131,7 @@ export const App: React.FC = () => {
           {activeTab === 'investigation' && (
             <InvestigationWorkspace
               entities={entities}
+              health={health}
               llmStatus={llmStatus}
               onSelectEntity={(ent) => setSelectedEntity(ent)}
               onSelectClaim={(clm) => setSelectedClaim(clm)}
