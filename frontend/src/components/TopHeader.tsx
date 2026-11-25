@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw, Activity } from 'lucide-react';
+import { RotateCw, Loader2 } from 'lucide-react';
 import { IngestionJob, NavigationTab } from '../types';
 
 interface TopHeaderProps {
@@ -9,35 +9,14 @@ interface TopHeaderProps {
   isRefreshing?: boolean;
 }
 
-const TAB_TITLES: Record<NavigationTab, { title: string; subtitle: string }> = {
-  investigation: {
-    title: 'Investigation Workspace',
-    subtitle: 'Evidence-constrained multi-hop reasoning, gap diagnostics & dialectical proof',
-  },
-  atlas: {
-    title: 'Knowledge Atlas',
-    subtitle: 'Interactive Cytoscape topology — semantic entity graph & provenance substrate',
-  },
-  vault: {
-    title: 'Source Vault',
-    subtitle: 'Document repository, content fingerprinting, asynchronous extraction & chunking',
-  },
-  radar: {
-    title: 'Conflict Radar',
-    subtitle: 'Dialectical contradiction resolution & opposing evidence side-by-side comparison',
-  },
-  stress: {
-    title: 'Evidence Stress Lab',
-    subtitle: 'Non-destructive counterfactual source ablation & conclusion robustness analysis',
-  },
-  bench: {
-    title: 'Research Bench',
-    subtitle: 'Scientific evaluation suite — NVS-100 benchmarks, baseline comparisons & latency telemetry',
-  },
-  validation: {
-    title: 'Validation Center',
-    subtitle: 'NIC-50 human investigative challenge protocol & empirical evaluation interface',
-  },
+const TAB_TITLES: Record<NavigationTab, string> = {
+  investigation: 'Investigation',
+  atlas: 'Knowledge Atlas',
+  vault: 'Source Vault',
+  radar: 'Conflict Radar',
+  stress: 'Evidence Stress Lab',
+  bench: 'Research Bench',
+  validation: 'Validation Center',
 };
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -46,10 +25,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onRefresh,
   isRefreshing = false,
 }) => {
-  const meta = TAB_TITLES[activeTab] || {
-    title: 'Investigation System',
-    subtitle: 'Neural-Ontological Evidence Synthesis and Inference System',
-  };
+  const pageTitle = TAB_TITLES[activeTab] || 'Investigation';
 
   const isJobActive =
     activeJob &&
@@ -57,39 +33,31 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     activeJob.status !== 'FAILED';
 
   return (
-    <header className="h-16 bg-obsidian-900/90 backdrop-blur-sm border-b border-graphite-800 flex items-center justify-between px-6 z-20 flex-shrink-0">
-      {/* Title & Subtitle */}
-      <div className="flex flex-col">
-        <div className="flex items-center space-x-3">
-          <h1 className="text-base font-semibold text-white tracking-tight">{meta.title}</h1>
-          <span className="text-[11px] font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-            {activeTab.toUpperCase()}
-          </span>
-        </div>
-        <p className="text-xs text-graphite-400 truncate max-w-xl">{meta.subtitle}</p>
+    <header className="h-[52px] bg-[#09090B] border-b border-[#27272A] flex items-center justify-between px-6 z-20 flex-shrink-0">
+      {/* Left: Current Page Name */}
+      <div className="flex items-center">
+        <h1 className="text-[20px] lg:text-[24px] font-semibold text-[#FAFAFA] tracking-tight leading-none">
+          {pageTitle}
+        </h1>
       </div>
 
-      {/* Right Controls: Ingestion Status Pill & Actions */}
+      {/* Right: Status Indicator & Refresh */}
       <div className="flex items-center space-x-3">
-        {/* Active Ingestion Pill */}
         {isJobActive && (
-          <div className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono animate-pulse">
-            <Activity className="w-3.5 h-3.5 animate-spin" />
-            <span>
-              Ingestion: {activeJob.status} ({activeJob.progress_percent}%)
-            </span>
+          <div className="flex items-center space-x-2 px-2.5 py-1 rounded bg-[#18181B] border border-[#27272A] text-[12px] font-mono text-[#A1A1AA]">
+            <Loader2 className="w-3.5 h-3.5 text-[#2DD4BF] animate-spin" />
+            <span>Ingesting: {activeJob.progress_percent}%</span>
           </div>
         )}
 
-        {/* Refresh Action */}
         <button
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-graphite-300 bg-graphite-850 hover:bg-graphite-800 hover:text-white border border-graphite-750 transition-colors disabled:opacity-50"
-          title="Refresh telemetry and graph state"
+          className="p-1.5 rounded text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF] disabled:opacity-50"
+          title="Refresh data"
+          aria-label="Refresh data"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-indigo-400' : ''}`} />
-          <span className="hidden sm:inline">Sync</span>
+          <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#2DD4BF]' : ''}`} />
         </button>
       </div>
     </header>

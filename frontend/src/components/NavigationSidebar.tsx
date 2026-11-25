@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Compass,
   Network,
@@ -7,11 +7,9 @@ import {
   FlaskConical,
   BarChart3,
   UserCheck,
-  ChevronLeft,
-  ChevronRight,
-  Cpu,
-  Database,
-  Sparkles,
+  PanelLeftClose,
+  PanelLeft,
+  Info,
 } from 'lucide-react';
 import { HealthData, IngestionJob, LLMStatus, NavigationTab } from '../types';
 
@@ -25,6 +23,17 @@ interface NavigationSidebarProps {
   activeJob: IngestionJob | null;
 }
 
+interface NavItem {
+  id: NavigationTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+interface NavGroup {
+  heading: string;
+  items: NavItem[];
+}
+
 export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
   activeTab,
   setActiveTab,
@@ -32,216 +41,221 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
   setCollapsed,
   health,
   llmStatus,
-  activeJob,
 }) => {
-  const navItems: Array<{
-    id: NavigationTab;
-    label: string;
-    description: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badge?: string | number;
-    badgeColor?: string;
-  }> = [
+  const [showTelemetryPopover, setShowTelemetryPopover] = useState<boolean>(false);
+
+  const navGroups: NavGroup[] = [
     {
-      id: 'investigation',
-      label: 'Investigation',
-      description: 'Hypothesis testing & reasoning',
-      icon: Compass,
+      heading: 'WORKSPACE',
+      items: [
+        { id: 'investigation', label: 'Investigation', icon: Compass },
+        { id: 'atlas', label: 'Knowledge Atlas', icon: Network },
+        { id: 'vault', label: 'Source Vault', icon: Archive },
+      ],
     },
     {
-      id: 'atlas',
-      label: 'Knowledge Atlas',
-      description: 'Interactive Cytoscape graph',
-      icon: Network,
-      badge: health?.total_entities ? `${health.total_entities}e` : undefined,
+      heading: 'ANALYSIS',
+      items: [
+        { id: 'radar', label: 'Conflict Radar', icon: ShieldAlert },
+        { id: 'stress', label: 'Stress Lab', icon: FlaskConical },
+      ],
     },
     {
-      id: 'vault',
-      label: 'Source Vault',
-      description: 'Document ingestion & hashes',
-      icon: Archive,
-      badge: activeJob && activeJob.status !== 'COMPLETED' && activeJob.status !== 'FAILED' ? 'Processing' : (health?.total_documents ? `${health.total_documents}d` : undefined),
-      badgeColor: activeJob && activeJob.status !== 'COMPLETED' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : undefined,
-    },
-    {
-      id: 'radar',
-      label: 'Conflict Radar',
-      description: 'Dialectical contradictions',
-      icon: ShieldAlert,
-    },
-    {
-      id: 'stress',
-      label: 'Stress Lab',
-      description: 'Counterfactual ablation',
-      icon: FlaskConical,
-    },
-    {
-      id: 'bench',
-      label: 'Research Bench',
-      description: 'NVS-100 evaluation metrics',
-      icon: BarChart3,
-      badge: 'NVS-100',
-    },
-    {
-      id: 'validation',
-      label: 'Validation Center',
-      description: 'NIC-50 human study protocol',
-      icon: UserCheck,
-      badge: 'NIC-50',
+      heading: 'RESEARCH',
+      items: [
+        { id: 'bench', label: 'Research Bench', icon: BarChart3 },
+        { id: 'validation', label: 'Validation', icon: UserCheck },
+      ],
     },
   ];
 
   return (
     <aside
-      className={`relative flex flex-col bg-obsidian-900 border-r border-graphite-800 transition-all duration-300 z-30 select-none ${
-        collapsed ? 'w-16' : 'w-64'
+      className={`relative flex flex-col bg-[#0C0C0E] border-r border-[#27272A] transition-all duration-200 ease-in-out z-30 select-none flex-shrink-0 ${
+        collapsed ? 'w-[64px]' : 'w-[220px]'
       }`}
     >
-      {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-graphite-800">
+      {/* Header & Clean Wordmark */}
+      <div className="h-[52px] flex items-center justify-between px-3 border-b border-[#27272A]">
         {!collapsed ? (
           <div className="flex items-center space-x-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-glow-indigo flex-shrink-0">
-              <Sparkles className="w-4 h-4 text-white" />
+            {/* Minimalist glyph */}
+            <div className="w-5 h-5 rounded bg-[#18181B] border border-[#27272A] flex items-center justify-center flex-shrink-0">
+              <span className="font-mono text-[11px] font-semibold text-[#FAFAFA]">N</span>
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center space-x-1.5">
-                <span className="font-bold tracking-wider text-white text-base font-mono">NOESIS</span>
-                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                  v1.0
-                </span>
-              </div>
-              <span className="text-[10px] text-graphite-400 font-mono tracking-tight uppercase">Evidence Synthesis</span>
-            </div>
+            <span className="font-sans font-semibold text-[13px] tracking-tight text-[#FAFAFA]">
+              NOESIS
+            </span>
           </div>
         ) : (
-          <div className="mx-auto w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-glow-indigo">
-            <Sparkles className="w-4 h-4 text-white" />
+          <div className="w-5 h-5 mx-auto rounded bg-[#18181B] border border-[#27272A] flex items-center justify-center">
+            <span className="font-mono text-[11px] font-semibold text-[#FAFAFA]">N</span>
           </div>
         )}
 
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className={`text-graphite-400 hover:text-white p-1 rounded hover:bg-graphite-800 transition-colors ${
-            collapsed ? 'mx-auto mt-2 hidden' : ''
+          className={`p-1.5 rounded text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF] ${
+            collapsed ? 'hidden' : 'block'
           }`}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          <PanelLeftClose className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Navigation List */}
-      <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
-        {navItems.map((item, idx) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-all ${
-                isActive
-                  ? 'bg-indigo-600/15 text-indigo-200 border border-indigo-500/30 shadow-sm'
-                  : 'text-graphite-400 hover:text-slate-200 hover:bg-graphite-850/60'
-              }`}
-              title={collapsed ? `${item.label} (${idx + 1})` : undefined}
-            >
-              <div className={`flex-shrink-0 ${isActive ? 'text-indigo-400' : 'text-graphite-400'}`}>
-                <Icon className="w-5 h-5" />
-              </div>
-
-              {!collapsed && (
-                <div className="flex-1 min-w-0 flex items-center justify-between">
-                  <div className="truncate">
-                    <div className="text-xs font-medium text-slate-200 truncate">{item.label}</div>
-                    <div className="text-[10px] text-graphite-400 truncate">{item.description}</div>
-                  </div>
-                  {item.badge && (
-                    <span
-                      className={`text-[9px] font-mono font-medium px-1.5 py-0.5 rounded border ml-1 flex-shrink-0 ${
-                        item.badgeColor || 'bg-graphite-800 text-graphite-300 border-graphite-700'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Collapse Toggle when collapsed */}
+      {/* When collapsed, toggle button at top */}
       {collapsed && (
-        <button
-          onClick={() => setCollapsed(false)}
-          className="p-3 text-graphite-400 hover:text-white hover:bg-graphite-800 text-center border-t border-graphite-800 transition-colors"
-          title="Expand sidebar"
-        >
-          <ChevronRight className="w-4 h-4 mx-auto" />
-        </button>
-      )}
-
-      {/* Telemetry Footer */}
-      {!collapsed && (
-        <div className="p-3 border-t border-graphite-800 bg-obsidian-950/60 space-y-2 text-[11px] font-mono">
-          {/* Storage Mode */}
-          <div className="flex items-center justify-between px-2 py-1.5 rounded bg-graphite-900 border border-graphite-800">
-            <div className="flex items-center space-x-2">
-              <Database className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="text-graphite-300 text-[10px]">Storage</span>
-            </div>
-            <div className="flex items-center space-x-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              <span className="text-[10px] uppercase font-semibold text-cyan-300">
-                {health?.storage_mode === 'neo4j' ? 'Neo4j' : 'In-Memory'}
-              </span>
-            </div>
-          </div>
-
-          {/* Local LLM */}
-          <div className="flex items-center justify-between px-2 py-1.5 rounded bg-graphite-900 border border-graphite-800">
-            <div className="flex items-center space-x-2">
-              <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="text-graphite-300 text-[10px]">Local LLM</span>
-            </div>
-            <div className="flex items-center space-x-1.5">
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  llmStatus?.available ? 'bg-emerald-400' : 'bg-coral-500'
-                }`}
-              ></span>
-              <span
-                className={`text-[10px] font-semibold ${
-                  llmStatus?.available ? 'text-emerald-300' : 'text-coral-400'
-                }`}
-              >
-                {llmStatus?.available ? llmStatus.configured_model || 'qwen3:4b' : 'Offline'}
-              </span>
-            </div>
-          </div>
-
-          {/* Active Graph Metrics */}
-          {health && (
-            <div className="grid grid-cols-3 gap-1 pt-1 text-center text-[10px] text-graphite-400">
-              <div className="bg-graphite-900/80 rounded py-1 border border-graphite-800/80">
-                <span className="block font-bold text-slate-300">{health.total_entities}</span>
-                <span className="text-[8px] uppercase">Entities</span>
-              </div>
-              <div className="bg-graphite-900/80 rounded py-1 border border-graphite-800/80">
-                <span className="block font-bold text-slate-300">{health.total_claims}</span>
-                <span className="text-[8px] uppercase">Claims</span>
-              </div>
-              <div className="bg-graphite-900/80 rounded py-1 border border-graphite-800/80">
-                <span className="block font-bold text-slate-300">{health.total_documents}</span>
-                <span className="text-[8px] uppercase">Docs</span>
-              </div>
-            </div>
-          )}
+        <div className="pt-2 px-3 flex justify-center">
+          <button
+            onClick={() => setCollapsed(false)}
+            className="p-1.5 rounded text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeft className="w-4 h-4" />
+          </button>
         </div>
       )}
+
+      {/* Grouped Navigation */}
+      <nav className="flex-1 py-2 px-2 overflow-y-auto space-y-3">
+        {navGroups.map((group, groupIdx) => (
+          <div key={group.heading} className="space-y-0.5">
+            {!collapsed ? (
+              <div className="text-[11px] font-medium text-[#71717A] tracking-wider uppercase px-2 pt-1 pb-1">
+                {group.heading}
+              </div>
+            ) : (
+              groupIdx > 0 && <div className="my-1.5 border-t border-[#27272A]" />
+            )}
+
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+
+              return (
+                <div key={item.id} className="relative group">
+                  <button
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full h-9 flex items-center rounded text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF] ${
+                      collapsed ? 'justify-center px-0' : 'px-2.5 space-x-2.5'
+                    } ${
+                      isActive
+                        ? 'bg-[#18181B] text-[#FAFAFA]'
+                        : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]/60'
+                    }`}
+                  >
+                    <Icon
+                      className={`w-4 h-4 flex-shrink-0 transition-colors ${
+                        isActive ? 'text-[#FAFAFA]' : 'text-[#71717A] group-hover:text-[#A1A1AA]'
+                      }`}
+                    />
+
+                    {!collapsed && (
+                      <span className="text-[13px] font-normal truncate">{item.label}</span>
+                    )}
+                  </button>
+
+                  {/* Tooltip on collapsed state */}
+                  {collapsed && (
+                    <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-[#18181B] text-[#FAFAFA] text-[12px] font-normal rounded border border-[#27272A] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 shadow-lg">
+                      {item.label}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      {/* Expandable Telemetry Popover */}
+      {showTelemetryPopover && !collapsed && (
+        <div className="absolute bottom-16 left-3 right-3 p-3 bg-[#18181B] border border-[#27272A] rounded-lg shadow-2xl text-[12px] space-y-2 z-50">
+          <div className="flex justify-between items-center text-[#71717A] text-[11px] font-medium pb-1.5 border-b border-[#27272A]">
+            <span>SYSTEM METRICS</span>
+            <button
+              onClick={() => setShowTelemetryPopover(false)}
+              className="text-[#71717A] hover:text-[#FAFAFA] transition-colors"
+              aria-label="Close popover"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="space-y-1 font-mono text-[12px]">
+            <div className="flex justify-between text-[#A1A1AA]">
+              <span>Entities</span>
+              <span className="text-[#FAFAFA]">{health?.total_entities ?? 0}</span>
+            </div>
+            <div className="flex justify-between text-[#A1A1AA]">
+              <span>Claims</span>
+              <span className="text-[#FAFAFA]">{health?.total_claims ?? 0}</span>
+            </div>
+            <div className="flex justify-between text-[#A1A1AA]">
+              <span>Documents</span>
+              <span className="text-[#FAFAFA]">{health?.total_documents ?? 0}</span>
+            </div>
+            <div className="flex justify-between text-[#A1A1AA] pt-1.5 border-t border-[#27272A]">
+              <span>Model</span>
+              <span className="text-[#2DD4BF] text-[11px] truncate max-w-[110px]">
+                {llmStatus?.configured_model ?? 'qwen3:4b'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Compact System Status Section */}
+      <div className="border-t border-[#27272A] bg-[#0C0C0E] p-2.5">
+        {!collapsed ? (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="text-[#71717A]">Local AI</span>
+              <span className="flex items-center space-x-1.5 text-[12px] font-mono">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    llmStatus?.available ? 'bg-[#10B981]' : 'bg-[#EF4444]'
+                  }`}
+                />
+                <span className={llmStatus?.available ? 'text-[#FAFAFA]' : 'text-[#71717A]'}>
+                  {llmStatus?.available ? 'Online' : 'Offline'}
+                </span>
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between text-[12px]">
+              <div className="flex items-center space-x-1">
+                <span className="text-[#71717A]">Storage</span>
+                <button
+                  onClick={() => setShowTelemetryPopover(!showTelemetryPopover)}
+                  className="text-[#71717A] hover:text-[#FAFAFA] p-0.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]"
+                  title="View detailed graph statistics"
+                  aria-label="View detailed graph statistics"
+                >
+                  <Info className="w-3 h-3" />
+                </button>
+              </div>
+              <span className="font-mono text-[12px] text-[#FAFAFA]">
+                {health?.storage_mode === 'neo4j' ? 'Neo4j' : 'In-memory'}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="relative group flex justify-center py-1">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                llmStatus?.available ? 'bg-[#10B981]' : 'bg-[#EF4444]'
+              }`}
+            />
+            <div className="absolute left-full ml-2 bottom-0 px-2 py-1 bg-[#18181B] text-[#FAFAFA] text-[11px] font-mono rounded border border-[#27272A] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 shadow-lg">
+              AI: {llmStatus?.available ? 'Online' : 'Offline'} | Storage:{' '}
+              {health?.storage_mode === 'neo4j' ? 'Neo4j' : 'In-memory'}
+            </div>
+          </div>
+        )}
+      </div>
     </aside>
   );
 };

@@ -104,7 +104,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-obsidian-950 text-slate-200 font-sans antialiased">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#09090B] text-[#FAFAFA] font-sans antialiased">
       {/* Collapsible Left Navigation Sidebar */}
       <NavigationSidebar
         activeTab={activeTab}
@@ -116,8 +116,8 @@ export const App: React.FC = () => {
         activeJob={activeJob}
       />
 
-      {/* Main Investigation Canvas */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#09090B]">
         {/* Top Header */}
         <TopHeader
           activeTab={activeTab}
@@ -127,7 +127,7 @@ export const App: React.FC = () => {
         />
 
         {/* Scrollable View Content */}
-        <main className="flex-1 overflow-y-auto p-6 bg-obsidian-950">
+        <main className="flex-1 overflow-y-auto p-6 bg-[#09090B]">
           {activeTab === 'investigation' && (
             <InvestigationWorkspace
               entities={entities}

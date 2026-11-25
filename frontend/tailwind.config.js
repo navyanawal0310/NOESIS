@@ -7,22 +7,49 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Refined Design System Core Surfaces & Text
+        background: '#09090B',
+        sidebar: '#0C0C0E',
+        surface: '#111113',
+        elevated: '#18181B',
+        border: '#27272A',
+        primary: {
+          DEFAULT: '#FAFAFA',
+          accent: '#2DD4BF',
+        },
+        secondary: '#A1A1AA',
+        muted: '#71717A',
+        accent: {
+          DEFAULT: '#2DD4BF',
+          hover: '#14B8A6',
+          muted: 'rgba(45, 212, 191, 0.1)',
+        },
+
+        // Semantic Colors
+        semantic: {
+          success: '#10B981',
+          conflict: '#EF4444',
+          warning: '#F59E0B',
+          info: '#3B82F6',
+        },
+
+        // Backward compatibility mappings for individual view components
         obsidian: {
-          950: '#07080a',
-          900: '#0b0d11',
-          850: '#101217',
-          800: '#15181f',
+          950: '#09090B',
+          900: '#0C0C0E',
+          850: '#111113',
+          800: '#18181B',
         },
         graphite: {
-          950: '#0e1117',
-          900: '#13161f',
-          850: '#181c27',
-          800: '#1f2432',
-          750: '#262c3d',
-          700: '#2f3649',
-          600: '#424c64',
-          500: '#5c6989',
-          400: '#8491af',
+          950: '#09090B',
+          900: '#111113',
+          850: '#151518',
+          800: '#18181B',
+          750: '#27272A',
+          700: '#3F3F46',
+          600: '#52525B',
+          500: '#71717A',
+          400: '#A1A1AA',
         },
         indigo: {
           400: '#818cf8',
@@ -44,10 +71,10 @@ export default {
           900: '#064e3b',
         },
         coral: {
-          400: '#fb7185',
-          500: '#f43f5e',
-          600: '#e11d48',
-          900: '#881337',
+          400: '#f87171',
+          500: '#ef4444',
+          600: '#dc2626',
+          900: '#7f1d1d',
         },
         amber: {
           400: '#fbbf24',
@@ -57,13 +84,14 @@ export default {
         },
       },
       fontFamily: {
-        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Geist Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['Geist Mono', 'ui-monospace', 'SFMono-Regular', 'Roboto Mono', 'Menlo', 'monospace'],
       },
-      boxShadow: {
-        'glow-indigo': '0 0 20px -5px rgba(99, 102, 241, 0.25)',
-        'glow-emerald': '0 0 20px -5px rgba(16, 185, 129, 0.25)',
-        'glow-coral': '0 0 20px -5px rgba(244, 63, 94, 0.25)',
+      borderRadius: {
+        sm: '4px',
+        DEFAULT: '6px',
+        md: '6px',
+        lg: '8px',
       },
     },
   },
