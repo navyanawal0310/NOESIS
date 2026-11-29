@@ -59,12 +59,17 @@ class FullNOESISSystem(BaseReasoningSystem):
                 )
                 for s in steps_data
             ]
+            excluded_docs = list(structured_plan.get("excluded_document_ids") or kwargs.get("excluded_document_ids") or [])
+            unsupported = list(structured_plan.get("unsupported_constraints") or kwargs.get("unsupported_constraints") or [])
             plan_obj = StructuredQueryPlan(
                 start_entity=start_ent,
                 steps=steps,
                 return_type=structured_plan.get("return_type"),
+                predicate_filter=structured_plan.get("predicate_filter"),
                 max_hops=structured_plan.get("max_hops", len(steps)),
+                excluded_document_ids=excluded_docs,
                 temporal_constraint=structured_plan.get("temporal_constraint"),
+                unsupported_constraints=unsupported,
             )
         else:
             # Natural language mode: compile plan via EAQC + NLQueryPlanner
@@ -72,6 +77,9 @@ class FullNOESISSystem(BaseReasoningSystem):
                 p_start = time.perf_counter()
                 plan_tuple = self.planner.plan_query_with_telemetry(question)
                 plan_obj, _, telemetry = plan_tuple
+                excluded_kw = list(kwargs.get("excluded_document_ids") or [])
+                if excluded_kw and not plan_obj.excluded_document_ids:
+                    plan_obj = plan_obj.model_copy(update={"excluded_document_ids": excluded_kw})
                 planning_ms = telemetry.get("total_planning_ms", (time.perf_counter() - p_start) * 1000.0)
                 planning_route = telemetry.get("planning_route", "llm_generated")
                 llm_calls = telemetry.get("llm_calls", 1)

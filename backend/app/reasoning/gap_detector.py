@@ -88,10 +88,10 @@ class KnowledgeGapDetector:
                     if step.target_type and next_ent.type != step.target_type:
                         continue
 
-                    # Evidence check with ablation
+                    # Evidence check with ablation & non-empty evidence guarantee
                     evidence = self.repo.get_evidence_for_claim(claim.id)
                     active_evidence = [ev for ev in evidence if ev.document_id not in excluded_docs]
-                    if not active_evidence and evidence:
+                    if not active_evidence:
                         continue
 
                     visited_ids.add(next_ent.id)

@@ -6,6 +6,7 @@ import csv
 import json
 import logging
 import platform
+import re
 import time
 from pathlib import Path
 from typing import Any, Dict, List
@@ -145,11 +146,27 @@ class BenchmarkRunner:
         expected_abstention = case.get("expected_abstention_status", False)
         sqp = case.get("structured_query_plan")
 
+        # Resolve excluded document IDs non-destructively for ablation evaluation
+        excluded_docs: List[str] = list(
+            (sqp.get("excluded_document_ids") if isinstance(sqp, dict) else None)
+            or case.get("excluded_document_ids")
+            or []
+        )
+        if not excluded_docs and case.get("category") == "ablation":
+            excluded_docs = list(dict.fromkeys(re.findall(r"\bDOC_\d+\b", question)))
+
+        effective_sqp = (
+            {**sqp, "excluded_document_ids": excluded_docs}
+            if isinstance(sqp, dict) and excluded_docs and not sqp.get("excluded_document_ids")
+            else sqp
+        )
+
         exec_res: BaselineExecutionResult = self.system.execute(
             question=question,
             case_id=case_id,
-            structured_plan=sqp,
+            structured_plan=effective_sqp,
             mode=self.config.mode,
+            excluded_document_ids=excluded_docs,
         )
 
         # Compute Core Metrics

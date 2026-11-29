@@ -139,18 +139,21 @@ class BoundedReasoningEngine:
                 # Evidence retrieval
                 evidence = self.repo.get_evidence_for_claim(claim.id)
 
-                # Filter out excluded documents (Ablation support)
+                # Filter out excluded documents (Ablation support) & enforce >=1 active evidence
                 active_evidence = [ev for ev in evidence if ev.document_id not in excluded_docs]
-                if not active_evidence and evidence:
-                    # Claim is entirely dependent on ablated sources, so path is blocked
+                if not active_evidence:
+                    # Claim has no active non-excluded evidence, so path is blocked
                     continue
 
-                # Contradiction check
+                # Contradiction check respecting excluded_docs
                 contra_claims = []
                 for cid in claim.contradiction_ids:
                     c = self.repo.get_claim(cid)
                     if c:
-                        contra_claims.append(c)
+                        c_evidence = self.repo.get_evidence_for_claim(c.id)
+                        active_c_ev = [ev for ev in c_evidence if ev.document_id not in excluded_docs]
+                        if active_c_ev:
+                            contra_claims.append(c)
 
                 # Validate evidence quotations against source document text
                 all_quotes_valid = True
