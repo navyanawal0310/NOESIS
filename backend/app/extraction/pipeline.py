@@ -17,7 +17,9 @@ from backend.app.graph.base import BaseGraphRepository
 from backend.app.ingestion.chunking import DocumentChunk
 from backend.app.ingestion.parser import ParsedDocument
 from backend.app.llm.base import BaseLLMProvider
-from backend.app.ontology.models import Claim, Document, EntityType, Evidence, Predicate
+from backend.app.ontology.models import Claim, Document, EntityType, Evidence, Polarity, Predicate
+from backend.app.ontology.predicates import is_functional_predicate, is_symmetric_predicate
+from backend.app.ontology.temporal import temporal_scopes_overlap
 
 logger = logging.getLogger("noesis.extraction.pipeline")
 
@@ -304,26 +306,8 @@ class EvidenceConstrainedExtractor:
 
     @staticmethod
     def _are_temporally_incompatible(scope1: Optional[str], scope2: Optional[str]) -> bool:
-        """Determines if two claims with opposite polarities are temporally incompatible.
-
-        If scopes are missing, identical, or overlapping, they conflict.
-        If both have distinct non-overlapping intervals, they may co-exist without contradiction.
-        """
-        if not scope1 or not scope2:
-            return True
-        s1 = scope1.strip().lower()
-        s2 = scope2.strip().lower()
-        if s1 == s2:
-            return True
-        import re
-        years1 = [int(y) for y in re.findall(r"\b\d{4}\b", s1)]
-        years2 = [int(y) for y in re.findall(r"\b\d{4}\b", s2)]
-        if years1 and years2:
-            min1, max1 = min(years1), max(years1)
-            min2, max2 = min(years2), max(years2)
-            if max1 < min2 or max2 < min1:
-                return False
-        return True
+        """Determines if two claims are temporally overlapping/incompatible."""
+        return temporal_scopes_overlap(scope1, scope2, treat_missing_as_overlap=True)
 
     def ingest_document_into_graph(
         self,
@@ -419,14 +403,26 @@ class EvidenceConstrainedExtractor:
         all_claims = self.repo.list_claims()
         for i, c1 in enumerate(all_claims):
             for c2 in all_claims[i + 1:]:
-                # Only classify as contradiction if same subject, same predicate, same object, opposite polarity
-                # Non-functional predicates with multiple objects (e.g. org developing multiple technologies) do not conflict.
-                if (
-                    c1.subject_id == c2.subject_id
-                    and c1.predicate == c2.predicate
-                    and c1.object_id == c2.object_id
-                    and c1.polarity != c2.polarity
-                ):
+                if c1.predicate != c2.predicate:
+                    continue
+
+                same_endpoints = (
+                    (c1.subject_id == c2.subject_id and c1.object_id == c2.object_id)
+                    or (
+                        is_symmetric_predicate(c1.predicate)
+                        and {c1.subject_id, c1.object_id} == {c2.subject_id, c2.object_id}
+                    )
+                )
+                is_opposite_polarity_conflict = same_endpoints and (c1.polarity != c2.polarity)
+                is_functional_conflict = (
+                    is_functional_predicate(c1.predicate)
+                    and c1.subject_id == c2.subject_id
+                    and c1.object_id != c2.object_id
+                    and c1.polarity == Polarity.AFFIRMED
+                    and c2.polarity == Polarity.AFFIRMED
+                )
+
+                if is_opposite_polarity_conflict or is_functional_conflict:
                     # Check temporal compatibility
                     if self._are_temporally_incompatible(c1.temporal_scope, c2.temporal_scope):
                         total_corpus_contradictions += 1
@@ -435,6 +431,19 @@ class EvidenceConstrainedExtractor:
 
                         c1_quotes = [ev.quote for ev in self.repo.get_evidence_for_claim(c1.id)]
                         c2_quotes = [ev.quote for ev in self.repo.get_evidence_for_claim(c2.id)]
+                        reason = (
+                            (
+                                f"Opposite polarity conflict on predicate '{c1.predicate}': "
+                                f"Claim {c1.id[:8]} asserts {c1.polarity} while Claim {c2.id[:8]} asserts {c2.polarity} "
+                                f"for subject '{c1.subject_id}' and object '{c1.object_id}'."
+                            )
+                            if is_opposite_polarity_conflict
+                            else (
+                                f"Functional attribute conflict on single-valued predicate '{c1.predicate}': "
+                                f"Subject '{c1.subject_id}' has conflicting affirmed values "
+                                f"'{c1.object_id}' and '{c2.object_id}'."
+                            )
+                        )
                         detail = {
                             "claim_1_id": c1.id,
                             "claim_2_id": c2.id,
@@ -447,11 +456,7 @@ class EvidenceConstrainedExtractor:
                             "temporal_scope_2": c2.temporal_scope,
                             "evidence_1": c1_quotes,
                             "evidence_2": c2_quotes,
-                            "reason": (
-                                f"Opposite polarity conflict on predicate '{c1.predicate}': "
-                                f"Claim {c1.id[:8]} asserts {c1.polarity} while Claim {c2.id[:8]} asserts {c2.polarity} "
-                                f"for subject '{c1.subject_id}' and object '{c1.object_id}'."
-                            ),
+                            "reason": reason,
                         }
 
                         c1_doc_ids = {ev.document_id for ev in self.repo.get_evidence_for_claim(c1.id)}

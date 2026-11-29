@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from backend.app.config import settings
 from backend.app.graph.base import BaseGraphRepository
 from backend.app.ontology.models import Claim, Document, Entity, EntityType, Evidence, Polarity
+from backend.app.ontology.predicates import is_symmetric_predicate, list_symmetric_predicates
 
 logger = logging.getLogger("noesis.graph.neo4j")
 
@@ -439,67 +440,63 @@ class Neo4jGraphRepository(BaseGraphRepository):
     ) -> List[Tuple[Claim, Entity]]:
         if not self._driver:
             return []
-        results = []
-        pred_filter = "AND c.predicate = $predicate" if predicate else ""
-        params = {"entity_id": entity_id}
-        if predicate:
-            params["predicate"] = predicate.upper()
+        results: List[Tuple[Claim, Entity]] = []
+        seen_pairs: set = set()
+        pred_upper = predicate.strip().upper() if predicate else None
+        pred_is_symmetric = is_symmetric_predicate(pred_upper) if pred_upper else False
+        sym_preds = sorted(list_symmetric_predicates())
 
-        if direction in ("outgoing", "both"):
+        def _row_to_pair(cp: Dict[str, Any], ep: Dict[str, Any]) -> Tuple[Claim, Entity]:
+            claim = Claim(
+                id=cp["id"],
+                subject_id=cp["subject_id"],
+                predicate=cp["predicate"],
+                object_id=cp["object_id"],
+                polarity=Polarity(cp["polarity"]),
+                temporal_scope=cp.get("temporal_scope") or None,
+                confidence=cp.get("confidence", 1.0),
+            )
+            neighbor = Entity(
+                id=ep["id"],
+                canonical_name=ep["canonical_name"],
+                type=EntityType(ep["type"]),
+                aliases=ep.get("aliases", []),
+                description=ep.get("description", ""),
+            )
+            return claim, neighbor
+
+        pred_filter = "AND c.predicate = $predicate" if pred_upper else ""
+        params: Dict[str, Any] = {"entity_id": entity_id, "sym_preds": sym_preds}
+        if pred_upper:
+            params["predicate"] = pred_upper
+
+        if direction in ("outgoing", "both") or pred_is_symmetric:
+            sym_guard = "" if (direction in ("outgoing", "both") or pred_is_symmetric) else "AND c.predicate IN $sym_preds"
             q_out = f"""
-            MATCH (e:Entity {id: $entity_id})-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(target:Entity)
-            WHERE 1=1 {pred_filter}
+            MATCH (e:Entity {{id: $entity_id}})-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(target:Entity)
+            WHERE 1=1 {pred_filter} {sym_guard}
             RETURN c, target
             """
             with self._driver.session() as session:
                 for r in session.run(q_out, **params):
-                    cp = r["c"]
-                    tp = r["target"]
-                    claim = Claim(
-                        id=cp["id"],
-                        subject_id=cp["subject_id"],
-                        predicate=cp["predicate"],
-                        object_id=cp["object_id"],
-                        polarity=Polarity(cp["polarity"]),
-                        temporal_scope=cp.get("temporal_scope") or None,
-                        confidence=cp.get("confidence", 1.0),
-                    )
-                    target = Entity(
-                        id=tp["id"],
-                        canonical_name=tp["canonical_name"],
-                        type=EntityType(tp["type"]),
-                        aliases=tp.get("aliases", []),
-                        description=tp.get("description", ""),
-                    )
-                    results.append((claim, target))
+                    claim, target = _row_to_pair(r["c"], r["target"])
+                    if (claim.id, target.id) not in seen_pairs:
+                        seen_pairs.add((claim.id, target.id))
+                        results.append((claim, target))
 
-        if direction in ("incoming", "both"):
+        if direction in ("incoming", "both") or pred_is_symmetric or sym_preds:
+            sym_guard = "" if (direction in ("incoming", "both") or pred_is_symmetric) else "AND c.predicate IN $sym_preds"
             q_in = f"""
-            MATCH (source:Entity)-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(e:Entity {id: $entity_id})
-            WHERE 1=1 {pred_filter}
+            MATCH (source:Entity)-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(e:Entity {{id: $entity_id}})
+            WHERE 1=1 {pred_filter} {sym_guard}
             RETURN c, source
             """
             with self._driver.session() as session:
                 for r in session.run(q_in, **params):
-                    cp = r["c"]
-                    sp = r["source"]
-                    claim = Claim(
-                        id=cp["id"],
-                        subject_id=cp["subject_id"],
-                        predicate=cp["predicate"],
-                        object_id=cp["object_id"],
-                        polarity=Polarity(cp["polarity"]),
-                        temporal_scope=cp.get("temporal_scope") or None,
-                        confidence=cp.get("confidence", 1.0),
-                    )
-                    source = Entity(
-                        id=sp["id"],
-                        canonical_name=sp["canonical_name"],
-                        type=EntityType(sp["type"]),
-                        aliases=sp.get("aliases", []),
-                        description=sp.get("description", ""),
-                    )
-                    results.append((claim, source))
+                    claim, source = _row_to_pair(r["c"], r["source"])
+                    if (claim.id, source.id) not in seen_pairs:
+                        seen_pairs.add((claim.id, source.id))
+                        results.append((claim, source))
 
         return results
 

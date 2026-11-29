@@ -11,12 +11,14 @@ from pydantic import ValidationError
 from backend.app.graph.base import BaseGraphRepository
 from backend.app.llm.base import BaseLLMProvider, LLMInferenceError, LLMUnavailableError
 from backend.app.ontology.models import EntityType, Predicate
+from backend.app.ontology.predicates import list_symmetric_predicates
 from backend.app.reasoning.entity_anchor import EntityAnchorResolver, EntityAnchorResult
 from backend.app.reasoning.models import StructuredQueryPlan, TraversalStep
 
 logger = logging.getLogger("noesis.reasoning.nl_planner")
 
 ALLOWED_PREDICATES = {p.value for p in Predicate}
+SYMMETRIC_PREDICATES = set(list_symmetric_predicates())
 
 
 class EntityNotFoundError(ValueError):
@@ -70,6 +72,7 @@ JSON SCHEMA:
 }
 
 DIRECTION RULES:
+- COLLABORATED_WITH is symmetric (bidirectional regardless of stored direction).
 - "who worked on [Project]" -> predicate: WORKED_ON, direction: incoming (from project back to person)
 - "who founded [Organization]" -> predicate: FOUNDED, direction: incoming (from org back to person)
 - "[Person] founded [Organization]" -> predicate: FOUNDED, direction: outgoing (from person to org)

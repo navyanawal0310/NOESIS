@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from backend.app.graph.base import BaseGraphRepository
 from backend.app.ontology.models import Claim, Document, Entity, Evidence
+from backend.app.ontology.predicates import is_symmetric_predicate
 
 logger = logging.getLogger("noesis.graph.in_memory")
 
@@ -155,33 +156,40 @@ class InMemoryGraphRepository(BaseGraphRepository):
         direction: str = "outgoing",
         predicate: Optional[str] = None,
     ) -> List[Tuple[Claim, Entity]]:
-        """Traverses adjacent claims from entity_id based on direction and predicate."""
+        """Traverses adjacent claims from entity_id respecting direction and predicate symmetry."""
         results: List[Tuple[Claim, Entity]] = []
-        pred_upper = predicate.upper() if predicate else None
+        seen_pairs: Set[Tuple[str, str]] = set()
+        pred_upper = predicate.strip().upper() if predicate else None
+        pred_is_symmetric = is_symmetric_predicate(pred_upper) if pred_upper else False
 
-        if direction in ("outgoing", "both"):
-            claim_ids = self.subject_to_claims.get(entity_id, set())
+        def _append_unique(claim: Claim, neighbor: Optional[Entity]) -> None:
+            if neighbor and (claim.id, neighbor.id) not in seen_pairs:
+                seen_pairs.add((claim.id, neighbor.id))
+                results.append((claim, neighbor))
+
+        if direction in ("outgoing", "both") or pred_is_symmetric:
+            claim_ids = sorted(self.subject_to_claims.get(entity_id, set()))
             for cid in claim_ids:
                 claim = self.claims.get(cid)
                 if not claim:
                     continue
                 if pred_upper and claim.predicate.upper() != pred_upper:
                     continue
-                target_entity = self.entities.get(claim.object_id)
-                if target_entity:
-                    results.append((claim, target_entity))
+                if direction in ("outgoing", "both") or is_symmetric_predicate(claim.predicate):
+                    _append_unique(claim, self.entities.get(claim.object_id))
 
-        if direction in ("incoming", "both"):
-            claim_ids = self.object_to_claims.get(entity_id, set())
+        if direction in ("incoming", "both") or pred_is_symmetric:
+            claim_ids = sorted(self.object_to_claims.get(entity_id, set()))
             for cid in claim_ids:
                 claim = self.claims.get(cid)
                 if not claim:
                     continue
                 if pred_upper and claim.predicate.upper() != pred_upper:
                     continue
-                source_entity = self.entities.get(claim.subject_id)
-                if source_entity:
-                    results.append((claim, source_entity))
+                # For outgoing-only queries without explicit symmetric filter, symmetric predicates
+                # stored in the reverse direction still qualify as outgoing logical links.
+                if direction in ("incoming", "both") or is_symmetric_predicate(claim.predicate):
+                    _append_unique(claim, self.entities.get(claim.subject_id))
 
         return results
 
