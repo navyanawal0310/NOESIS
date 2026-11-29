@@ -26,6 +26,10 @@ _NEGATION_CUE_RE = re.compile(
     r"no longer|refuted|denied|false that|failed to establish)\b",
     re.IGNORECASE,
 )
+_ANY_NEGATION_MARKER_RE = re.compile(
+    r"\b(?:not|never|no|none|nor|neither|cannot|can't|didn't|wasn't|weren't|refuted|denied|disputed|without|untrue|false)\b",
+    re.IGNORECASE,
+)
 _PRONOUN_REF_RE = re.compile(
     r"\b(?:he|she|they|her|his|their|it|its|this company|this lab|this institute|this organization)\b",
     re.IGNORECASE,
@@ -246,6 +250,13 @@ def validate_claim_integrity(
             effective_polarity=polarity,
             effective_modality=modality,
             reason="Quotation contains explicit negation cue conflicting with affirmed polarity extraction",
+        )
+    if (polarity == Polarity.NEGATED or modality == FactualModality.NEGATED) and not _ANY_NEGATION_MARKER_RE.search(quote):
+        return ClaimGateDecision(
+            outcome=ClaimValidationOutcome.INVALID_EVIDENCE,
+            effective_polarity=polarity,
+            effective_modality=modality,
+            reason="Extracted negated polarity without any negation marker in supporting quotation",
         )
 
     # 5. Factual modality & hedging gating

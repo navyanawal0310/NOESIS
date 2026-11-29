@@ -11,7 +11,7 @@ from backend.app.ontology.predicates import PREDICATE_REGISTRY
 
 logger = logging.getLogger("noesis.extraction.cache")
 
-PROMPT_VERSION = "v2.0_adaptive_evidence_constrained"
+PROMPT_VERSION = "v2.1_adaptive_evidence_constrained"
 SCHEMA_VERSION = "v2.0_modality_unsupported"
 STRATEGY_VERSION = "v2.0_staged_gate"
 

@@ -170,6 +170,10 @@ async def upload_document(
         raw_text=parsed.raw_text,
         metadata={
             **parsed.metadata,
+            "detected_title": parsed.title,
+            "sections_count": len(parsed.sections),
+            "extraction_limitations": parsed.extraction_limitations,
+            "is_scanned_ocr_required": parsed.is_scanned_ocr_required,
             "total_pages": parsed.total_pages,
             "total_chars": parsed.total_chars,
             "page_spans": [ps.model_dump() for ps in parsed.page_spans],
@@ -211,6 +215,12 @@ def ingest_document_claims(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Document '{doc_id}' has already been processed and ingested.",
+        )
+
+    if doc.metadata.get("is_scanned_ocr_required") or not doc.raw_text.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Document contains no extractable text (scanned PDF or empty file); OCR required before extraction.",
         )
 
     if not extractor.llm or not extractor.llm.is_available():
