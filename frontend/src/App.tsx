@@ -28,6 +28,7 @@ export const App: React.FC = () => {
   const [health, setHealth] = useState<HealthData | null>(null);
   const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null);
   const [entities, setEntities] = useState<Entity[]>([]);
+  const [claims, setClaims] = useState<Claim[]>([]);
   const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
   const [vaultDocId, setVaultDocId] = useState<string | null>(null);
@@ -38,14 +39,16 @@ export const App: React.FC = () => {
   const refreshAll = async () => {
     setIsRefreshing(true);
     try {
-      const [h, ents, llm] = await Promise.all([
+      const [h, ents, llm, clms] = await Promise.all([
         api.getHealth(),
         api.getEntities(),
         api.getLLMStatus().catch(() => null),
+        api.getClaims().catch(() => []),
       ]);
       setHealth(h);
       setEntities(ents);
       if (llm) setLlmStatus(llm);
+      if (clms) setClaims(clms);
       setLastRefreshTimestamp(Date.now());
     } catch (err) {
       console.error('Error refreshing telemetry:', err);
@@ -126,11 +129,12 @@ export const App: React.FC = () => {
           isRefreshing={isRefreshing}
         />
 
-        {/* Scrollable View Content */}
-        <main className="flex-1 overflow-y-auto p-6 bg-[#09090B]">
+        {/* View Content */}
+        <main className={`flex-1 ${activeTab === 'investigation' ? 'p-0 overflow-hidden h-[calc(100vh-52px)]' : 'overflow-y-auto p-6'} bg-[#141413]`}>
           {activeTab === 'investigation' && (
             <InvestigationWorkspace
               entities={entities}
+              claims={claims}
               health={health}
               llmStatus={llmStatus}
               onSelectEntity={(ent) => setSelectedEntity(ent)}
