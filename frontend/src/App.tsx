@@ -110,6 +110,17 @@ export const App: React.FC = () => {
     setActiveTab('vault');
   };
 
+  const handleNavigateToAtlasFromVault = (opts: { entityId?: string; claimId?: string }) => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams();
+      params.set('tab', 'atlas');
+      if (opts.entityId) params.set('entity', opts.entityId);
+      if (opts.claimId) params.set('claim', opts.claimId);
+      window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+    }
+    setActiveTab('atlas');
+  };
+
   const handleExecuteQuery = async (plan: StructuredQueryPlan): Promise<ReasoningResult> => {
     return await api.executeQuery(plan);
   };
@@ -142,7 +153,7 @@ export const App: React.FC = () => {
         />
 
         {/* View Content */}
-        <main className={`flex-1 ${activeTab === 'inside' || activeTab === 'investigation' || activeTab === 'atlas' ? 'p-0 overflow-hidden h-[calc(100vh-52px)]' : 'overflow-y-auto p-6'} bg-[#141413]`}>
+        <main className={`flex-1 ${activeTab === 'inside' || activeTab === 'investigation' || activeTab === 'atlas' || activeTab === 'vault' ? 'p-0 overflow-hidden h-[calc(100vh-52px)]' : 'overflow-y-auto p-6'} bg-[#141413]`}>
           {activeTab === 'inside' && (
             <InsideNoesis
               onNavigateToInvestigation={() => setActiveTab('investigation')}
@@ -182,6 +193,12 @@ export const App: React.FC = () => {
               llmStatus={llmStatus}
               onIngestionComplete={handleIngestionComplete}
               onActiveJobChange={setActiveJob}
+              onSelectedDocumentChange={(docId) => setVaultDocId(docId)}
+              onSelectClaim={(clm) => setSelectedClaim(clm)}
+              onNavigateToAtlas={handleNavigateToAtlasFromVault}
+              onNavigateToInvestigation={() => setActiveTab('investigation')}
+              onNavigateToStressLab={() => setActiveTab('stress')}
+              onNavigateToRadar={() => setActiveTab('radar')}
             />
           )}
 
