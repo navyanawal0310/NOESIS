@@ -1,26 +1,136 @@
-"""Temporal Scope Parsing, Overlap Detection, and Constraint Verification Utilities."""
+"""Temporal Scope Parsing, Normalization, Overlap Detection, and Constraint Verification."""
 
 import re
 from typing import Optional, Tuple
 
+from pydantic import BaseModel
+
 _YEAR_PATTERN = re.compile(r"\b(\d{4})\b")
+_ISO_DATE_PATTERN = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+_APPROX_PREFIX_RE = re.compile(r"\b(?:circa|ca\.?|approx(?:\.|imately)?|around|about|c\.)\b|~", re.IGNORECASE)
+_ONGOING_RE = re.compile(r"\b(?:since|from)\s+(\d{4})\b|\b(\d{4})\s*(?:-|–|to)\s*(?:present|now|ongoing|current)\b", re.IGNORECASE)
+_END_ONLY_RE = re.compile(r"\b(?:until|till|before|ended\s+in|through)\s+(\d{4})\b", re.IGNORECASE)
+_INTERVAL_RE = re.compile(r"\b(?:from\s+)?(\d{4})\s*(?:-|–|to)\s*(\d{4})\b", re.IGNORECASE)
+
+
+class NormalizedTemporal(BaseModel):
+    """Structured representation of an extracted or queried temporal expression."""
+
+    raw: str
+    normalized: str
+    kind: str  # 'year', 'exact_date', 'interval', 'ongoing', 'start_date', 'end_date', 'approximate', 'unknown'
+    start_year: Optional[int] = None
+    end_year: Optional[int] = None
+    is_ongoing: bool = False
+    is_approximate: bool = False
+
+
+def normalize_temporal_expression(scope: Optional[str]) -> Optional[NormalizedTemporal]:
+    """Parses and normalizes an explicit temporal expression into structured semantics."""
+    if not scope or not scope.strip():
+        return None
+    raw = scope.strip()
+    is_approx = bool(_APPROX_PREFIX_RE.search(raw))
+
+    # 1. Exact ISO date
+    iso_m = _ISO_DATE_PATTERN.search(raw)
+    if iso_m:
+        y = int(iso_m.group(1)[:4])
+        norm = f"~{iso_m.group(1)}" if is_approx else iso_m.group(1)
+        return NormalizedTemporal(
+            raw=raw,
+            normalized=norm,
+            kind="approximate" if is_approx else "exact_date",
+            start_year=y,
+            end_year=y,
+            is_approximate=is_approx,
+        )
+
+    # 2. Ongoing interval ('since 2020', '2020-present')
+    ong_m = _ONGOING_RE.search(raw)
+    if ong_m:
+        y_str = ong_m.group(1) or ong_m.group(2)
+        y = int(y_str)
+        return NormalizedTemporal(
+            raw=raw,
+            normalized=f"{y}-present",
+            kind="ongoing",
+            start_year=y,
+            end_year=None,
+            is_ongoing=True,
+            is_approximate=is_approx,
+        )
+
+    # 3. Closed year interval ('2019-2023', 'from 2019 to 2023')
+    int_m = _INTERVAL_RE.search(raw)
+    if int_m:
+        y1, y2 = int(int_m.group(1)), int(int_m.group(2))
+        lo, hi = min(y1, y2), max(y1, y2)
+        norm = f"~{lo}-{hi}" if is_approx else f"{lo}-{hi}"
+        return NormalizedTemporal(
+            raw=raw,
+            normalized=norm,
+            kind="approximate" if is_approx else "interval",
+            start_year=lo,
+            end_year=hi,
+            is_approximate=is_approx,
+        )
+
+    # 4. End-bounded date ('until 2021', 'before 2020')
+    end_m = _END_ONLY_RE.search(raw)
+    if end_m:
+        y = int(end_m.group(1))
+        return NormalizedTemporal(
+            raw=raw,
+            normalized=f"..-{y}",
+            kind="end_date",
+            start_year=None,
+            end_year=y,
+            is_approximate=is_approx,
+        )
+
+    # 5. Single or list of years
+    years = [int(y) for y in _YEAR_PATTERN.findall(raw)]
+    if years:
+        lo, hi = min(years), max(years)
+        if lo == hi:
+            norm = f"~{lo}" if is_approx else str(lo)
+            kind = "approximate" if is_approx else "year"
+        else:
+            norm = f"~{lo}-{hi}" if is_approx else f"{lo}-{hi}"
+            kind = "approximate" if is_approx else "interval"
+        return NormalizedTemporal(
+            raw=raw,
+            normalized=norm,
+            kind=kind,
+            start_year=lo,
+            end_year=hi,
+            is_approximate=is_approx,
+        )
+
+    return NormalizedTemporal(
+        raw=raw,
+        normalized=raw.lower(),
+        kind="approximate" if is_approx else "unknown",
+        is_approximate=is_approx,
+    )
 
 
 def extract_year_bounds(scope: Optional[str]) -> Optional[Tuple[int, int]]:
     """Extracts inclusive (start_year, end_year) bounds from a temporal scope string.
 
-    Examples:
-      - "2022" -> (2022, 2022)
-      - "2019-2023" -> (2019, 2023)
-      - "from 2012 to 2015" -> (2012, 2015)
-    Returns None if no 4-digit year is found.
+    For ongoing spans (e.g. '2020-present'), caps upper bound at 9999 so future containment checks succeed.
     """
-    if not scope:
+    norm = normalize_temporal_expression(scope)
+    if norm is None:
         return None
-    years = [int(y) for y in _YEAR_PATTERN.findall(scope.strip())]
-    if not years:
-        return None
-    return min(years), max(years)
+    if norm.is_ongoing and norm.start_year is not None:
+        return norm.start_year, 9999
+    if norm.kind == "end_date" and norm.end_year is not None:
+        return 0, norm.end_year
+    if norm.start_year is not None and norm.end_year is not None:
+        return norm.start_year, norm.end_year
+    return None
 
 
 def temporal_scopes_overlap(
@@ -53,8 +163,8 @@ def temporal_scope_satisfies(
 ) -> bool:
     """Checks whether a claim's temporal_scope verifies the requested temporal_constraint.
 
-    Handles both exact strings and numeric year/interval containment (e.g., claim_scope='2019-2023'
-    satisfies required_constraint='2022').
+    Handles exact strings, ongoing spans ('2020-present' satisfies '2023'), and numeric
+    year/interval containment ('2019-2023' satisfies '2022').
     If a temporal constraint is required but the claim lacks temporal_scope, returns False.
     """
     if not required_constraint or not required_constraint.strip():
@@ -72,10 +182,8 @@ def temporal_scope_satisfies(
     if c_bounds and r_bounds:
         c_min, c_max = c_bounds
         r_min, r_max = r_bounds
-        # Point query (e.g. '2022'): must lie inside claim interval [c_min, c_max]
         if r_min == r_max:
             return c_min <= r_min <= c_max
-        # Interval query (e.g. '2021-2022'): check non-empty overlap
         return not (c_max < r_min or r_max < c_min)
 
     return False
