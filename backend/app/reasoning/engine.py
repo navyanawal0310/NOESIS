@@ -11,6 +11,7 @@ from backend.app.ontology.predicates import is_symmetric_predicate
 from backend.app.ontology.temporal import temporal_scope_satisfies
 from backend.app.reasoning.confidence import compute_claim_confidence, compute_path_confidence
 from backend.app.reasoning.models import (
+    CompoundOperation,
     PathSegment,
     ReasoningPath,
     ReasoningResult,
@@ -78,6 +79,10 @@ class BoundedReasoningEngine:
                 ),
             )
 
+        # 0b. Execute bounded compound query plans (INTERSECTION, UNION, EXISTS, FILTER, COUNT)
+        if plan.compound is not None:
+            return self._execute_compound_plan(plan=plan, query_id=query_id, start_time=start_time)
+
         # 1. Resolve start entity (and optional explicit target entity)
         start_entity = self._resolve_entity(plan.start_entity)
         if not start_entity:
@@ -142,6 +147,8 @@ class BoundedReasoningEngine:
         completed_paths: List[ReasoningPath] = []
         seen_claim_sigs: Set[Tuple[str, ...]] = set()
         excluded_docs = set(plan.excluded_document_ids)
+        source_docs = set(plan.source_document_ids)
+        allow_negated = plan.include_negated or plan.polarity_constraint == Polarity.NEGATED
         path_limit = plan.max_paths if plan.max_paths is not None else self.max_paths
         search_limit_reached = False
         paths_truncated_count = 0
@@ -220,8 +227,9 @@ class BoundedReasoningEngine:
             pred_visited = visited_by_pred.get(step_pred_upper, frozenset())
 
             for claim, next_entity in adjacent:
-                # Ignore NEGATED claims as positive traversal hops unless explicitly requested
-                if not plan.include_negated and claim.polarity == Polarity.NEGATED:
+                if plan.polarity_constraint and claim.polarity != plan.polarity_constraint:
+                    continue
+                if not allow_negated and claim.polarity == Polarity.NEGATED:
                     continue
 
                 # Relationship-level cycle guard + homogeneous-predicate entity revisit guard
@@ -235,19 +243,29 @@ class BoundedReasoningEngine:
                 if step.target_type and next_entity.type != step.target_type:
                     continue
 
-                # Evidence retrieval & strict ablation filtering
+                # Evidence retrieval & strict ablation / source-whitelist filtering
                 evidence = self.repo.get_evidence_for_claim(claim.id)
-                active_evidence = [ev for ev in evidence if ev.document_id not in excluded_docs]
+                active_evidence = [
+                    ev
+                    for ev in evidence
+                    if ev.document_id not in excluded_docs
+                    and (not source_docs or ev.document_id in source_docs)
+                ]
                 if not active_evidence:
                     continue
 
-                # Contradiction check respecting excluded_docs
+                # Contradiction check respecting excluded_docs and source_docs
                 contra_claims = []
                 for cid in claim.contradiction_ids:
                     c = self.repo.get_claim(cid)
                     if c:
                         c_evidence = self.repo.get_evidence_for_claim(c.id)
-                        active_c_ev = [ev for ev in c_evidence if ev.document_id not in excluded_docs]
+                        active_c_ev = [
+                            ev
+                            for ev in c_evidence
+                            if ev.document_id not in excluded_docs
+                            and (not source_docs or ev.document_id in source_docs)
+                        ]
                         if active_c_ev:
                             contra_claims.append(c)
 
@@ -414,4 +432,133 @@ class BoundedReasoningEngine:
             search_limit_reached=search_limit_reached,
             paths_truncated_count=paths_truncated_count,
             explanation=explanation,
+        )
+
+    def _execute_compound_plan(
+        self,
+        plan: StructuredQueryPlan,
+        query_id: str,
+        start_time: float,
+    ) -> ReasoningResult:
+        """Executes bounded INTERSECTION, UNION, EXISTS, FILTER, and COUNT compound operations."""
+        comp = plan.compound
+        if not comp or not comp.branches:
+            elapsed = (time.perf_counter() - start_time) * 1000
+            return ReasoningResult(
+                query_id=query_id,
+                status="insufficient_evidence",
+                execution_time_ms=round(elapsed, 2),
+                gap_reason="compound_empty",
+                explanation="Compound query plan contained no executable branches.",
+            )
+
+        branch_results: List[ReasoningResult] = []
+        for branch in comp.branches:
+            b_copy = branch.model_copy(
+                update={
+                    "excluded_document_ids": list(dict.fromkeys([*branch.excluded_document_ids, *plan.excluded_document_ids])),
+                    "source_document_ids": list(dict.fromkeys([*branch.source_document_ids, *plan.source_document_ids])),
+                    "temporal_constraint": branch.temporal_constraint or plan.temporal_constraint,
+                }
+            )
+            branch_results.append(self.execute_query(b_copy))
+
+        op = comp.operation
+        if op == CompoundOperation.INTERSECTION:
+            id_sets = [{e.id for e in r.matching_entities} for r in branch_results]
+            keep_ids = set.intersection(*id_sets) if id_sets else set()
+        elif op == CompoundOperation.UNION:
+            id_sets = [{e.id for e in r.matching_entities} for r in branch_results]
+            keep_ids = set.union(*id_sets) if id_sets else set()
+        elif op == CompoundOperation.FILTER:
+            base_ids = {e.id for e in branch_results[0].matching_entities}
+            filter_set = set(comp.filter_entity_ids)
+            keep_ids = (base_ids & filter_set) if filter_set else base_ids
+        else:  # EXISTS or COUNT
+            keep_ids = {e.id for e in branch_results[0].matching_entities}
+
+        if plan.return_type:
+            keep_ids = {
+                eid
+                for eid in keep_ids
+                for ent in [self.repo.get_entity(eid)]
+                if ent and ent.type == plan.return_type
+            }
+        if plan.target_entity_id:
+            t_ent = self._resolve_entity(plan.target_entity_id)
+            keep_ids = {eid for eid in keep_ids if t_ent and eid == t_ent.id}
+
+        elapsed = (time.perf_counter() - start_time) * 1000
+        if not keep_ids:
+            return ReasoningResult(
+                query_id=query_id,
+                status="insufficient_evidence",
+                start_entity=branch_results[0].start_entity,
+                matching_entities=[],
+                paths=[],
+                hop_count=max((r.hop_count for r in branch_results), default=0),
+                execution_time_ms=round(elapsed, 2),
+                confidence=0.0,
+                gap_reason="compound_empty",
+                explanation=f"Bounded compound {op.value} operation yielded zero matching entities.",
+            )
+
+        matching_map: Dict[str, Entity] = {}
+        filtered_paths: List[ReasoningPath] = []
+        all_ev: Dict[str, Evidence] = {}
+        all_conf: Dict[str, Claim] = {}
+        has_disputes = False
+        max_hops = 0
+
+        for r in branch_results:
+            max_hops = max(max_hops, r.hop_count)
+            for p in r.paths:
+                if p.terminal_entity.id in keep_ids:
+                    filtered_paths.append(p)
+                    matching_map[p.terminal_entity.id] = p.terminal_entity
+                    for seg in p.segments:
+                        if seg.is_disputed:
+                            has_disputes = True
+                        for ev in seg.evidence:
+                            all_ev[ev.id] = ev
+                        for cc in seg.contradictions:
+                            all_conf[cc.id] = cc
+
+        # For INTERSECTION, combine branch confidences conservatively via minimum across branches
+        if op == CompoundOperation.INTERSECTION:
+            branch_confs = [
+                max((p.path_confidence for p in r.paths if p.terminal_entity.id in keep_ids), default=0.0)
+                for r in branch_results
+            ]
+            overall_conf = min(branch_confs) if branch_confs else 0.0
+        else:
+            overall_conf = max((p.path_confidence for p in filtered_paths), default=0.0)
+
+        status = "contradiction_detected" if has_disputes else "success"
+        matching_list = list(matching_map.values())
+        extra_meta: Dict[str, Any] = {"compound_operation": op.value}
+        if op == CompoundOperation.COUNT:
+            extra_meta["count"] = len(matching_list)
+
+        names_str = ", ".join(e.canonical_name for e in matching_list)
+        if op == CompoundOperation.COUNT:
+            expl = f"Compound {op.value} verified count = {len(matching_list)} ({names_str})."
+        elif op == CompoundOperation.EXISTS:
+            expl = f"Compound {op.value} confirmed evidentiary support for: {names_str}."
+        else:
+            expl = f"Compound {op.value} resolved {len(matching_list)} entity match(es): {names_str}."
+
+        return ReasoningResult(
+            query_id=query_id,
+            status=status,
+            start_entity=branch_results[0].start_entity,
+            matching_entities=matching_list,
+            paths=filtered_paths,
+            hop_count=max_hops,
+            conflicting_claims=list(all_conf.values()),
+            evidence_records=list(all_ev.values()),
+            execution_time_ms=round(elapsed, 2),
+            confidence=round(overall_conf, 4),
+            metadata=extra_meta,
+            explanation=expl,
         )
