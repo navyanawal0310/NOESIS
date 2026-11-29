@@ -46,22 +46,7 @@ def normalize_temporal_expression(scope: Optional[str]) -> Optional[NormalizedTe
             is_approximate=is_approx,
         )
 
-    # 2. Ongoing interval ('since 2020', '2020-present')
-    ong_m = _ONGOING_RE.search(raw)
-    if ong_m:
-        y_str = ong_m.group(1) or ong_m.group(2)
-        y = int(y_str)
-        return NormalizedTemporal(
-            raw=raw,
-            normalized=f"{y}-present",
-            kind="ongoing",
-            start_year=y,
-            end_year=None,
-            is_ongoing=True,
-            is_approximate=is_approx,
-        )
-
-    # 3. Closed year interval ('2019-2023', 'from 2019 to 2023')
+    # 2. Closed year interval ('2019-2023', 'from 2019 to 2023') — check BEFORE open 'from YYYY' ongoing match
     int_m = _INTERVAL_RE.search(raw)
     if int_m:
         y1, y2 = int(int_m.group(1)), int(int_m.group(2))
@@ -73,6 +58,21 @@ def normalize_temporal_expression(scope: Optional[str]) -> Optional[NormalizedTe
             kind="approximate" if is_approx else "interval",
             start_year=lo,
             end_year=hi,
+            is_approximate=is_approx,
+        )
+
+    # 3. Ongoing interval ('since 2020', '2020-present')
+    ong_m = _ONGOING_RE.search(raw)
+    if ong_m:
+        y_str = ong_m.group(1) or ong_m.group(2)
+        y = int(y_str)
+        return NormalizedTemporal(
+            raw=raw,
+            normalized=f"{y}-present",
+            kind="ongoing",
+            start_year=y,
+            end_year=None,
+            is_ongoing=True,
             is_approximate=is_approx,
         )
 
