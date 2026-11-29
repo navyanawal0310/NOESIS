@@ -1,42 +1,97 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import cytoscape from 'cytoscape';
 import {
+  MousePointer,
+  Network,
+  Crosshair,
+  Maximize2,
   ZoomIn,
   ZoomOut,
-  Maximize2,
-  Minimize2,
-  RefreshCw,
-  Search,
-  RotateCcw,
-  Sparkles,
 } from 'lucide-react';
-import { Claim, Entity, EntityType, GraphPayload } from '../types';
+import { Claim, Entity, EntityType, Evidence, Document } from '../types';
 import { api } from '../services/api';
+import {
+  SEEDED_ENTITIES,
+  SEEDED_CLAIMS,
+  SEEDED_EVIDENCE,
+  SEEDED_DOCUMENTS,
+} from '../services/seededData';
+import {
+  AtlasHeader,
+  AtlasViewMode,
+} from './atlas/AtlasHeader';
+import { AtlasToolbar } from './atlas/AtlasToolbar';
+import { AtlasCategoryFilters } from './atlas/AtlasCategoryFilters';
+import { AtlasAnalyticsFooter } from './atlas/AtlasAnalyticsFooter';
+import { AtlasEntityInspector } from './atlas/AtlasEntityInspector';
+import { AtlasRelationshipInspector } from './atlas/AtlasRelationshipInspector';
+import { AtlasPathDiscoveryModal } from './atlas/AtlasPathDiscoveryModal';
+import {
+  AtlasAdvancedFilterModal,
+  AdvancedFilterState,
+} from './atlas/AtlasAdvancedFilterModal';
+import { AtlasTableView } from './atlas/AtlasTableView';
+import { AtlasTimelineView } from './atlas/AtlasTimelineView';
+import { GraphMinimap } from './investigation/GraphMinimap';
+import { GraphCameraController } from './investigation/GraphCameraController';
+import {
+  GRAPH_LAYOUTS,
+  getAtlasCytoscapeStyles,
+  computeGraphAnalytics,
+  DiscoveredPath,
+} from './graph/graphCommon';
 
 interface KnowledgeGraphExplorerProps {
+  entities?: Entity[];
+  claims?: Claim[];
   onSelectEntity: (entity: Entity) => void;
   onSelectClaim: (claim: Claim) => void;
   onSelectDocument: (docId: string) => void;
+  onNavigateToInvestigation?: (q?: string) => void;
   lastRefreshTimestamp?: number;
 }
 
 export const KnowledgeGraphExplorer: React.FC<KnowledgeGraphExplorerProps> = ({
+  entities: propEntities,
+  claims: propClaims,
   onSelectEntity,
   onSelectClaim,
   onSelectDocument,
+  onNavigateToInvestigation,
   lastRefreshTimestamp,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<cytoscape.Core | null>(null);
+  const cameraRef = useRef<GraphCameraController>(new GraphCameraController());
 
-  const [graphData, setGraphData] = useState<GraphPayload | null>(null);
-  const [claimsList, setClaimsList] = useState<Claim[]>([]);
-  const [entitiesList, setEntitiesList] = useState<Entity[]>([]);
-  const [viewMode, setViewMode] = useState<'semantic' | 'evidence'>('semantic');
-  const [layoutName, setLayoutName] = useState<string>('cose');
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  // Data State
+  const [entitiesList, setEntitiesList] = useState<Entity[]>(propEntities || (SEEDED_ENTITIES as Entity[]));
+  const [claimsList, setClaimsList] = useState<Claim[]>(propClaims || (SEEDED_CLAIMS as Claim[]));
+  const [evidenceList, setEvidenceList] = useState<Evidence[]>(SEEDED_EVIDENCE as Evidence[]);
+  const [documentsList, setDocumentsList] = useState<Document[]>(SEEDED_DOCUMENTS as Document[]);
+  const [cyInstance, setCyInstance] = useState<cytoscape.Core | null>(null);
+
+  // View & Representation
+  const [viewMode, setViewMode] = useState<AtlasViewMode>(() => {
+    if (typeof window !== 'undefined') {
+      const v = new URLSearchParams(window.location.search).get('view');
+      if (v === 'table' || v === 'timeline') return v;
+    }
+    return 'graph';
+  });
+  const [graphRepresentation, setGraphRepresentation] = useState<'semantic' | 'evidence'>(() => {
+    if (typeof window !== 'undefined') {
+      const r = new URLSearchParams(window.location.search).get('rep');
+      if (r === 'evidence') return 'evidence';
+    }
+    return 'semantic';
+  });
+  const [layoutMode, setLayoutMode] = useState<string>('cose');
+  const [semanticDensity, setSemanticDensity] = useState<'overview' | 'exploration' | 'inspection'>('exploration');
+
+  // Search & Filters
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedPredicate, setSelectedPredicate] = useState<string>('ALL');
   const [selectedEntityTypes, setSelectedEntityTypes] = useState<Record<EntityType, boolean>>({
     PERSON: true,
     ORGANIZATION: true,
@@ -46,523 +101,905 @@ export const KnowledgeGraphExplorer: React.FC<KnowledgeGraphExplorerProps> = ({
     PUBLICATION: true,
     CONCEPT: true,
   });
-  const [selectedPredicate, setSelectedPredicate] = useState<string>('ALL');
 
-  const loadGraph = async () => {
-    setLoading(true);
-    try {
-      const [gData, cData, eData] = await Promise.all([
-        api.getGraph(),
-        api.getClaims().catch(() => []),
-        api.getEntities().catch(() => []),
-      ]);
-      setGraphData(gData);
-      setClaimsList(cData);
-      setEntitiesList(eData);
-    } catch (err) {
-      console.error('Error loading graph:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [advancedFilters, setAdvancedFilters] = useState<AdvancedFilterState>({
+    entityTypes: {
+      PERSON: true,
+      ORGANIZATION: true,
+      PROJECT: true,
+      TECHNOLOGY: true,
+      LOCATION: true,
+      PUBLICATION: true,
+      CONCEPT: true,
+    },
+    selectedPredicates: new Set<string>(),
+    polarity: 'ALL',
+    contradictionOnly: false,
+    minConfidence: 0,
+    hasEvidenceOnly: false,
+  });
 
+  // Modal States
+  const [isPathDiscoveryOpen, setIsPathDiscoveryOpen] = useState<boolean>(false);
+  const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  // Inspector Selection State
+  const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
+  const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
+
+  // Initial URL Parameter Dispatch
   useEffect(() => {
-    loadGraph();
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const vParam = params.get('atlas_view');
+    if (vParam === 'table' || vParam === 'timeline' || vParam === 'graph') {
+      setViewMode(vParam as AtlasViewMode);
+    }
+    const repParam = params.get('representation');
+    if (repParam === 'evidence' || repParam === 'semantic') {
+      setGraphRepresentation(repParam as 'semantic' | 'evidence');
+    }
+    const pathParam = params.get('path');
+    if (pathParam === 'true') {
+      setIsPathDiscoveryOpen(true);
+    }
+    const filterParam = params.get('filter');
+    if (filterParam === 'contradiction') {
+      setAdvancedFilters((prev) => ({ ...prev, contradictionOnly: true }));
+    }
+  }, []);
+
+  // Fetch / Sync Backend Data
+  useEffect(() => {
+    let isMounted = true;
+    const loadAtlasData = async () => {
+      try {
+        const [ents, clms, evs, docs] = await Promise.all([
+          api.getEntities().catch(() => SEEDED_ENTITIES as Entity[]),
+          api.getClaims().catch(() => SEEDED_CLAIMS as Claim[]),
+          api.getAllEvidence().catch(() => SEEDED_EVIDENCE as Evidence[]),
+          api.getDocuments().catch(() => SEEDED_DOCUMENTS as Document[]),
+        ]);
+        if (isMounted) {
+          setEntitiesList(ents.length > 0 ? ents : (SEEDED_ENTITIES as Entity[]));
+          setClaimsList(clms.length > 0 ? clms : (SEEDED_CLAIMS as Claim[]));
+          setEvidenceList(evs.length > 0 ? evs : (SEEDED_EVIDENCE as Evidence[]));
+          setDocumentsList(docs.length > 0 ? docs : (SEEDED_DOCUMENTS as Document[]));
+        }
+      } catch (err) {
+        console.error('Failed to load atlas data:', err);
+      }
+    };
+    loadAtlasData();
+    return () => {
+      isMounted = false;
+    };
   }, [lastRefreshTimestamp]);
 
-  // Compute graph elements based on viewMode and filters
-  useEffect(() => {
-    if (!containerRef.current || !graphData) return;
+  // Available unique predicates
+  const availablePredicates = useMemo(() => {
+    const preds = new Set<string>();
+    claimsList.forEach((c) => {
+      if (c.predicate) preds.add(c.predicate);
+    });
+    return Array.from(preds).sort();
+  }, [claimsList]);
 
-    let elements: cytoscape.ElementDefinition[] = [];
+  // Has active advanced filters
+  const hasActiveAdvancedFilters = useMemo(() => {
+    return (
+      advancedFilters.selectedPredicates.size > 0 ||
+      advancedFilters.polarity !== 'ALL' ||
+      advancedFilters.contradictionOnly ||
+      advancedFilters.hasEvidenceOnly
+    );
+  }, [advancedFilters]);
 
-    if (viewMode === 'semantic') {
-      // Semantic Graph: Entity nodes directly connected by Claim edges
-      const entityNodes = graphData.elements.nodes.filter(
-        (n) => n.data.type === 'Entity' && (selectedEntityTypes[n.data.entity_type as EntityType] ?? true)
-      );
-      const activeEntityIds = new Set(entityNodes.map((n) => n.data.id));
+  // Compute graph elements based on representation & filters
+  const { elements, visibleEntityIds, visibleClaimIds } = useMemo(() => {
+    const visEntIds = new Set<string>();
+    const visClmIds = new Set<string>();
 
-      // Construct direct semantic edges from claimsList
-      const semanticEdges: cytoscape.ElementDefinition[] = [];
-      for (const clm of claimsList) {
-        if (
-          activeEntityIds.has(clm.subject_id) &&
-          activeEntityIds.has(clm.object_id) &&
-          (selectedPredicate === 'ALL' || clm.predicate === selectedPredicate)
-        ) {
-          semanticEdges.push({
-            data: {
-              id: clm.id,
-              source: clm.subject_id,
-              target: clm.object_id,
-              label: clm.predicate,
-              polarity: clm.polarity,
-              confidence: clm.confidence,
-              claim_data: clm,
-            },
-          });
-        }
-      }
-
-      elements = [...entityNodes, ...semanticEdges];
-    } else {
-      // Evidence Graph: Reified nodes (Entity, Claim, Evidence, Document)
-      const rawNodes = graphData.elements.nodes.filter((n) => {
-        if (n.data.type === 'Entity') {
-          return selectedEntityTypes[n.data.entity_type as EntityType] ?? true;
+    if (graphRepresentation === 'semantic') {
+      // 1. Filter Entities
+      const filteredEnts = entitiesList.filter((e) => {
+        if (!selectedEntityTypes[e.type]) return false;
+        if (!advancedFilters.entityTypes[e.type]) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const matchName = e.canonical_name.toLowerCase().includes(q);
+          const matchAlias = e.aliases?.some((a) => a.toLowerCase().includes(q));
+          if (!matchName && !matchAlias) return false;
         }
         return true;
       });
-      const activeNodeIds = new Set(rawNodes.map((n) => n.data.id));
 
-      const rawEdges = graphData.elements.edges.filter(
-        (e) => activeNodeIds.has(e.data.source) && activeNodeIds.has(e.data.target)
-      );
+      filteredEnts.forEach((e) => visEntIds.add(e.id));
 
-      elements = [...rawNodes, ...rawEdges];
+      const nodes: cytoscape.ElementDefinition[] = filteredEnts.map((e) => ({
+        data: {
+          id: e.id,
+          label: e.canonical_name,
+          entity_type: e.type,
+          entity_data: e,
+        },
+      }));
+
+      // 2. Filter Claims
+      const edges: cytoscape.ElementDefinition[] = [];
+      claimsList.forEach((c) => {
+        if (!visEntIds.has(c.subject_id) || !visEntIds.has(c.object_id)) return;
+        if (selectedPredicate !== 'ALL' && c.predicate !== selectedPredicate) return;
+        if (
+          advancedFilters.selectedPredicates.size > 0 &&
+          !advancedFilters.selectedPredicates.has(c.predicate)
+        ) {
+          return;
+        }
+        if (advancedFilters.polarity !== 'ALL' && c.polarity !== advancedFilters.polarity) return;
+        if (
+          advancedFilters.contradictionOnly &&
+          (!c.contradiction_ids || c.contradiction_ids.length === 0)
+        ) {
+          return;
+        }
+        if (
+          advancedFilters.hasEvidenceOnly &&
+          (!c.evidence_ids || c.evidence_ids.length === 0)
+        ) {
+          return;
+        }
+
+        visClmIds.add(c.id);
+        const isContradiction = c.contradiction_ids && c.contradiction_ids.length > 0;
+
+        edges.push({
+          data: {
+            id: c.id,
+            source: c.subject_id,
+            target: c.object_id,
+            label: c.predicate,
+            polarity: c.polarity,
+            confidence: c.confidence,
+            is_contradiction: isContradiction,
+            claim_data: c,
+          },
+        });
+      });
+
+      return {
+        elements: [...nodes, ...edges],
+        visibleEntityIds: visEntIds,
+        visibleClaimIds: visClmIds,
+      };
+    } else {
+      // Reified Evidence Graph: Entity -> Claim -> Evidence -> Document
+      const rawNodes: cytoscape.ElementDefinition[] = [];
+      const rawEdges: cytoscape.ElementDefinition[] = [];
+
+      // Add entities
+      entitiesList.forEach((e) => {
+        if (!selectedEntityTypes[e.type]) return;
+        visEntIds.add(e.id);
+        rawNodes.push({
+          data: {
+            id: e.id,
+            label: e.canonical_name,
+            entity_type: e.type,
+            node_class: 'Entity',
+            entity_data: e,
+          },
+        });
+      });
+
+      // Add claims
+      claimsList.forEach((c) => {
+        if (!visEntIds.has(c.subject_id) || !visEntIds.has(c.object_id)) return;
+        visClmIds.add(c.id);
+
+        rawNodes.push({
+          data: {
+            id: `claim_${c.id}`,
+            label: c.predicate,
+            node_class: 'Claim',
+            claim_data: c,
+          },
+        });
+
+        // Subject -> Claim
+        rawEdges.push({
+          data: {
+            id: `edge_s_${c.id}`,
+            source: c.subject_id,
+            target: `claim_${c.id}`,
+            label: 'asserts',
+          },
+        });
+
+        // Claim -> Object
+        rawEdges.push({
+          data: {
+            id: `edge_o_${c.id}`,
+            source: `claim_${c.id}`,
+            target: c.object_id,
+            label: 'targets',
+          },
+        });
+      });
+
+      // Add evidence nodes
+      evidenceList.slice(0, 40).forEach((ev) => {
+        if (!visClmIds.has(ev.claim_id)) return;
+        const evNodeId = `ev_${ev.id}`;
+        rawNodes.push({
+          data: {
+            id: evNodeId,
+            label: `Quote (${(ev.confidence * 100).toFixed(0)}%)`,
+            node_class: 'Evidence',
+          },
+        });
+
+        rawEdges.push({
+          data: {
+            id: `edge_ev_${ev.id}`,
+            source: evNodeId,
+            target: `claim_${ev.claim_id}`,
+            label: 'supports',
+          },
+        });
+      });
+
+      return {
+        elements: [...rawNodes, ...rawEdges],
+        visibleEntityIds: visEntIds,
+        visibleClaimIds: visClmIds,
+      };
     }
+  }, [
+    graphRepresentation,
+    entitiesList,
+    claimsList,
+    evidenceList,
+    selectedEntityTypes,
+    selectedPredicate,
+    searchQuery,
+    advancedFilters,
+  ]);
+
+  // Compute corpus analytics metrics
+  const analyticsMetrics = useMemo(() => {
+    return computeGraphAnalytics(
+      entitiesList,
+      claimsList,
+      documentsList,
+      visibleEntityIds,
+      visibleClaimIds
+    );
+  }, [entitiesList, claimsList, documentsList, visibleEntityIds, visibleClaimIds]);
+
+  // Initialize and Update Cytoscape Graph
+  useEffect(() => {
+    if (viewMode !== 'graph' || !containerRef.current) return;
 
     if (cyRef.current) {
       cyRef.current.destroy();
+      cyRef.current = null;
     }
 
     const cy = cytoscape({
       container: containerRef.current,
       elements,
-      style: [
-        // Default Node
-        {
-          selector: 'node',
-          style: {
-            'label': 'data(label)',
-            'color': '#cbd5e1',
-            'font-family': 'Inter, sans-serif',
-            'font-size': '11px',
-            'text-valign': 'bottom',
-            'text-margin-y': 4,
-            'background-color': '#334155',
-            'width': 28,
-            'height': 28,
-            'border-width': 1.5,
-            'border-color': '#1e293b',
-          },
-        },
-        // Entity Colors per specification
-        {
-          selector: 'node[type = "Entity"][entity_type = "PERSON"]',
-          style: {
-            'background-color': '#2563eb', // Blue
-            'border-color': '#60a5fa',
-            'shape': 'ellipse',
-            'width': 32,
-            'height': 32,
-          },
-        },
-        {
-          selector: 'node[type = "Entity"][entity_type = "ORGANIZATION"]',
-          style: {
-            'background-color': '#7c3aed', // Violet
-            'border-color': '#a78bfa',
-            'shape': 'round-rectangle',
-            'width': 36,
-            'height': 36,
-          },
-        },
-        {
-          selector: 'node[type = "Entity"][entity_type = "PROJECT"]',
-          style: {
-            'background-color': '#d97706', // Amber
-            'border-color': '#fbbf24',
-            'shape': 'diamond',
-            'width': 36,
-            'height': 36,
-          },
-        },
-        {
-          selector: 'node[type = "Entity"][entity_type = "TECHNOLOGY"]',
-          style: {
-            'background-color': '#059669', // Emerald
-            'border-color': '#34d399',
-            'shape': 'hexagon',
-            'width': 34,
-            'height': 34,
-          },
-        },
-        {
-          selector: 'node[type = "Entity"][entity_type = "LOCATION"]',
-          style: {
-            'background-color': '#0891b2', // Cyan
-            'border-color': '#22d3ee',
-            'shape': 'triangle',
-            'width': 30,
-            'height': 30,
-          },
-        },
-        {
-          selector: 'node[type = "Entity"][entity_type = "PUBLICATION"]',
-          style: {
-            'background-color': '#475569', // Slate
-            'border-color': '#94a3b8',
-            'shape': 'round-tag',
-            'width': 28,
-            'height': 28,
-          },
-        },
-        // Evidence Graph Nodes
-        {
-          selector: 'node[type = "Claim"]',
-          style: {
-            'background-color': '#1e1b4b',
-            'border-color': '#818cf8',
-            'border-width': 2,
-            'shape': 'diamond',
-            'width': 22,
-            'height': 22,
-            'color': '#a5b4fc',
-            'font-size': '9px',
-          },
-        },
-        {
-          selector: 'node[type = "Evidence"]',
-          style: {
-            'background-color': '#064e3b',
-            'border-color': '#10b981',
-            'shape': 'round-tag',
-            'width': 20,
-            'height': 20,
-            'color': '#6ee7b7',
-            'font-size': '8px',
-          },
-        },
-        {
-          selector: 'node[type = "Document"]',
-          style: {
-            'background-color': '#111827',
-            'border-color': '#e2e8f0',
-            'shape': 'barrel',
-            'width': 26,
-            'height': 26,
-            'color': '#f8fafc',
-            'font-size': '9px',
-          },
-        },
-        // Edges
-        {
-          selector: 'edge',
-          style: {
-            'width': 1.5,
-            'line-color': '#334155',
-            'target-arrow-color': '#64748b',
-            'target-arrow-shape': 'triangle',
-            'curve-style': 'bezier',
-            'label': 'data(label)',
-            'font-size': '8px',
-            'font-family': 'monospace',
-            'color': '#94a3b8',
-            'text-rotation': 'autorotate',
-            'text-background-color': '#07080a',
-            'text-background-opacity': 0.85,
-            'text-background-padding': '2px',
-          },
-        },
-        {
-          selector: 'edge[polarity = "negated"]',
-          style: {
-            'line-color': '#f43f5e',
-            'target-arrow-color': '#f43f5e',
-            'line-style': 'dashed',
-          },
-        },
-        // Highlight states
-        {
-          selector: '.highlighted',
-          style: {
-            'border-color': '#6366f1',
-            'border-width': 3,
-            'overlay-color': '#6366f1',
-            'overlay-padding': 4,
-            'overlay-opacity': 0.3,
-            'z-index': 999,
-          },
-        },
-        {
-          selector: '.faded',
-          style: {
-            'opacity': 0.2,
-          },
-        },
-      ],
-      layout: {
-        name: layoutName,
-        animate: true,
-        animationDuration: 400,
-      } as any,
+      style: getAtlasCytoscapeStyles(semanticDensity) as any,
+      layout: GRAPH_LAYOUTS[layoutMode] || GRAPH_LAYOUTS.cose,
+      wheelSensitivity: 0.25,
+      minZoom: 0.2,
+      maxZoom: 3.5,
+      boxSelectionEnabled: false,
     });
 
-    // Node Click Handlers
+    cameraRef.current.attach(cy);
+    cyRef.current = cy;
+    setCyInstance(cy);
+
+    // Semantic zoom listener with hysteresis deadbands
+    cy.on('zoom', () => {
+      const z = cy.zoom();
+      setSemanticDensity((prev) => {
+        if (prev === 'overview') {
+          if (z > 0.75) return 'exploration';
+          return 'overview';
+        } else if (prev === 'exploration') {
+          if (z < 0.65) return 'overview';
+          if (z > 1.35) return 'inspection';
+          return 'exploration';
+        } else {
+          if (z < 1.25) return 'exploration';
+          return 'inspection';
+        }
+      });
+    });
+
+    // User interaction interrupts animations
+    cy.on('userpan userzoom', () => {
+      cameraRef.current.stopAnimation();
+    });
+
+    // Node Tap Handler
     cy.on('tap', 'node', (evt) => {
       const node = evt.target;
-      const nData = node.data();
+      const entData = node.data('entity_data') as Entity | undefined;
+      const clmData = node.data('claim_data') as Claim | undefined;
 
-      // Highlight neighborhood
-      cy.elements().removeClass('highlighted faded');
-      node.addClass('highlighted');
-      node.neighborhood().addClass('highlighted');
-      cy.elements().difference(node.neighborhood().add(node)).addClass('faded');
+      cy.elements().removeClass('selected subdued highlighted');
+      node.addClass('selected');
+      const neighborhood = node.closedNeighborhood();
+      cy.elements().difference(neighborhood).addClass('subdued');
 
-      if (nData.type === 'Entity') {
-        const ent = entitiesList.find((e) => e.id === nData.id) || {
-          id: nData.id,
-          canonical_name: nData.label,
-          type: nData.entity_type || 'CONCEPT',
-          aliases: [],
-        };
-        onSelectEntity(ent);
-      } else if (nData.type === 'Claim') {
-        const clm = claimsList.find((c) => c.id === nData.id);
-        if (clm) onSelectClaim(clm);
-      } else if (nData.type === 'Document') {
-        onSelectDocument(nData.id);
+      if (entData) {
+        setSelectedEntity(entData);
+        setSelectedClaim(null);
+        onSelectEntity(entData);
+      } else if (clmData) {
+        setSelectedClaim(clmData);
+        setSelectedEntity(null);
+        onSelectClaim(clmData);
+      } else if (node.data('node_class') === 'Document') {
+        onSelectDocument(node.id().replace('doc_', ''));
       }
     });
 
-    // Edge Click Handlers
+    // Edge Tap Handler
     cy.on('tap', 'edge', (evt) => {
       const edge = evt.target;
-      const eData = edge.data();
+      const clmData = edge.data('claim_data') as Claim | undefined;
 
-      cy.elements().removeClass('highlighted faded');
+      cy.elements().removeClass('selected subdued highlighted');
       edge.addClass('highlighted');
       edge.connectedNodes().addClass('highlighted');
+      cy.elements().difference(edge.connectedNodes().add(edge)).addClass('subdued');
 
-      if (eData.claim_data) {
-        onSelectClaim(eData.claim_data);
-      } else {
-        const clm = claimsList.find((c) => c.id === eData.id);
-        if (clm) onSelectClaim(clm);
+      if (clmData) {
+        setSelectedClaim(clmData);
+        setSelectedEntity(null);
+        onSelectClaim(clmData);
       }
     });
 
-    // Tap background to reset highlights
+    // Tap Canvas Background Handler
     cy.on('tap', (evt) => {
       if (evt.target === cy) {
-        cy.elements().removeClass('highlighted faded');
+        cy.elements().removeClass('selected subdued highlighted path-highlight');
+        setSelectedEntity(null);
+        setSelectedClaim(null);
       }
     });
 
-    cyRef.current = cy;
-  }, [graphData, viewMode, selectedEntityTypes, selectedPredicate, layoutName, claimsList, entitiesList]);
+    // Auto-fit after mount or deep link dispatch
+    setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const entParam = params.get('entity');
+      const claimParam = params.get('claim');
+      const filterParam = params.get('filter');
 
-  // Search handler
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-    if (!cyRef.current || !query.trim()) {
-      cyRef.current?.elements().removeClass('highlighted faded');
-      return;
+      if (entParam) {
+        const targetNode = cy.getElementById(entParam);
+        if (targetNode.length > 0) {
+          targetNode.addClass('selected');
+          const nh = targetNode.closedNeighborhood();
+          cy.elements().difference(nh).addClass('subdued');
+          const ent = entitiesList.find((e) => e.id === entParam);
+          if (ent) setSelectedEntity(ent);
+          cameraRef.current.focusNeighbourhood(entParam, 400);
+          return;
+        }
+      } else if (claimParam) {
+        const edge = cy.getElementById(claimParam);
+        if (edge.length > 0) {
+          cy.elements().removeClass('selected subdued highlighted');
+          edge.addClass('highlighted');
+          edge.connectedNodes().addClass('highlighted');
+          cy.elements().difference(edge.connectedNodes().add(edge)).addClass('subdued');
+          const clm = claimsList.find((c) => c.id === claimParam);
+          if (clm) setSelectedClaim(clm);
+          cy.animate({ fit: { eles: edge.connectedNodes().add(edge), padding: 80 }, duration: 400 });
+          return;
+        }
+      } else if (filterParam === 'contradictions') {
+        const contradictionEdges = cy.edges('[?is_contradiction]');
+        if (contradictionEdges.length > 0) {
+          cy.elements().removeClass('selected subdued highlighted path-highlight');
+          contradictionEdges.addClass('highlighted');
+          contradictionEdges.connectedNodes().addClass('highlighted');
+          cy.elements().difference(contradictionEdges.connectedNodes().union(contradictionEdges)).addClass('subdued');
+          cy.animate({ fit: { eles: contradictionEdges.connectedNodes().union(contradictionEdges), padding: 80 }, duration: 400 });
+          return;
+        }
+      }
+
+      cameraRef.current.fitGraph(50);
+    }, 120);
+
+    return () => {
+      cameraRef.current.detach();
+      cy.destroy();
+      cyRef.current = null;
+      setCyInstance(null);
+    };
+  }, [viewMode, graphRepresentation, layoutMode, elements]);
+
+  // Update Cytoscape styles when semantic zoom density changes
+  useEffect(() => {
+    if (cyRef.current) {
+      cyRef.current.style(getAtlasCytoscapeStyles(semanticDensity) as any);
     }
+  }, [semanticDensity]);
 
-    const q = query.toLowerCase();
-    const matches = cyRef.current.nodes().filter((n) => {
-      const label = (n.data('label') || '').toLowerCase();
-      const id = (n.data('id') || '').toLowerCase();
-      return label.includes(q) || id.includes(q);
+  // Focus specific entity
+  const handleFocusEntity = useCallback((ent: Entity) => {
+    setSelectedEntity(ent);
+    setSelectedClaim(null);
+    onSelectEntity(ent);
+
+    if (cyRef.current) {
+      const node = cyRef.current.getElementById(ent.id);
+      if (node.length > 0) {
+        cyRef.current.elements().removeClass('selected subdued highlighted');
+        node.addClass('selected');
+        const nh = node.closedNeighborhood();
+        cyRef.current.elements().difference(nh).addClass('subdued');
+        cameraRef.current.focusNeighbourhood(ent.id, 400);
+      }
+    }
+  }, [onSelectEntity]);
+
+  // Focus specific relationship/claim
+  const handleFocusRelationship = useCallback((clm: Claim) => {
+    setSelectedClaim(clm);
+    setSelectedEntity(null);
+    onSelectClaim(clm);
+
+    if (cyRef.current) {
+      const edge = cyRef.current.getElementById(clm.id);
+      if (edge.length > 0) {
+        cyRef.current.elements().removeClass('selected subdued highlighted');
+        edge.addClass('highlighted');
+        edge.connectedNodes().addClass('highlighted');
+        cyRef.current.elements().difference(edge.connectedNodes().add(edge)).addClass('subdued');
+        cyRef.current.animate({
+          fit: { eles: edge.connectedNodes().add(edge), padding: 80 },
+          duration: 400,
+        });
+      }
+    }
+  }, [onSelectClaim]);
+
+  // Explore 2-hop neighbourhood
+  const handleExploreNeighbourhood = useCallback((entityId: string) => {
+    if (!cyRef.current) return;
+    const node = cyRef.current.getElementById(entityId);
+    if (node.length === 0) return;
+
+    // 2-hop neighbourhood
+    const hop1 = node.closedNeighborhood();
+    const hop2 = hop1.neighborhood().union(hop1);
+
+    cyRef.current.elements().removeClass('selected subdued highlighted');
+    node.addClass('selected');
+    hop2.addClass('highlighted');
+    cyRef.current.elements().difference(hop2).addClass('subdued');
+
+    cyRef.current.animate({
+      fit: { eles: hop2, padding: 60 },
+      duration: 450,
+    });
+  }, []);
+
+  // Highlight Discovered Path
+  const handleHighlightPath = useCallback((path: DiscoveredPath) => {
+    if (!cyRef.current) return;
+    const cy = cyRef.current;
+    cy.elements().removeClass('selected subdued highlighted path-highlight');
+
+    let pathEles = cy.collection();
+    path.nodes.forEach((node) => {
+      const n = cy.getElementById(node.id);
+      if (n.length > 0) pathEles = pathEles.union(n);
     });
 
-    if (matches.length > 0) {
-      cyRef.current.elements().removeClass('highlighted faded');
-      matches.addClass('highlighted');
-      matches.neighborhood().addClass('highlighted');
-      cyRef.current.elements().difference(matches.neighborhood().add(matches)).addClass('faded');
+    path.claims.forEach((claim) => {
+      const e = cy.getElementById(claim.id);
+      if (e.length > 0) pathEles = pathEles.union(e);
+    });
+
+    pathEles.addClass('path-highlight');
+    cy.elements().difference(pathEles).addClass('subdued');
+
+    cy.animate({
+      fit: { eles: pathEles, padding: 80 },
+      duration: 450,
+    });
+  }, []);
+
+  // Play Discovered Path in Cinematic Mode
+  const handlePlayPathCinematic = useCallback((path: DiscoveredPath) => {
+    setIsPathDiscoveryOpen(false);
+    if (!cyRef.current || path.nodes.length < 2) return;
+
+    const steps = path.claims.map((claim, idx) => ({
+      fromEntityId: path.nodes[idx].id,
+      toEntityId: path.nodes[idx + 1].id,
+      edgeId: claim.id,
+      claimPredicate: claim.predicate,
+      description: `${path.nodes[idx].canonical_name} ${claim.predicate} ${path.nodes[idx + 1].canonical_name}`,
+    }));
+
+    cameraRef.current.playReasoningSequence(
+      steps,
+      (stepIdx) => {
+        if (path.nodes[stepIdx]) {
+          setSelectedEntity(path.nodes[stepIdx]);
+        }
+      },
+      () => {
+        cameraRef.current.fitGraph(50);
+      }
+    );
+  }, []);
+
+  // Highlight all contradictory claims
+  const handleSelectContradictions = useCallback(() => {
+    if (!cyRef.current) return;
+    const contradictionEdges = cyRef.current.edges('[?is_contradiction]');
+    if (contradictionEdges.length > 0) {
+      cyRef.current.elements().removeClass('selected subdued highlighted path-highlight');
+      contradictionEdges.addClass('highlighted');
+      contradictionEdges.connectedNodes().addClass('highlighted');
+      cyRef.current.elements().difference(contradictionEdges.connectedNodes().union(contradictionEdges)).addClass('subdued');
       cyRef.current.animate({
-        center: { eles: matches.first() },
-        zoom: 1.5,
-        duration: 400,
+        fit: { eles: contradictionEdges.connectedNodes().union(contradictionEdges), padding: 80 },
+        duration: 450,
       });
     }
+  }, []);
+
+  // Export handlers
+  const handleExportPNG = () => {
+    if (!cyRef.current) return;
+    const png64 = cyRef.current.png({ full: true, bg: '#141413', scale: 2 });
+    const link = document.createElement('a');
+    link.download = `noesis-atlas-${Date.now()}.png`;
+    link.href = png64;
+    link.click();
   };
 
-  const handleReset = () => {
-    if (cyRef.current) {
-      cyRef.current.elements().removeClass('highlighted faded');
-      cyRef.current.fit(undefined, 30);
-    }
-    setSearchQuery('');
+  const handleExportJSON = () => {
+    const data = {
+      timestamp: new Date().toISOString(),
+      entities: entitiesList,
+      claims: claimsList,
+      evidence: evidenceList,
+      documents: documentsList,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `noesis-topology-${Date.now()}.json`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
-  // Predicate list for filtering
-  const allPredicates = Array.from(new Set(claimsList.map((c) => c.predicate))).sort();
+  const handleExportEntitiesCSV = () => {
+    const headers = ['id', 'canonical_name', 'type', 'aliases'];
+    const rows = entitiesList.map((e) => [
+      `"${e.id}"`,
+      `"${e.canonical_name}"`,
+      `"${e.type}"`,
+      `"${(e.aliases || []).join(';')}"`,
+    ]);
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `noesis-entities-${Date.now()}.csv`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportClaimsCSV = () => {
+    const headers = ['id', 'subject_id', 'predicate', 'object_id', 'polarity', 'confidence'];
+    const rows = claimsList.map((c) => [
+      `"${c.id}"`,
+      `"${c.subject_id}"`,
+      `"${c.predicate}"`,
+      `"${c.object_id}"`,
+      `"${c.polarity}"`,
+      c.confidence,
+    ]);
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `noesis-claims-${Date.now()}.csv`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div
-      className={`bg-graphite-900 border border-graphite-800 rounded-xl overflow-hidden shadow-2xl flex flex-col ${
-        isFullscreen ? 'fixed inset-0 z-50 rounded-none' : 'h-[780px]'
+      className={`w-full h-full flex flex-col bg-[#141413] text-[#F0EEE6] overflow-hidden select-none ${
+        isFullscreen ? 'fixed inset-0 z-50' : ''
       }`}
     >
-      {/* Control Toolbar */}
-      <div className="p-4 border-b border-graphite-800 bg-obsidian-900/90 flex flex-wrap items-center justify-between gap-3 text-xs z-10">
-        {/* Left: Mode Toggle & Search */}
-        <div className="flex items-center space-x-3">
-          {/* View Mode Toggle */}
-          <div className="flex items-center bg-obsidian-950 p-1 rounded-lg border border-graphite-800">
-            <button
-              onClick={() => setViewMode('semantic')}
-              className={`px-3 py-1 rounded font-medium transition-colors ${
-                viewMode === 'semantic'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-graphite-400 hover:text-slate-200'
-              }`}
-            >
-              Semantic Graph
-            </button>
-            <button
-              onClick={() => setViewMode('evidence')}
-              className={`px-3 py-1 rounded font-medium transition-colors ${
-                viewMode === 'evidence'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-graphite-400 hover:text-slate-200'
-              }`}
-            >
-              Evidence Substrate
-            </button>
-          </div>
+      {/* 1. COMPACT ATLAS HEADER */}
+      <AtlasHeader
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        onExportPNG={handleExportPNG}
+        onExportJSON={handleExportJSON}
+        onExportEntitiesCSV={handleExportEntitiesCSV}
+        onExportClaimsCSV={handleExportClaimsCSV}
+      />
 
-          {/* Search Box */}
-          <div className="relative">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Find entity or node..."
-              className="pl-8 pr-3 py-1.5 bg-obsidian-950 border border-graphite-750 focus:border-indigo-500 rounded-lg text-xs text-slate-200 placeholder-graphite-500 focus:outline-none w-48 transition-all"
-            />
-            <Search className="w-3.5 h-3.5 text-graphite-500 absolute left-2.5 top-2.5" />
-          </div>
+      {/* 2. SEARCH & FILTERING TOOLBAR */}
+      <AtlasToolbar
+        graphRepresentation={graphRepresentation}
+        onGraphRepresentationChange={setGraphRepresentation}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        entities={entitiesList}
+        claims={claimsList}
+        onSelectEntity={handleFocusEntity}
+        selectedPredicate={selectedPredicate}
+        onPredicateChange={setSelectedPredicate}
+        availablePredicates={availablePredicates}
+        layoutMode={layoutMode}
+        onLayoutModeChange={setLayoutMode}
+        onOpenAdvancedFilters={() => setIsAdvancedFilterOpen(true)}
+        hasActiveFilters={hasActiveAdvancedFilters}
+        onOpenPathDiscovery={() => setIsPathDiscoveryOpen(true)}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+      />
 
-          {/* Predicate Filter */}
-          <div className="flex items-center space-x-1.5 text-graphite-400">
-            <span>Predicate:</span>
-            <select
-              value={selectedPredicate}
-              onChange={(e) => setSelectedPredicate(e.target.value)}
-              className="bg-obsidian-950 border border-graphite-750 text-slate-200 rounded px-2 py-1 text-xs focus:outline-none"
-            >
-              <option value="ALL">All Predicates</option>
-              {allPredicates.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+      {/* 3. ENTITY TYPE FILTERS ROW */}
+      <AtlasCategoryFilters
+        entities={entitiesList}
+        selectedTypes={selectedEntityTypes}
+        onToggleType={(t) =>
+          setSelectedEntityTypes((prev) => ({
+            ...prev,
+            [t]: !prev[t],
+          }))
+        }
+        onSelectAll={() =>
+          setSelectedEntityTypes({
+            PERSON: true,
+            ORGANIZATION: true,
+            PROJECT: true,
+            TECHNOLOGY: true,
+            LOCATION: true,
+            PUBLICATION: true,
+            CONCEPT: true,
+          })
+        }
+      />
 
-        {/* Right: Layout & Canvas Controls */}
-        <div className="flex items-center space-x-2">
-          {/* Layout Selector */}
-          <select
-            value={layoutName}
-            onChange={(e) => setLayoutName(e.target.value)}
-            className="bg-obsidian-950 border border-graphite-750 text-slate-200 rounded px-2 py-1 text-xs focus:outline-none"
-          >
-            <option value="cose">Force-Directed (CoSE)</option>
-            <option value="concentric">Concentric Topology</option>
-            <option value="breadthfirst">Hierarchical Tree</option>
-            <option value="circle">Radial Circle</option>
-          </select>
+      {/* 4. PRIMARY CONTENT AREA (GRAPH / TABLE / TIMELINE) */}
+      <div className="flex-1 flex min-h-0 relative overflow-hidden bg-[#141413]">
+        {/* GRAPH VIEW MODE */}
+        {viewMode === 'graph' && (
+          <>
+            {/* Cytoscape Canvas Container */}
+            <div className="flex-1 h-full relative overflow-hidden">
+              <div ref={containerRef} className="w-full h-full" />
 
-          {/* Zoom & Fit Buttons */}
-          <button
-            onClick={() => cyRef.current?.zoom(cyRef.current.zoom() * 1.2)}
-            className="p-1.5 rounded bg-graphite-850 hover:bg-graphite-800 text-graphite-300 hover:text-white border border-graphite-750"
-            title="Zoom In"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => cyRef.current?.zoom(cyRef.current.zoom() / 1.2)}
-            className="p-1.5 rounded bg-graphite-850 hover:bg-graphite-800 text-graphite-300 hover:text-white border border-graphite-750"
-            title="Zoom Out"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleReset}
-            className="p-1.5 rounded bg-graphite-850 hover:bg-graphite-800 text-graphite-300 hover:text-white border border-graphite-750"
-            title="Reset Fit & Highlights"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-1.5 rounded bg-graphite-850 hover:bg-graphite-800 text-graphite-300 hover:text-white border border-graphite-750"
-            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Canvas'}
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
-        </div>
-      </div>
+              {/* FLOATING LEFT TOOL PALETTE (TOP-LEFT) */}
+              <div className="absolute top-4 left-4 z-10 flex flex-col space-y-1 p-1 rounded-xl bg-[#1B1B19]/90 border border-[#343430] backdrop-blur-md shadow-lg pointer-events-auto">
+                <button
+                  onClick={() => {
+                    if (cyRef.current) {
+                      cyRef.current.elements().removeClass('selected subdued highlighted path-highlight');
+                      setSelectedEntity(null);
+                      setSelectedClaim(null);
+                    }
+                  }}
+                  className="p-2 rounded-lg hover:bg-[#242422] text-[#A6A59F] hover:text-[#F0EEE6] transition-colors"
+                  title="Pointer / Reset Selection"
+                >
+                  <MousePointer className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (selectedEntity) {
+                      handleExploreNeighbourhood(selectedEntity.id);
+                    } else if (entitiesList[0]) {
+                      handleExploreNeighbourhood(entitiesList[0].id);
+                    }
+                  }}
+                  className="p-2 rounded-lg hover:bg-[#242422] text-[#A6A59F] hover:text-[#F0EEE6] transition-colors"
+                  title="Explore Neighbourhood"
+                >
+                  <Network className="w-4 h-4 text-[#D97757]" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (selectedEntity) {
+                      handleFocusEntity(selectedEntity);
+                    } else if (entitiesList[0]) {
+                      handleFocusEntity(entitiesList[0]);
+                    }
+                  }}
+                  className="p-2 rounded-lg hover:bg-[#242422] text-[#A6A59F] hover:text-[#F0EEE6] transition-colors"
+                  title="Focus Selected Entity"
+                >
+                  <Crosshair className="w-4 h-4 text-[#6B8AFD]" />
+                </button>
+                <button
+                  onClick={() => cameraRef.current.fitGraph(50)}
+                  className="p-2 rounded-lg hover:bg-[#242422] text-[#A6A59F] hover:text-[#F0EEE6] transition-colors"
+                  title="Fit Graph to Viewport"
+                >
+                  <Maximize2 className="w-4 h-4" />
+                </button>
+              </div>
 
-      {/* Entity Type Filter Bar */}
-      <div className="px-4 py-2 border-b border-graphite-800 bg-obsidian-950/60 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-[10px] font-mono uppercase text-graphite-400 tracking-wider">Entity Types:</span>
-        {(['PERSON', 'ORGANIZATION', 'PROJECT', 'TECHNOLOGY', 'LOCATION', 'PUBLICATION'] as EntityType[]).map((t) => {
-          const isSelected = selectedEntityTypes[t];
-          const colorStyles: Record<EntityType, { active: string; dot: string }> = {
-            PERSON: { active: 'bg-blue-500/20 text-blue-300 border-blue-500/40', dot: 'bg-blue-500' },
-            ORGANIZATION: { active: 'bg-violet-500/20 text-violet-300 border-violet-500/40', dot: 'bg-violet-500' },
-            PROJECT: { active: 'bg-amber-500/20 text-amber-300 border-amber-500/40', dot: 'bg-amber-500' },
-            TECHNOLOGY: { active: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', dot: 'bg-emerald-500' },
-            LOCATION: { active: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40', dot: 'bg-cyan-500' },
-            PUBLICATION: { active: 'bg-slate-500/20 text-slate-300 border-slate-500/40', dot: 'bg-slate-500' },
-            CONCEPT: { active: 'bg-slate-500/20 text-slate-300 border-slate-500/40', dot: 'bg-slate-500' },
-          };
-          const style = colorStyles[t];
-          return (
-            <button
-              key={t}
-              onClick={() =>
-                setSelectedEntityTypes((prev) => ({
-                  ...prev,
-                  [t]: !prev[t],
-                }))
-              }
-              className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-[11px] font-mono border transition-all ${
-                isSelected
-                  ? style.active
-                  : 'bg-graphite-900 text-graphite-500 border-graphite-800 opacity-60'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full ${style.dot}`}></span>
-              <span>{t}</span>
-            </button>
-          );
-        })}
-      </div>
+              {/* FLOATING ZOOM CONTROLS (BOTTOM-LEFT) */}
+              <div className="absolute bottom-4 left-4 z-10 flex flex-col space-y-1 p-1 rounded-xl bg-[#1B1B19]/90 border border-[#343430] backdrop-blur-md shadow-lg pointer-events-auto">
+                <button
+                  onClick={() => cameraRef.current.zoomIn()}
+                  className="p-1.5 rounded-lg hover:bg-[#242422] text-[#A6A59F] hover:text-[#F0EEE6] transition-colors"
+                  title="Zoom In"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => cameraRef.current.zoomOut()}
+                  className="p-1.5 rounded-lg hover:bg-[#242422] text-[#A6A59F] hover:text-[#F0EEE6] transition-colors"
+                  title="Zoom Out"
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setIsFullscreen(!isFullscreen)}
+                  className="p-1.5 rounded-lg hover:bg-[#242422] text-[#A6A59F] hover:text-[#F0EEE6] transition-colors"
+                  title="Toggle Fullscreen"
+                >
+                  <Maximize2 className="w-4 h-4" />
+                </button>
+              </div>
 
-      {/* Main Cytoscape Canvas */}
-      <div className="flex-1 relative bg-obsidian-950">
-        <div ref={containerRef} className="w-full h-full cytoscape-canvas" />
-
-        {loading && (
-          <div className="absolute inset-0 bg-obsidian-950/80 backdrop-blur-sm flex items-center justify-center z-20">
-            <div className="flex items-center space-x-3 text-indigo-400 font-mono text-xs">
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              <span>Rendering topological graph substrate...</span>
+              {/* INTERACTIVE MINIMAP (LOWER LEFT, NEXT TO CONTROLS) */}
+              <div className="absolute bottom-4 left-16 z-10 pointer-events-auto">
+                <GraphMinimap cy={cyInstance} />
+              </div>
             </div>
-          </div>
+
+            {/* COLLAPSIBLE CONTEXTUAL INSPECTOR (DESKTOP RIGHT) */}
+            {selectedEntity && (
+              <AtlasEntityInspector
+                entity={selectedEntity}
+                claims={claimsList}
+                entities={entitiesList}
+                evidenceList={evidenceList}
+                documents={documentsList}
+                onClose={() => {
+                  setSelectedEntity(null);
+                  if (cyRef.current) {
+                    cyRef.current.elements().removeClass('selected subdued highlighted');
+                  }
+                }}
+                onSelectEntity={handleFocusEntity}
+                onSelectClaim={handleFocusRelationship}
+                onExploreNeighbourhood={handleExploreNeighbourhood}
+              />
+            )}
+
+            {selectedClaim && (
+              <AtlasRelationshipInspector
+                claim={selectedClaim}
+                entities={entitiesList}
+                evidenceList={evidenceList}
+                documents={documentsList}
+                onClose={() => {
+                  setSelectedClaim(null);
+                  if (cyRef.current) {
+                    cyRef.current.elements().removeClass('selected subdued highlighted');
+                  }
+                }}
+                onFocusRelationship={handleFocusRelationship}
+                onSelectEntity={handleFocusEntity}
+                onNavigateToInvestigation={onNavigateToInvestigation}
+              />
+            )}
+          </>
         )}
 
-        {/* Floating Legend / Quick Helper */}
-        <div className="absolute bottom-4 left-4 p-3 rounded-xl bg-obsidian-900/90 border border-graphite-800 backdrop-blur-sm text-[11px] font-mono text-graphite-400 space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-          <div className="text-slate-200 font-semibold flex items-center space-x-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Interactive Instructions:</span>
-          </div>
-          <p>• Click any node to inspect entity attributes and highlight adjacent connections.</p>
-          <p>• Click any edge to open the Evidence Inspector drawer with exact source quotations.</p>
-        </div>
+        {/* TABLE VIEW MODE */}
+        {viewMode === 'table' && (
+          <AtlasTableView
+            entities={entitiesList}
+            claims={claimsList}
+            evidenceList={evidenceList}
+            documents={documentsList}
+            onSelectEntityInGraph={(ent: Entity) => {
+              setViewMode('graph');
+              handleFocusEntity(ent);
+            }}
+            onSelectClaimInGraph={(clm) => {
+              setViewMode('graph');
+              handleFocusRelationship(clm);
+            }}
+          />
+        )}
+
+        {/* TIMELINE VIEW MODE */}
+        {viewMode === 'timeline' && (
+          <AtlasTimelineView
+            documents={documentsList}
+            claims={claimsList}
+            entities={entitiesList}
+            onSelectEntityInGraph={(ent: Entity) => {
+              setViewMode('graph');
+              handleFocusEntity(ent);
+            }}
+            onSelectClaimInGraph={(clm) => {
+              setViewMode('graph');
+              handleFocusRelationship(clm);
+            }}
+          />
+        )}
       </div>
+
+      {/* 5. CORPUS ANALYTICS FOOTER */}
+      <AtlasAnalyticsFooter
+        metrics={analyticsMetrics}
+        onSelectContradictions={handleSelectContradictions}
+        onFocusCentralEntity={(id) => {
+          const ent = entitiesList.find((e) => e.id === id);
+          if (ent) handleFocusEntity(ent);
+        }}
+      />
+
+      {/* PATH DISCOVERY MODAL */}
+      <AtlasPathDiscoveryModal
+        isOpen={isPathDiscoveryOpen}
+        onClose={() => setIsPathDiscoveryOpen(false)}
+        entities={entitiesList}
+        claims={claimsList}
+        onPlayPathCinematic={handlePlayPathCinematic}
+        onHighlightPath={handleHighlightPath}
+      />
+
+      {/* ADVANCED FILTER MODAL */}
+      <AtlasAdvancedFilterModal
+        isOpen={isAdvancedFilterOpen}
+        onClose={() => setIsAdvancedFilterOpen(false)}
+        filters={advancedFilters}
+        onFiltersChange={setAdvancedFilters}
+        onResetFilters={() =>
+          setAdvancedFilters({
+            entityTypes: {
+              PERSON: true,
+              ORGANIZATION: true,
+              PROJECT: true,
+              TECHNOLOGY: true,
+              LOCATION: true,
+              PUBLICATION: true,
+              CONCEPT: true,
+            },
+            selectedPredicates: new Set<string>(),
+            polarity: 'ALL',
+            contradictionOnly: false,
+            minConfidence: 0,
+            hasEvidenceOnly: false,
+          })
+        }
+        availablePredicates={availablePredicates}
+      />
     </div>
   );
 };

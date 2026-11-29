@@ -214,6 +214,16 @@ export const api = {
     return clm;
   },
 
+  async getAllEvidence(): Promise<Evidence[]> {
+    try {
+      const res = await fetch(`${API_BASE}/evidence`);
+      if (res.ok) return await res.json();
+    } catch {
+      // Use fallback
+    }
+    return SEEDED_EVIDENCE as Evidence[];
+  },
+
   async getClaimEvidence(claimId: string): Promise<Evidence[]> {
     try {
       const res = await fetch(`${API_BASE}/claims/${claimId}/evidence`);
