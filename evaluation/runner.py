@@ -46,6 +46,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 BENCHMARK_PATH = ROOT_DIR / "datasets" / "benchmarks" / "nvs100.json"
+CHALLENGE_BENCHMARK_PATH = ROOT_DIR / "datasets" / "benchmarks" / "challenge_q01.json"
 RESULTS_DIR = ROOT_DIR / "evaluation" / "results"
 
 
@@ -60,23 +61,31 @@ def get_hardware_info() -> Dict[str, Any]:
     }
 
 
-def instantiate_system(system_name: str) -> BaseReasoningSystem:
+def instantiate_system(system_name: str, corpus_id: str = "SYNTHETIC-CORPUS-V2") -> BaseReasoningSystem:
     """Factory creating benchmark baseline instance."""
+    repo = None
+    if corpus_id.strip().upper() == "CHALLENGE-Q01":
+        from backend.app.graph.in_memory import InMemoryGraphRepository
+        from datasets.synthetic.challenge_corpus import populate_challenge_repository
+
+        repo = InMemoryGraphRepository()
+        populate_challenge_repository(repo)
+
     name_norm = system_name.strip().lower()
     if name_norm == "noesis":
-        return FullNOESISSystem()
+        return FullNOESISSystem(repository=repo)
     elif name_norm in ["noesis_no_eaqc", "noesis-no-eaqc"]:
-        return NOESISWithoutEAQCSystem()
+        return NOESISWithoutEAQCSystem(repository=repo)
     elif name_norm in ["standard_kg", "standard-kg"]:
-        return StandardKGSystem()
+        return StandardKGSystem(repository=repo)
     elif name_norm == "rag":
-        return ConventionalRAGSystem()
+        return ConventionalRAGSystem(repository=repo)
     else:
         raise ValueError(f"Unknown system name: '{system_name}'")
 
 
 class BenchmarkRunner:
-    """Orchestrates scientific evaluation runs over NVS-100."""
+    """Orchestrates scientific evaluation runs over NVS-100 or CHALLENGE-Q01."""
 
     def __init__(self, config: ExperimentConfig):
         self.config = config
@@ -88,7 +97,7 @@ class BenchmarkRunner:
         self.summary_json_path = self.output_dir / "summary.json"
         self.metadata_json_path = self.output_dir / "metadata.json"
 
-        self.system = instantiate_system(config.system_name)
+        self.system = instantiate_system(config.system_name, corpus_id=config.corpus_id)
 
         if config.cache_policy == "clear_cache":
             try:
@@ -99,7 +108,8 @@ class BenchmarkRunner:
                 pass
 
     def _load_benchmark_cases(self) -> List[Dict[str, Any]]:
-        with open(BENCHMARK_PATH, "r", encoding="utf-8") as f:
+        bpath = CHALLENGE_BENCHMARK_PATH if self.config.corpus_id.strip().upper() == "CHALLENGE-Q01" else BENCHMARK_PATH
+        with open(bpath, "r", encoding="utf-8") as f:
             cases: List[Dict[str, Any]] = json.load(f)
 
         filtered = []
@@ -153,7 +163,7 @@ class BenchmarkRunner:
             or []
         )
         if not excluded_docs and case.get("category") == "ablation":
-            excluded_docs = list(dict.fromkeys(re.findall(r"\bDOC_\d+\b", question)))
+            excluded_docs = list(dict.fromkeys(re.findall(r"\b(?:CH_)?DOC_\d+\b", question)))
 
         effective_sqp = (
             {**sqp, "excluded_document_ids": excluded_docs}
