@@ -10,6 +10,7 @@ interface TopHeaderProps {
 }
 
 const TAB_TITLES: Record<NavigationTab, string> = {
+  inside: 'Inside NOESIS',
   investigation: 'Investigation',
   atlas: 'Knowledge Atlas',
   vault: 'Source Vault',

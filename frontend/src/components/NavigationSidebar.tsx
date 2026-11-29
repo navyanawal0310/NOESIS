@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Aperture,
   Compass,
   Network,
   Archive,
@@ -121,6 +122,39 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
 
       {/* Grouped Navigation */}
       <nav className="flex-1 py-2 px-2 overflow-y-auto space-y-3">
+        {/* Inside NOESIS entry above WORKSPACE */}
+        <div className="space-y-0.5 pb-1 border-b border-[#27272A]/80">
+          <div className="relative group">
+            <button
+              onClick={() => setActiveTab('inside')}
+              className={`w-full h-9 flex items-center rounded text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF] ${
+                collapsed ? 'justify-center px-0' : 'px-2.5 space-x-2.5'
+              } ${
+                activeTab === 'inside'
+                  ? 'bg-[#18181B] text-[#FAFAFA]'
+                  : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]/60'
+              }`}
+            >
+              <Aperture
+                className={`w-4 h-4 flex-shrink-0 transition-colors ${
+                  activeTab === 'inside'
+                    ? 'text-[#FAFAFA]'
+                    : 'text-[#71717A] group-hover:text-[#A1A1AA]'
+                }`}
+              />
+              {!collapsed && (
+                <span className="text-[13px] font-normal truncate">Inside NOESIS</span>
+              )}
+            </button>
+
+            {collapsed && (
+              <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-[#18181B] text-[#FAFAFA] text-[12px] font-normal rounded border border-[#27272A] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 shadow-lg">
+                Inside NOESIS
+              </div>
+            )}
+          </div>
+        </div>
+
         {navGroups.map((group, groupIdx) => (
           <div key={group.heading} className="space-y-0.5">
             {!collapsed ? (

@@ -19,11 +19,22 @@ import { ConflictRadar } from './components/ConflictRadar';
 import { StressLab } from './components/StressLab';
 import { ResearchBench } from './components/ResearchBench';
 import { ValidationCenter } from './components/ValidationCenter';
+import { InsideNoesis } from './components/demo/InsideNoesis';
 import { EvidenceInspectorDrawer } from './components/EvidenceInspectorDrawer';
 import { EntityDetailModal } from './components/EntityDetailModal';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<NavigationTab>('investigation');
+  const getInitialTab = (): NavigationTab => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search).get('tab');
+      if (p && ['inside', 'investigation', 'atlas', 'vault', 'radar', 'stress', 'bench', 'validation'].includes(p)) {
+        return p as NavigationTab;
+      }
+    }
+    return 'investigation';
+  };
+
+  const [activeTab, setActiveTab] = useState<NavigationTab>(getInitialTab);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [health, setHealth] = useState<HealthData | null>(null);
   const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null);
@@ -75,6 +86,7 @@ export const App: React.FC = () => {
       }
 
       const keyMap: Record<string, NavigationTab> = {
+        '0': 'inside',
         '1': 'investigation',
         '2': 'atlas',
         '3': 'vault',
@@ -130,7 +142,14 @@ export const App: React.FC = () => {
         />
 
         {/* View Content */}
-        <main className={`flex-1 ${activeTab === 'investigation' ? 'p-0 overflow-hidden h-[calc(100vh-52px)]' : 'overflow-y-auto p-6'} bg-[#141413]`}>
+        <main className={`flex-1 ${activeTab === 'inside' || activeTab === 'investigation' || activeTab === 'atlas' ? 'p-0 overflow-hidden h-[calc(100vh-52px)]' : 'overflow-y-auto p-6'} bg-[#141413]`}>
+          {activeTab === 'inside' && (
+            <InsideNoesis
+              onNavigateToInvestigation={() => setActiveTab('investigation')}
+              onNavigateToAtlas={() => setActiveTab('atlas')}
+            />
+          )}
+
           {activeTab === 'investigation' && (
             <InvestigationWorkspace
               entities={entities}
@@ -147,9 +166,12 @@ export const App: React.FC = () => {
 
           {activeTab === 'atlas' && (
             <KnowledgeGraphExplorer
+              entities={entities}
+              claims={claims}
               onSelectEntity={(ent) => setSelectedEntity(ent)}
               onSelectClaim={(clm) => setSelectedClaim(clm)}
               onSelectDocument={handleSelectDocument}
+              onNavigateToInvestigation={() => setActiveTab('investigation')}
               lastRefreshTimestamp={lastRefreshTimestamp}
             />
           )}
