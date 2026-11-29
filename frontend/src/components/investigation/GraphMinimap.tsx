@@ -6,13 +6,14 @@ interface GraphMinimapProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  PERSON: '#3B82F6',
-  ORGANIZATION: '#8B5CF6',
-  PROJECT: '#F59E0B',
-  TECHNOLOGY: '#10B981',
-  LOCATION: '#06B6D4',
-  PUBLICATION: '#64748B',
-  DEFAULT: '#2DD4BF',
+  PERSON: '#6B8AFD', // slate blue
+  ORGANIZATION: '#D99B43', // muted ochre
+  PROJECT: '#D97757', // terracotta
+  TECHNOLOGY: '#5E9E7C', // muted sage
+  LOCATION: '#4B93A6', // mineral slate
+  PUBLICATION: '#A35D6A', // dusty burgundy
+  CONCEPT: '#8C8B82', // stone
+  DEFAULT: '#D97757',
 };
 
 export const GraphMinimap: React.FC<GraphMinimapProps> = ({ cy }) => {
@@ -49,7 +50,7 @@ export const GraphMinimap: React.FC<GraphMinimapProps> = ({ cy }) => {
       const offsetY = (height - graphH * scale) / 2 - (bb.y1 - padding) * scale;
 
       // Draw faint connections
-      ctx.strokeStyle = 'rgba(39, 39, 42, 0.4)';
+      ctx.strokeStyle = 'rgba(52, 52, 48, 0.6)';
       ctx.lineWidth = 0.5;
       cy.edges(':visible').forEach((edge) => {
         const srcPos = edge.source().position();
@@ -91,11 +92,11 @@ export const GraphMinimap: React.FC<GraphMinimapProps> = ({ cy }) => {
       const rh = vpH * scale;
 
       // Fill viewport area
-      ctx.fillStyle = 'rgba(45, 212, 191, 0.08)';
+      ctx.fillStyle = 'rgba(217, 119, 87, 0.12)';
       ctx.fillRect(rx, ry, rw, rh);
 
       // Stroke viewport border
-      ctx.strokeStyle = '#2DD4BF';
+      ctx.strokeStyle = '#D97757';
       ctx.lineWidth = 1;
       ctx.strokeRect(rx, ry, rw, rh);
     };
@@ -147,10 +148,10 @@ export const GraphMinimap: React.FC<GraphMinimapProps> = ({ cy }) => {
 
   return (
     <div
-      className="absolute bottom-4 left-4 z-10 w-[140px] h-[90px] rounded-lg bg-[#0C0C0E]/90 border border-[#27272A] overflow-hidden shadow-lg backdrop-blur-sm group select-none pointer-events-auto"
+      className="absolute bottom-4 right-4 z-10 w-[140px] h-[90px] rounded-lg bg-[#1B1B19]/90 border border-[#343430] overflow-hidden shadow-lg backdrop-blur-sm group select-none pointer-events-auto"
       title="Graph Topology Minimap (Click to navigate)"
     >
-      <div className="absolute top-1 left-2 text-[9px] font-mono text-[#71717A] tracking-wider uppercase pointer-events-none">
+      <div className="absolute top-1 left-2 text-[9px] font-mono text-[#A6A59F] tracking-wider uppercase pointer-events-none">
         MAP
       </div>
       <canvas
