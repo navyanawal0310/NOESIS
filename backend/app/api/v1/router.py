@@ -535,15 +535,16 @@ def execute_natural_query(
             ),
         )
 
-    planning_route = "deterministic_pattern"
+    planning_route = "DETERMINISTIC"
     cache_hit = False
     llm_calls = 0
     model_id: Optional[str] = None
+    plan_telemetry: Dict[str, Any] = {}
 
     try:
         plan, plan_status, plan_telemetry = planner.plan_query_with_telemetry(request.question)
         latencies.update({k: v for k, v in plan_telemetry.items() if isinstance(v, (int, float))})
-        planning_route = plan_telemetry.get("planning_route", "deterministic_pattern")
+        planning_route = plan_telemetry.get("compilation_route") or plan_telemetry.get("planning_route", "DETERMINISTIC")
         cache_hit = plan_telemetry.get("cache_hit", False)
         llm_calls = plan_telemetry.get("llm_calls", 0)
         model_id = plan_telemetry.get("model_id")
@@ -569,6 +570,9 @@ def execute_natural_query(
             execution_time_ms=t_tot,
             executed_plan=None,
             latencies=latencies,
+            planning_route="DETERMINISTIC",
+            compilation_route="DETERMINISTIC",
+            plan_validation_status="unknown_entity",
         )
     except AmbiguousEntityError as aee:
         t_tot = round((time.perf_counter() - t_start) * 1000, 2)
@@ -576,7 +580,7 @@ def execute_natural_query(
         names = [c.canonical_name for c in aee.candidates]
         return GroundedAnswer(
             answer=(
-                f"Multiple ambiguous candidate entities were detected in the query: {', '.join(names)}. "
+                f"Multiple ambiguous candidate entities match the query mention: {', '.join(names)}. "
                 "Please specify the exact entity name."
             ),
             status="insufficient_evidence",
@@ -593,6 +597,10 @@ def execute_natural_query(
             execution_time_ms=t_tot,
             executed_plan=None,
             latencies=latencies,
+            planning_route="CLARIFICATION_REQUIRED",
+            compilation_route="CLARIFICATION_REQUIRED",
+            clarification_candidates=names,
+            plan_validation_status="clarification_required",
         )
     except QueryPlanningError as qpe:
         t_tot = round((time.perf_counter() - t_start) * 1000, 2)
@@ -613,6 +621,9 @@ def execute_natural_query(
             execution_time_ms=t_tot,
             executed_plan=None,
             latencies=latencies,
+            planning_route="UNSUPPORTED",
+            compilation_route="UNSUPPORTED",
+            plan_validation_status="invalid",
         )
     except (LLMUnavailableError, LLMInferenceError) as lue:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(lue))
@@ -652,6 +663,7 @@ def execute_natural_query(
         cache_hit=cache_hit,
         llm_calls=llm_calls,
         model_id=model_id,
+        telemetry_extra=plan_telemetry,
     )
     return grounded_ans
 

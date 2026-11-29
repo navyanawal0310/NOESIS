@@ -71,11 +71,13 @@ class FullNOESISSystem(BaseReasoningSystem):
                 max_paths=structured_plan.get("max_paths"),
                 include_negated=bool(structured_plan.get("include_negated", False)),
                 excluded_document_ids=excluded_docs,
+                source_document_ids=list(structured_plan.get("source_document_ids") or []),
                 temporal_constraint=structured_plan.get("temporal_constraint"),
                 unsupported_constraints=unsupported,
             )
+            plan_telemetry_extra = {}
         else:
-            # Natural language mode: compile plan via EAQC + NLQueryPlanner
+            # Natural language mode: compile plan via ASQC (NLQueryPlanner)
             try:
                 p_start = time.perf_counter()
                 plan_tuple = self.planner.plan_query_with_telemetry(question)
@@ -84,8 +86,9 @@ class FullNOESISSystem(BaseReasoningSystem):
                 if excluded_kw and not plan_obj.excluded_document_ids:
                     plan_obj = plan_obj.model_copy(update={"excluded_document_ids": excluded_kw})
                 planning_ms = telemetry.get("total_planning_ms", (time.perf_counter() - p_start) * 1000.0)
-                planning_route = telemetry.get("planning_route", "llm_generated")
-                llm_calls = telemetry.get("llm_calls", 1)
+                planning_route = telemetry.get("compilation_route") or telemetry.get("planning_route", "LLM")
+                llm_calls = telemetry.get("llm_calls", 0)
+                plan_telemetry_extra = telemetry
             except Exception as e:
                 total_latency_ms = (time.perf_counter() - total_start) * 1000.0
                 return BaselineExecutionResult(
@@ -107,7 +110,11 @@ class FullNOESISSystem(BaseReasoningSystem):
 
         status_code = "SUCCESS"
         if reasoning_result.status == "insufficient_evidence":
-            if plan_obj.temporal_constraint:
+            if (
+                plan_obj.unsupported_constraints
+                or plan_obj.temporal_constraint
+                or reasoning_result.gap_reason in ("unsupported_constraint", "temporal_unverified")
+            ):
                 status_code = "UNSUPPORTED_CONSTRAINT"
             else:
                 status_code = "INSUFFICIENT_EVIDENCE"
@@ -126,9 +133,10 @@ class FullNOESISSystem(BaseReasoningSystem):
             status_code=status_code,
             latencies={"traversal_ms": graph_traversal_ms, "planning_ms": planning_ms},
             planning_route=planning_route,
-            cache_hit=(planning_route == "cached_plan"),
+            cache_hit=(plan_telemetry_extra.get("cache_hit", False) or planning_route == "cached_plan"),
             llm_calls=llm_calls,
             model_id="qwen3:4b" if llm_calls > 0 else "deterministic_rule_engine",
+            telemetry_extra=plan_telemetry_extra,
         )
 
         total_latency_ms = (time.perf_counter() - total_start) * 1000.0
