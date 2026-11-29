@@ -36,7 +36,7 @@ export interface Claim {
   predicate: string;
   object_id: string;
   polarity: Polarity;
-  temporal_scope?: string;
+  temporal_scope?: string | null;
   confidence: number;
   evidence_ids: string[];
   contradiction_ids: string[];
