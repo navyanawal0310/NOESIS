@@ -1,19 +1,57 @@
-"""Reasoning Engine Data Models and Structured Query Plans."""
+"""Pydantic Models and Extended Intermediate Representation for Bounded Graph Reasoning."""
 
-from typing import List, Optional
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
-from backend.app.ontology.models import Claim, Entity, EntityType, Evidence
+from backend.app.ontology.models import Claim, Entity, EntityType, Evidence, Polarity
+
+
+class QueryIntent(str, Enum):
+    """Lightweight intent classification taxonomy for ASQC."""
+
+    ENTITY_LOOKUP = "ENTITY_LOOKUP"
+    RELATIONSHIP_LOOKUP = "RELATIONSHIP_LOOKUP"
+    MULTI_HOP_REASONING = "MULTI_HOP_REASONING"
+    CLAIM_VERIFICATION = "CLAIM_VERIFICATION"
+    CONTRADICTION_QUERY = "CONTRADICTION_QUERY"
+    TEMPORAL_QUERY = "TEMPORAL_QUERY"
+    SOURCE_RESTRICTED_QUERY = "SOURCE_RESTRICTED_QUERY"
+    EVIDENCE_ABLATION = "EVIDENCE_ABLATION"
+    CONJUNCTIVE_QUERY = "CONJUNCTIVE_QUERY"
+    COMPARATIVE_QUERY = "COMPARATIVE_QUERY"
+    AGGREGATION_QUERY = "AGGREGATION_QUERY"
+    UNSUPPORTED_QUERY = "UNSUPPORTED_QUERY"
+
+
+class CompilationRoute(str, Enum):
+    """Explicit query compilation routing outcome."""
+
+    DETERMINISTIC = "DETERMINISTIC"
+    HYBRID = "HYBRID"
+    LLM = "LLM"
+    CLARIFICATION_REQUIRED = "CLARIFICATION_REQUIRED"
+    UNSUPPORTED = "UNSUPPORTED"
+
+
+class CompoundOperation(str, Enum):
+    """Bounded set and scalar operations supported over verified reasoning paths."""
+
+    INTERSECTION = "INTERSECTION"
+    UNION = "UNION"
+    EXISTS = "EXISTS"
+    FILTER = "FILTER"
+    COUNT = "COUNT"
 
 
 class TraversalStep(BaseModel):
-    """A single step in a multi-hop traversal plan."""
+    """Single directional traversal step in a bounded query plan."""
 
     predicate: str = Field(..., description="Predicate relationship name to traverse")
     direction: str = Field(
         default="outgoing",
-        description="Direction: 'outgoing' (from subject), 'incoming' (from object), or 'both'",
+        description="Direction relative to current entity: 'outgoing', 'incoming', or 'both'",
     )
     target_type: Optional[EntityType] = Field(
         default=None,
@@ -21,9 +59,18 @@ class TraversalStep(BaseModel):
     )
 
 
-class StructuredQueryPlan(BaseModel):
-    """Declarative, bounded query plan for multi-hop graph reasoning."""
+class CompoundPlanSpec(BaseModel):
+    """Typed intermediate representation for bounded branching or aggregation queries."""
 
+    operation: CompoundOperation
+    branches: List["StructuredQueryPlan"] = Field(default_factory=list)
+    filter_entity_ids: List[str] = Field(default_factory=list)
+
+
+class StructuredQueryPlan(BaseModel):
+    """Declarative, strongly typed query intermediate representation for bounded graph reasoning."""
+
+    intent: Optional[QueryIntent] = Field(default=None, description="Classified query intent")
     start_entity: str = Field(..., description="Starting entity ID or canonical name")
     steps: List[TraversalStep] = Field(..., min_length=1, max_length=5, description="1 to 5 traversal steps")
     return_type: Optional[EntityType] = Field(default=None, description="Expected terminal entity type")
@@ -43,18 +90,33 @@ class StructuredQueryPlan(BaseModel):
         default=False,
         description="Whether to allow NEGATED polarity claims during traversal (default False for positive reasoning)",
     )
+    polarity_constraint: Optional[Polarity] = Field(
+        default=None,
+        description="Explicit polarity constraint extracted from verification or negative question",
+    )
     excluded_document_ids: List[str] = Field(
         default_factory=list,
         description="List of document IDs to ablate/exclude for counterfactual testing",
+    )
+    source_document_ids: List[str] = Field(
+        default_factory=list,
+        description="Optional whitelist restricting reasoning to evidence from specific source documents",
     )
     temporal_constraint: Optional[str] = Field(
         default=None,
         description="Optional temporal constraint (e.g., '1995', '2021-2023')",
     )
+    compound: Optional[CompoundPlanSpec] = Field(
+        default=None,
+        description="Optional bounded set/aggregation operation over typed sub-plans",
+    )
     unsupported_constraints: List[str] = Field(
         default_factory=list,
-        description="List of user constraints requested in natural language that cannot be represented in the query",
+        description="List of user constraints requested in natural language that cannot be represented safely",
     )
+
+
+CompoundPlanSpec.model_rebuild()
 
 
 class PathSegment(BaseModel):
@@ -98,4 +160,5 @@ class ReasoningResult(BaseModel):
     search_limit_reached: bool = False
     paths_truncated_count: int = 0
     gap_reason: Optional[str] = None
+    metadata: Dict[str, Any] = Field(default_factory=dict)
     explanation: str
