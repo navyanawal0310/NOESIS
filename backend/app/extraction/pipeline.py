@@ -531,11 +531,12 @@ class EvidenceConstrainedExtractor:
                 )
                 continue
 
+            eff_predicate = gate.repaired_predicate or norm_predicate
             eff_temp = gate.normalized_temporal or clm_raw.temporal_scope
             norm_t_obj = normalize_temporal_expression(eff_temp)
             claim_id = compute_claim_fingerprint(
                 subject_id=res_subj.entity_id,
-                predicate=norm_predicate,
+                predicate=eff_predicate,
                 object_id=res_obj.entity_id,
                 polarity=gate.effective_polarity.value,
                 temporal_scope=eff_temp,
@@ -544,7 +545,7 @@ class EvidenceConstrainedExtractor:
             record = VerifiedClaimRecord(
                 claim_id=claim_id,
                 subject_id=res_subj.entity_id,
-                predicate=norm_predicate,
+                predicate=eff_predicate,
                 object_id=res_obj.entity_id,
                 polarity=gate.effective_polarity,
                 modality=gate.effective_modality,

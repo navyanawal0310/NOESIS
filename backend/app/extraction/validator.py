@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from backend.app.extraction.resolution import normalize_entity_name, normalize_variant_key
 from backend.app.extraction.schema import ClaimValidationOutcome, FactualModality
 from backend.app.ontology.models import EntityType, Polarity
-from backend.app.ontology.predicates import get_predicate_semantics, validate_domain_range
+from backend.app.ontology.predicates import PREDICATE_REGISTRY, get_predicate_semantics, validate_domain_range
 from backend.app.ontology.temporal import normalize_temporal_expression
 
 _UNCERTAINTY_CUE_RE = re.compile(
@@ -63,6 +63,51 @@ class ClaimGateDecision(BaseModel):
     reason: str
     is_lexically_verified: bool = True
     normalized_temporal: Optional[str] = None
+    repaired_predicate: Optional[str] = None
+
+
+_PREDICATE_SURFACE_CUES: dict[str, re.Pattern[str]] = {
+    "FOUNDED": re.compile(r"\b(?:found(?:ed|ing|er)?|establish(?:ed|ing)?|incorporated)\b", re.IGNORECASE),
+    "WORKED_ON": re.compile(r"\b(?:worked\s+on|researched|contributed\s+to|participated\s+in)\b", re.IGNORECASE),
+    "DEVELOPED": re.compile(r"\b(?:develop(?:ed|s|ing|ment)?|engineered|built|created)\b", re.IGNORECASE),
+    "EMPLOYED_BY": re.compile(r"\b(?:employed\s+by|worked\s+(?:for|at)|staff\s+member|director\s+at)\b", re.IGNORECASE),
+    "COLLABORATED_WITH": re.compile(r"\b(?:collaborat(?:ed|es|ing|ion)?\s+with|partner(?:ed)?\s+with|co-authored)\b", re.IGNORECASE),
+    "AUTHORED": re.compile(r"\b(?:authored|wrote|written\s+by)\b", re.IGNORECASE),
+    "PUBLISHED": re.compile(r"\b(?:published|released\s+paper|issued\s+report)\b", re.IGNORECASE),
+    "ACQUIRED": re.compile(r"\b(?:acquired|acquisition\s+of|bought|purchased)\b", re.IGNORECASE),
+    "FUNDED": re.compile(r"\b(?:funded|financed|sponsored|backed)\b", re.IGNORECASE),
+    "LOCATED_IN": re.compile(r"\b(?:located\s+in|headquartered\s+in|based\s+in|situated\s+in)\b", re.IGNORECASE),
+    "USES": re.compile(r"\b(?:uses|used|utilized|adopts?|relies\s+on)\b", re.IGNORECASE),
+    "DISPUTES": re.compile(r"\b(?:disputes?|challenges?|refutes?|contradicts?)\b", re.IGNORECASE),
+}
+
+
+def attempt_unique_predicate_repair(
+    quote: str,
+    extracted_predicate: str,
+    subject_type: EntityType,
+    object_type: EntityType,
+) -> Optional[str]:
+    """Deterministically repairs a domain/range-invalid predicate ONLY when a single ontology predicate
+    is both compatible with (subject_type, object_type) and uniquely evidenced by surface cues in quote.
+    Never coerces unsupported out-of-ontology relationships.
+    """
+    if not quote or validate_domain_range(extracted_predicate, subject_type, object_type):
+        return None
+    # Do not coerce verbs explicitly outside ontology (e.g., mentored, rivaled)
+    if re.search(r"\b(?:mentored|advised|taught|supervised|competed|sued)\b", quote, re.IGNORECASE):
+        return None
+
+    compatible_cued: List[str] = []
+    for pred_enum, sem in PREDICATE_REGISTRY.items():
+        if subject_type in sem.domain_types and object_type in sem.range_types:
+            pat = _PREDICATE_SURFACE_CUES.get(pred_enum.value)
+            if pat and pat.search(quote):
+                compatible_cued.append(pred_enum.value)
+
+    if len(compatible_cued) == 1:
+        return compatible_cued[0]
+    return None
 
 
 def validate_evidence_quotation(
@@ -215,16 +260,24 @@ def validate_claim_integrity(
             reason=f"Predicate '{predicate}' is not part of the canonical ontology",
         )
 
+    repaired_pred: Optional[str] = None
     if not validate_domain_range(sem.predicate.value, subject_type, object_type):
-        return ClaimGateDecision(
-            outcome=ClaimValidationOutcome.UNSUPPORTED_PREDICATE,
-            effective_polarity=polarity,
-            effective_modality=modality,
-            reason=(
-                f"Entity type pair ({subject_type.value}, {object_type.value}) violates "
-                f"domain/range constraints for predicate '{sem.predicate.value}'"
-            ),
+        repaired_pred = attempt_unique_predicate_repair(
+            quote=quote,
+            extracted_predicate=sem.predicate.value,
+            subject_type=subject_type,
+            object_type=object_type,
         )
+        if not repaired_pred:
+            return ClaimGateDecision(
+                outcome=ClaimValidationOutcome.UNSUPPORTED_PREDICATE,
+                effective_polarity=polarity,
+                effective_modality=modality,
+                reason=(
+                    f"Entity type pair ({subject_type.value}, {object_type.value}) violates "
+                    f"domain/range constraints for predicate '{sem.predicate.value}'"
+                ),
+            )
 
     # 3. Entity mention grounding inside quotation (+ coreference context window)
     combined_ctx = f"{context_text}\n{chunk_text}".strip()
@@ -308,7 +361,12 @@ def validate_claim_integrity(
         outcome=ClaimValidationOutcome.ACCEPTED,
         effective_polarity=Polarity.NEGATED if eff_modality == FactualModality.NEGATED else polarity,
         effective_modality=eff_modality,
-        reason="Verified by Evidence Integrity Gate",
+        reason=(
+            f"Verified by Evidence Integrity Gate (predicate deterministically repaired to '{repaired_pred}')"
+            if repaired_pred
+            else "Verified by Evidence Integrity Gate"
+        ),
         is_lexically_verified=True,
         normalized_temporal=norm_t_str,
+        repaired_predicate=repaired_pred,
     )

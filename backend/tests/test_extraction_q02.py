@@ -358,3 +358,56 @@ def test_scanned_pdf_ingestion_raises_explicit_error():
 
     with pytest.raises(ValueError, match="no extractable text"):
         extractor.ingest_document_into_graph(parsed, [])
+
+
+def test_selective_nex16_predicate_repair(tmp_path):
+    """Targeted regression: domain/range mismatch repairs uniquely cued DEVELOPED while blocking ambiguity."""
+    passage = (
+        "QuantumBridge Labs did not develop Atlas Protocol in 2022. "
+        "QuantumBridge Labs developed and uses VectorMesh in 2023."
+    )
+    parsed = DocumentParser.parse_file("nex16_reg.txt", passage.encode("utf-8"), document_id="doc_nex16")
+    chunks = DocumentChunker().chunk_document(parsed)
+
+    payload = {
+        "entities": [
+            {"canonical_name": "QuantumBridge Labs", "entity_type": "ORGANIZATION"},
+            {"canonical_name": "Atlas Protocol", "entity_type": "TECHNOLOGY"},
+            {"canonical_name": "VectorMesh", "entity_type": "TECHNOLOGY"},
+        ],
+        "claims": [
+            # Mistakenly emitted FOUNDED -> uniquely cued to DEVELOPED with negated polarity preserved
+            {
+                "subject_name": "QuantumBridge Labs",
+                "predicate": "FOUNDED",
+                "object_name": "Atlas Protocol",
+                "polarity": "negated",
+                "modality": "negated",
+                "temporal_scope": "2022",
+                "exact_quote": "QuantumBridge Labs did not develop Atlas Protocol in 2022.",
+            },
+            # Ambiguous multi-predicate quote ('developed and uses') -> MUST retain rejection!
+            {
+                "subject_name": "QuantumBridge Labs",
+                "predicate": "FOUNDED",
+                "object_name": "VectorMesh",
+                "polarity": "affirmed",
+                "modality": "certain",
+                "temporal_scope": "2023",
+                "exact_quote": "QuantumBridge Labs developed and uses VectorMesh in 2023.",
+            },
+        ],
+    }
+
+    repo = InMemoryGraphRepository()
+    cache = ExtractionCache(cache_dir=str(tmp_path / "cache"))
+    extractor = EvidenceConstrainedExtractor(ScriptedLLM([payload]), repo, cache=cache)
+    res = extractor.ingest_document_into_graph(parsed, chunks)
+
+    assert res["claims_accepted"] == 1
+    assert res["claims_rejected"] == 1
+    accepted = repo.list_claims()[0]
+    assert accepted.predicate == "DEVELOPED"
+    assert accepted.polarity.value == "negated"
+    assert accepted.temporal_scope == "2022"
+
