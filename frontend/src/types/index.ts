@@ -395,6 +395,7 @@ export interface EvaluationSummaryData {
 }
 
 export type NavigationTab =
+  | 'inside'
   | 'investigation'
   | 'atlas'
   | 'vault'
