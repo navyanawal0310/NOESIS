@@ -1,0 +1,1140 @@
+{
+  "entities": [
+    {
+      "id": "ent_alyssa_vance",
+      "canonical_name": "Dr. Alyssa Vance",
+      "type": "PERSON",
+      "aliases": [
+        "Alyssa Vance",
+        "A. Vance"
+      ],
+      "description": "Principal investigator of Project Prometheus",
+      "metadata": {}
+    },
+    {
+      "id": "ent_marcus_chen",
+      "canonical_name": "Dr. Marcus Chen",
+      "type": "PERSON",
+      "aliases": [
+        "Marcus Chen",
+        "M. Chen"
+      ],
+      "description": "Senior systems architect and founder of Synapse Bio",
+      "metadata": {}
+    },
+    {
+      "id": "ent_elena_rostova",
+      "canonical_name": "Dr. Elena Rostova",
+      "type": "PERSON",
+      "aliases": [
+        "Elena Rostova",
+        "E. Rostova"
+      ],
+      "description": "Chief verification architect of Neural Mesh",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tariq_al_mansoor",
+      "canonical_name": "Dr. Tariq Al-Mansoor",
+      "type": "PERSON",
+      "aliases": [
+        "Tariq Al-Mansoor"
+      ],
+      "description": "Principal quantum engineer at Qubit Dynamics",
+      "metadata": {}
+    },
+    {
+      "id": "ent_sarah_jenkins",
+      "canonical_name": "Dr. Sarah Jenkins",
+      "type": "PERSON",
+      "aliases": [
+        "Sarah Jenkins"
+      ],
+      "description": "Research director at DeepLogic Labs",
+      "metadata": {}
+    },
+    {
+      "id": "ent_vikram_patel",
+      "canonical_name": "Dr. Vikram Patel",
+      "type": "PERSON",
+      "aliases": [
+        "Vikram Patel"
+      ],
+      "description": "Research fellow at Turing Institute of Bengaluru",
+      "metadata": {}
+    },
+    {
+      "id": "ent_clara_weber",
+      "canonical_name": "Dr. Clara Weber",
+      "type": "PERSON",
+      "aliases": [
+        "Clara Weber"
+      ],
+      "description": "Executive board member at Cognitive Dynamics",
+      "metadata": {}
+    },
+    {
+      "id": "ent_daniel_kim",
+      "canonical_name": "Dr. Daniel Kim",
+      "type": "PERSON",
+      "aliases": [
+        "Daniel Kim"
+      ],
+      "description": "Chief scientist at Apex Robotics",
+      "metadata": {}
+    },
+    {
+      "id": "ent_nexus_institute",
+      "canonical_name": "Nexus Advanced Research Institute",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Nexus Institute"
+      ],
+      "description": "Multi-institutional research facility",
+      "metadata": {}
+    },
+    {
+      "id": "ent_synapse_bio",
+      "canonical_name": "Synapse Bio",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Synapse Bio Technologies"
+      ],
+      "description": "Neuromorphic biotechnology enterprise",
+      "metadata": {}
+    },
+    {
+      "id": "ent_deep_logic",
+      "canonical_name": "DeepLogic Labs",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "DeepLogic"
+      ],
+      "description": "Event-driven AI research lab",
+      "metadata": {}
+    },
+    {
+      "id": "ent_cognitive_dyn",
+      "canonical_name": "Cognitive Dynamics",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Cognitive Dynamics Corporation"
+      ],
+      "description": "Neuro-symbolic reasoning commercial venture",
+      "metadata": {}
+    },
+    {
+      "id": "ent_qubit_dynamics",
+      "canonical_name": "Qubit Dynamics Group",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Qubit Dynamics"
+      ],
+      "description": "Solid-state quantum technology consortium",
+      "metadata": {}
+    },
+    {
+      "id": "ent_turing_bengaluru",
+      "canonical_name": "Turing Institute of Bengaluru",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Turing Bengaluru"
+      ],
+      "description": "Indian AI research institute",
+      "metadata": {}
+    },
+    {
+      "id": "ent_apex_robotics",
+      "canonical_name": "Apex Robotics Systems",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Apex Robotics"
+      ],
+      "description": "Autonomous robotics research lab",
+      "metadata": {}
+    },
+    {
+      "id": "ent_helix_foundry",
+      "canonical_name": "Helix Compute Foundry",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Helix Foundry"
+      ],
+      "description": "Custom silicon fabrication foundry",
+      "metadata": {}
+    },
+    {
+      "id": "ent_proj_prometheus",
+      "canonical_name": "Project Prometheus",
+      "type": "PROJECT",
+      "aliases": [
+        "Prometheus Project"
+      ],
+      "description": "Self-supervised neural reasoning initiative",
+      "metadata": {}
+    },
+    {
+      "id": "ent_proj_aegis",
+      "canonical_name": "Project Aegis",
+      "type": "PROJECT",
+      "aliases": [
+        "Aegis Project"
+      ],
+      "description": "Adversarial vulnerability research project",
+      "metadata": {}
+    },
+    {
+      "id": "ent_proj_chronos",
+      "canonical_name": "Project Chronos",
+      "type": "PROJECT",
+      "aliases": [
+        "Chronos Project"
+      ],
+      "description": "Continuous-time temporal reasoning initiative",
+      "metadata": {}
+    },
+    {
+      "id": "ent_proj_hyperion",
+      "canonical_name": "Project Hyperion",
+      "type": "PROJECT",
+      "aliases": [
+        "Hyperion Project"
+      ],
+      "description": "Decentralized autonomous AI governance protocol",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tech_neural_mesh",
+      "canonical_name": "Neural Mesh v2",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Neural Mesh"
+      ],
+      "description": "Adversarially robust graph topology",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tech_synaptic_core",
+      "canonical_name": "Synaptic Core Engine",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Synaptic Core"
+      ],
+      "description": "Neuromorphic spike recognition co-processor",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tech_tensor_stream",
+      "canonical_name": "TensorStream Runtime",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "TensorStream"
+      ],
+      "description": "Asynchronous tensor execution pipeline",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tech_qubit_sync",
+      "canonical_name": "QubitSync Protocol",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "QubitSync"
+      ],
+      "description": "Quantum-classical pulse synchronization protocol",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tech_axiom_reasoner",
+      "canonical_name": "Axiom Semantic Reasoner",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Axiom Reasoner"
+      ],
+      "description": "Ontological verification inference engine",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tech_holo_vector",
+      "canonical_name": "HoloVector Architecture",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "HoloVector"
+      ],
+      "description": "Spatial multi-robot localization architecture",
+      "metadata": {}
+    },
+    {
+      "id": "ent_bengaluru",
+      "canonical_name": "Bengaluru Tech Corridor",
+      "type": "LOCATION",
+      "aliases": [
+        "Bengaluru"
+      ],
+      "description": "Technology innovation district in Karnataka",
+      "metadata": {}
+    },
+    {
+      "id": "ent_zurich",
+      "canonical_name": "Zurich Innovation Center",
+      "type": "LOCATION",
+      "aliases": [
+        "Zurich"
+      ],
+      "description": "Technology cluster in Switzerland",
+      "metadata": {}
+    },
+    {
+      "id": "ent_valeria_moretti",
+      "canonical_name": "Dr. Valeria Moretti",
+      "type": "PERSON",
+      "aliases": [
+        "Valeria Moretti",
+        "V. Moretti"
+      ],
+      "description": "Chief hardware architect at Helix Compute Foundry",
+      "metadata": {}
+    },
+    {
+      "id": "ent_proj_orion",
+      "canonical_name": "Project Orion",
+      "type": "PROJECT",
+      "aliases": [
+        "Orion Project",
+        "Orion"
+      ],
+      "description": "Low-noise analog quantum-neuromorphic integration project",
+      "metadata": {}
+    },
+    {
+      "id": "ent_tech_quantum_mesh",
+      "canonical_name": "QuantumMesh Engine",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "QuantumMesh",
+        "QuantumMesh Accelerator"
+      ],
+      "description": "Fault-tolerant asynchronous quantum execution engine",
+      "metadata": {}
+    },
+    {
+      "id": "ent_cygnus_systems",
+      "canonical_name": "Cygnus Systems",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Cygnus"
+      ],
+      "description": "Strategic venture and investment corporation",
+      "metadata": {}
+    },
+    {
+      "id": "ent_nexus_bio",
+      "canonical_name": "Nexus Bio Innovations",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Nexus Bio"
+      ],
+      "description": "Autonomous agricultural biotechnology spinout",
+      "metadata": {}
+    },
+    {
+      "id": "ent_proj_chimera",
+      "canonical_name": "Project Chimera",
+      "type": "PROJECT",
+      "aliases": [
+        "Chimera Project",
+        "Chimera"
+      ],
+      "description": "Disconnected conceptual exploratory project with no active claims",
+      "metadata": {}
+    }
+  ],
+  "claims": [
+    {
+      "id": "clm_62863325803a6edf",
+      "subject_id": "ent_alyssa_vance",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_proj_prometheus",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_001_01",
+        "ev_doc_006_30"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_154c59460e2543ce",
+      "subject_id": "ent_alyssa_vance",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_nexus_institute",
+      "polarity": "affirmed",
+      "temporal_scope": "2020-2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_001_02"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_92a5a86ec6ca3083",
+      "subject_id": "ent_alyssa_vance",
+      "predicate": "FOUNDED",
+      "object_id": "ent_cognitive_dyn",
+      "polarity": "affirmed",
+      "temporal_scope": "2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_001_03",
+        "ev_doc_006_29"
+      ],
+      "contradiction_ids": [
+        "clm_791714881279d4b6"
+      ]
+    },
+    {
+      "id": "clm_632ae2c68343896b",
+      "subject_id": "ent_cognitive_dyn",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_axiom_reasoner",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_001_04",
+        "ev_doc_002_08",
+        "ev_doc_015_62"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_de705ae2d02a4818",
+      "subject_id": "ent_nexus_institute",
+      "predicate": "FOUNDED",
+      "object_id": "ent_proj_prometheus",
+      "polarity": "affirmed",
+      "temporal_scope": "2021",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_001_05"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_ded7903da9d1f0a5",
+      "subject_id": "ent_nexus_institute",
+      "predicate": "FUNDED",
+      "object_id": "ent_proj_prometheus",
+      "polarity": "affirmed",
+      "temporal_scope": "2021",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_001_06"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_b986e5b5c9f52a0b",
+      "subject_id": "ent_cognitive_dyn",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_zurich",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_002_07"
+      ],
+      "contradiction_ids": [
+        "clm_2520891be562e683"
+      ]
+    },
+    {
+      "id": "clm_4a380abb497fe9bc",
+      "subject_id": "ent_clara_weber",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_cognitive_dyn",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_002_09"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_7bca7e075fe596b2",
+      "subject_id": "ent_clara_weber",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_alyssa_vance",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_002_10"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_ea6ff152621fa9ea",
+      "subject_id": "ent_cognitive_dyn",
+      "predicate": "USES",
+      "object_id": "ent_tech_tensor_stream",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_002_11"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_b74e6eeaa5c4074f",
+      "subject_id": "ent_cognitive_dyn",
+      "predicate": "USES",
+      "object_id": "ent_tech_axiom_reasoner",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_002_12"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_d1288067b55dbe85",
+      "subject_id": "ent_marcus_chen",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_proj_prometheus",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_003_13"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_45d6306533ff7978",
+      "subject_id": "ent_marcus_chen",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_nexus_institute",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_003_14"
+      ],
+      "contradiction_ids": [
+        "clm_b368cf8542ecd930"
+      ]
+    },
+    {
+      "id": "clm_68e1c1ae9afed205",
+      "subject_id": "ent_marcus_chen",
+      "predicate": "FOUNDED",
+      "object_id": "ent_synapse_bio",
+      "polarity": "affirmed",
+      "temporal_scope": "2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_003_15"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_2ae1e5550348e62d",
+      "subject_id": "ent_synapse_bio",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_synaptic_core",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_003_16"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_3bfb842f623a5c18",
+      "subject_id": "ent_synapse_bio",
+      "predicate": "USES",
+      "object_id": "ent_tech_tensor_stream",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_003_17"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_1fa8f5d41cdf81ea",
+      "subject_id": "ent_sarah_jenkins",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_deep_logic",
+      "polarity": "affirmed",
+      "temporal_scope": "2019-2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_004_18"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_a07894883068f405",
+      "subject_id": "ent_sarah_jenkins",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_proj_chronos",
+      "polarity": "affirmed",
+      "temporal_scope": "2020-2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_004_19"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_a51900c2f653ea17",
+      "subject_id": "ent_deep_logic",
+      "predicate": "FUNDED",
+      "object_id": "ent_proj_chronos",
+      "polarity": "affirmed",
+      "temporal_scope": "2020-2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_004_20"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_47fee11e2b4d981c",
+      "subject_id": "ent_deep_logic",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_tensor_stream",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_004_21"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_d9281d8bf770ef64",
+      "subject_id": "ent_deep_logic",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_helix_foundry",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_004_22"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_a34eb3c63c4ffdec",
+      "subject_id": "ent_helix_foundry",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_zurich",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_004_23"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_cf2146c73fb64c3d",
+      "subject_id": "ent_elena_rostova",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_proj_aegis",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_005_24"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_9cfeec6b8bd90947",
+      "subject_id": "ent_elena_rostova",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_nexus_institute",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_005_25"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_57d5f2dc7ca2dbd7",
+      "subject_id": "ent_elena_rostova",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_neural_mesh",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_005_26"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_85aa288b593d8fb3",
+      "subject_id": "ent_nexus_institute",
+      "predicate": "FUNDED",
+      "object_id": "ent_proj_aegis",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2024",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_005_27"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_9469113a737dbee6",
+      "subject_id": "ent_proj_aegis",
+      "predicate": "USES",
+      "object_id": "ent_tech_neural_mesh",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_005_28"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_b1febe61daf13241",
+      "subject_id": "ent_alyssa_vance",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_clara_weber",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_006_31"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_791714881279d4b6",
+      "subject_id": "ent_alyssa_vance",
+      "predicate": "FOUNDED",
+      "object_id": "ent_cognitive_dyn",
+      "polarity": "negated",
+      "temporal_scope": "2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_007_32"
+      ],
+      "contradiction_ids": [
+        "clm_92a5a86ec6ca3083",
+        "clm_8190dabb8f39050b"
+      ]
+    },
+    {
+      "id": "clm_2520891be562e683",
+      "subject_id": "ent_cognitive_dyn",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_bengaluru",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_008_33"
+      ],
+      "contradiction_ids": [
+        "clm_b986e5b5c9f52a0b"
+      ]
+    },
+    {
+      "id": "clm_a1d930ca3a0e9115",
+      "subject_id": "ent_turing_bengaluru",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_vikram_patel",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_008_34"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_d9d2f305831c9a31",
+      "subject_id": "ent_vikram_patel",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_turing_bengaluru",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_008_35"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_c51b850dfca37eec",
+      "subject_id": "ent_turing_bengaluru",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_bengaluru",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_008_36"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_ff57f96037167898",
+      "subject_id": "ent_tariq_al_mansoor",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_qubit_dynamics",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_009_37"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_2a742ecf11713f55",
+      "subject_id": "ent_qubit_dynamics",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_qubit_sync",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_009_38"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_967edffdb97611fd",
+      "subject_id": "ent_tariq_al_mansoor",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_elena_rostova",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_009_39"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_cf7707968507d3f7",
+      "subject_id": "ent_qubit_dynamics",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_zurich",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_009_40"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_a91bf707ce88614e",
+      "subject_id": "ent_qubit_dynamics",
+      "predicate": "USES",
+      "object_id": "ent_tech_qubit_sync",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_009_41"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_bd2a0b1ae4facb85",
+      "subject_id": "ent_daniel_kim",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_proj_hyperion",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_010_42"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_58d50187bb6556ea",
+      "subject_id": "ent_daniel_kim",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_apex_robotics",
+      "polarity": "affirmed",
+      "temporal_scope": "2023-2024",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_010_43"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_feb19fb3d8427ba9",
+      "subject_id": "ent_apex_robotics",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_holo_vector",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_010_44",
+        "ev_doc_015_63"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_686c6f606de2615e",
+      "subject_id": "ent_apex_robotics",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_bengaluru",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_010_45"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_68073d7d8e7282d6",
+      "subject_id": "ent_daniel_kim",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_vikram_patel",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_010_46"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_e493394cee5b72a1",
+      "subject_id": "ent_valeria_moretti",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_helix_foundry",
+      "polarity": "affirmed",
+      "temporal_scope": "2021-2024",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_011_47"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_dea6106ebdbfcaa7",
+      "subject_id": "ent_valeria_moretti",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_proj_orion",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_011_48"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_dbbd1f0b81ac23a3",
+      "subject_id": "ent_helix_foundry",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_quantum_mesh",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_011_49"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_9a4e8efc39e8f50d",
+      "subject_id": "ent_cygnus_systems",
+      "predicate": "FUNDED",
+      "object_id": "ent_helix_foundry",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_011_50"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_2fcfe4545a55c79e",
+      "subject_id": "ent_valeria_moretti",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_sarah_jenkins",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_011_51"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_395537d7a980dedd",
+      "subject_id": "ent_helix_foundry",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_deep_logic",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_011_52"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_8be1c1b2a2461c08",
+      "subject_id": "ent_nexus_institute",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_turing_bengaluru",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_012_53"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_8f8dd6d8b229370b",
+      "subject_id": "ent_turing_bengaluru",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_tech_synaptic_core",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_012_54"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_6ea8c6ce8b0aaa13",
+      "subject_id": "ent_deep_logic",
+      "predicate": "USES",
+      "object_id": "ent_tech_quantum_mesh",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_012_55"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_68d312fc5686aca2",
+      "subject_id": "ent_alyssa_vance",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_sarah_jenkins",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_012_56"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_b368cf8542ecd930",
+      "subject_id": "ent_marcus_chen",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_nexus_institute",
+      "polarity": "negated",
+      "temporal_scope": "2021",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_013_57"
+      ],
+      "contradiction_ids": [
+        "clm_45d6306533ff7978"
+      ]
+    },
+    {
+      "id": "clm_6e84252704104786",
+      "subject_id": "ent_sarah_jenkins",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_deep_logic",
+      "polarity": "affirmed",
+      "temporal_scope": "2012-2015",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_013_58"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_fe4576f0b1cd1642",
+      "subject_id": "ent_sarah_jenkins",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_proj_chronos",
+      "polarity": "affirmed",
+      "temporal_scope": "2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_013_59"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_eac731f0857063a1",
+      "subject_id": "ent_marcus_chen",
+      "predicate": "FOUNDED",
+      "object_id": "ent_nexus_bio",
+      "polarity": "affirmed",
+      "temporal_scope": "2024",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_014_60"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_50d6da9835149050",
+      "subject_id": "ent_nexus_bio",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_bengaluru",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_014_61"
+      ],
+      "contradiction_ids": []
+    },
+    {
+      "id": "clm_8190dabb8f39050b",
+      "subject_id": "ent_alyssa_vance",
+      "predicate": "FOUNDED",
+      "object_id": "ent_cognitive_dyn",
+      "polarity": "affirmed",
+      "temporal_scope": "1850",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_doc_015_64"
+      ],
+      "contradiction_ids": [
+        "clm_791714881279d4b6"
+      ]
+    }
+  ]
+}
