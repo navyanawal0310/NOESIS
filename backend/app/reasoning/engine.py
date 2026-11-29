@@ -2,11 +2,13 @@
 
 import time
 import uuid
-from typing import Dict, List, Optional, Set
+from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from backend.app.extraction.validator import validate_evidence_quotation
 from backend.app.graph.base import BaseGraphRepository
-from backend.app.ontology.models import Claim, Entity, Evidence
+from backend.app.ontology.models import Claim, Entity, Evidence, Polarity
+from backend.app.ontology.predicates import is_symmetric_predicate
+from backend.app.ontology.temporal import temporal_scope_satisfies
 from backend.app.reasoning.confidence import compute_claim_confidence, compute_path_confidence
 from backend.app.reasoning.models import (
     PathSegment,
@@ -22,11 +24,14 @@ class BoundedReasoningEngine:
     and provenance preservation.
     """
 
-    def __init__(self, repository: BaseGraphRepository):
-        self.repo = repository
+    DEFAULT_MAX_PATHS = 200
 
-    def _resolve_start_entity(self, identifier: str) -> Optional[Entity]:
-        """Resolves start entity by ID, canonical name, or aliases."""
+    def __init__(self, repository: BaseGraphRepository, max_paths: int = DEFAULT_MAX_PATHS):
+        self.repo = repository
+        self.max_paths = max_paths
+
+    def _resolve_entity(self, identifier: str) -> Optional[Entity]:
+        """Resolves an entity by ID, canonical name, or aliases."""
         entity = self.repo.get_entity(identifier)
         if entity:
             return entity
@@ -42,13 +47,39 @@ class BoundedReasoningEngine:
                     return e
         return None
 
+    def _resolve_start_entity(self, identifier: str) -> Optional[Entity]:
+        """Backward-compatible wrapper for start entity resolution."""
+        return self._resolve_entity(identifier)
+
     def execute_query(self, plan: StructuredQueryPlan) -> ReasoningResult:
         """Executes a structured query plan and returns comprehensive reasoning results."""
         start_time = time.perf_counter()
         query_id = f"qry_{uuid.uuid4().hex[:12]}"
 
-        # 1. Resolve start entity
-        start_entity = self._resolve_start_entity(plan.start_entity)
+        # 0. Reject unsupported constraints explicitly (never silently drop)
+        if plan.unsupported_constraints:
+            elapsed = (time.perf_counter() - start_time) * 1000
+            joined = ", ".join(plan.unsupported_constraints)
+            return ReasoningResult(
+                query_id=query_id,
+                status="insufficient_evidence",
+                start_entity=None,
+                matching_entities=[],
+                paths=[],
+                hop_count=0,
+                conflicting_claims=[],
+                evidence_records=[],
+                execution_time_ms=round(elapsed, 2),
+                confidence=0.0,
+                gap_reason="unsupported_constraint",
+                explanation=(
+                    f"Query contains unsupported constraints that cannot be faithfully represented "
+                    f"in bounded symbolic traversal: [{joined}]."
+                ),
+            )
+
+        # 1. Resolve start entity (and optional explicit target entity)
+        start_entity = self._resolve_entity(plan.start_entity)
         if not start_entity:
             elapsed = (time.perf_counter() - start_time) * 1000
             return ReasoningResult(
@@ -62,8 +93,31 @@ class BoundedReasoningEngine:
                 evidence_records=[],
                 execution_time_ms=round(elapsed, 2),
                 confidence=0.0,
+                gap_reason="unknown_entity",
                 explanation=f"Start entity '{plan.start_entity}' could not be resolved in the knowledge graph.",
             )
+
+        resolved_target: Optional[Entity] = None
+        if plan.target_entity_id:
+            resolved_target = self._resolve_entity(plan.target_entity_id)
+            if not resolved_target:
+                elapsed = (time.perf_counter() - start_time) * 1000
+                return ReasoningResult(
+                    query_id=query_id,
+                    status="insufficient_evidence",
+                    start_entity=start_entity,
+                    matching_entities=[],
+                    paths=[],
+                    hop_count=0,
+                    conflicting_claims=[],
+                    evidence_records=[],
+                    execution_time_ms=round(elapsed, 2),
+                    confidence=0.0,
+                    gap_reason="target_mismatch",
+                    explanation=(
+                        f"Requested target entity '{plan.target_entity_id}' does not exist in the knowledge graph."
+                    ),
+                )
 
         # 2. Check hop bounds
         num_steps = len(plan.steps)
@@ -80,28 +134,60 @@ class BoundedReasoningEngine:
                 evidence_records=[],
                 execution_time_ms=round(elapsed, 2),
                 confidence=0.0,
+                gap_reason="max_hops_exceeded",
                 explanation=f"Query specifies {num_steps} steps which exceeds max_hops={plan.max_hops}.",
             )
 
-        # 3. Recursive path search with cycle prevention
+        # 3. Recursive path search with bounded ceiling and relationship/predicate cycle prevention
         completed_paths: List[ReasoningPath] = []
+        seen_claim_sigs: Set[Tuple[str, ...]] = set()
         excluded_docs = set(plan.excluded_document_ids)
+        path_limit = plan.max_paths if plan.max_paths is not None else self.max_paths
+        search_limit_reached = False
+        paths_truncated_count = 0
+
+        def _canonical_rel_key(claim: Claim) -> Tuple[Any, ...]:
+            pred_u = claim.predicate.strip().upper()
+            if is_symmetric_predicate(pred_u):
+                a, b = sorted((claim.subject_id, claim.object_id))
+                return ("SYM", pred_u, a, b)
+            return ("DIR", pred_u, claim.subject_id, claim.object_id)
 
         def search_step(
             current_entity: Entity,
             step_idx: int,
             current_segments: List[PathSegment],
-            visited_entity_ids: Set[str],
-        ):
+            visited_rel_keys: FrozenSet[Tuple[Any, ...]],
+            visited_by_pred: Dict[str, FrozenSet[str]],
+        ) -> None:
+            nonlocal search_limit_reached, paths_truncated_count
+
             if step_idx >= num_steps:
                 # Terminal step reached
                 if plan.return_type and current_entity.type != plan.return_type:
                     return
+                if resolved_target and current_entity.id != resolved_target.id:
+                    return
+                if plan.predicate_filter:
+                    p_req = plan.predicate_filter.strip().upper()
+                    if not any(seg.claim.predicate.strip().upper() == p_req for seg in current_segments):
+                        return
+
+                claim_sig = tuple(seg.claim.id for seg in current_segments)
+                if claim_sig in seen_claim_sigs:
+                    return
+
+                if len(completed_paths) >= path_limit:
+                    search_limit_reached = True
+                    paths_truncated_count += 1
+                    return
+
+                seen_claim_sigs.add(claim_sig)
 
                 # Calculate path confidence and aggregate documents
                 segment_confs = [seg.segment_confidence for seg in current_segments]
                 p_conf = compute_path_confidence(segment_confs)
-                all_docs = []
+                all_docs: List[str] = []
                 for seg in current_segments:
                     for ev in seg.evidence:
                         if ev.document_id not in all_docs:
@@ -119,30 +205,40 @@ class BoundedReasoningEngine:
                 return
 
             step = plan.steps[step_idx]
+            step_pred_upper = step.predicate.strip().upper()
 
-            # Query adjacent claims in specified direction
-            adjacent = self.repo.get_adjacent_claims(
-                entity_id=current_entity.id,
-                direction=step.direction,
-                predicate=step.predicate,
+            # Query adjacent claims in specified direction (ordered deterministically)
+            adjacent = sorted(
+                self.repo.get_adjacent_claims(
+                    entity_id=current_entity.id,
+                    direction=step.direction,
+                    predicate=step.predicate,
+                ),
+                key=lambda pair: (pair[0].id, pair[1].id),
             )
 
+            pred_visited = visited_by_pred.get(step_pred_upper, frozenset())
+
             for claim, next_entity in adjacent:
-                # Cycle prevention: Do not revisit entities already in path
-                if next_entity.id in visited_entity_ids:
+                # Ignore NEGATED claims as positive traversal hops unless explicitly requested
+                if not plan.include_negated and claim.polarity == Polarity.NEGATED:
+                    continue
+
+                # Relationship-level cycle guard + homogeneous-predicate entity revisit guard
+                rel_key = _canonical_rel_key(claim)
+                if rel_key in visited_rel_keys:
+                    continue
+                if next_entity.id in pred_visited:
                     continue
 
                 # Target type check if specified in step
                 if step.target_type and next_entity.type != step.target_type:
                     continue
 
-                # Evidence retrieval
+                # Evidence retrieval & strict ablation filtering
                 evidence = self.repo.get_evidence_for_claim(claim.id)
-
-                # Filter out excluded documents (Ablation support) & enforce >=1 active evidence
                 active_evidence = [ev for ev in evidence if ev.document_id not in excluded_docs]
                 if not active_evidence:
-                    # Claim has no active non-excluded evidence, so path is blocked
                     continue
 
                 # Contradiction check respecting excluded_docs
@@ -184,24 +280,36 @@ class BoundedReasoningEngine:
                     contradictions=contra_claims,
                 )
 
+                next_by_pred = dict(visited_by_pred)
+                next_by_pred[step_pred_upper] = pred_visited | {current_entity.id, next_entity.id}
+
                 search_step(
                     current_entity=next_entity,
                     step_idx=step_idx + 1,
                     current_segments=current_segments + [segment],
-                    visited_entity_ids=visited_entity_ids | {next_entity.id},
+                    visited_rel_keys=visited_rel_keys | {rel_key},
+                    visited_by_pred=next_by_pred,
                 )
 
         search_step(
             current_entity=start_entity,
             step_idx=0,
             current_segments=[],
-            visited_entity_ids={start_entity.id},
+            visited_rel_keys=frozenset(),
+            visited_by_pred={},
         )
 
         elapsed = (time.perf_counter() - start_time) * 1000
 
         # 4. Formulate response
         if not completed_paths:
+            gap_reason = "target_mismatch" if resolved_target else "missing_relationship"
+            explanation = (
+                f"No valid reasoning paths connect '{start_entity.canonical_name}' to requested target "
+                f"'{resolved_target.canonical_name}' within the evidentiary bounds of the knowledge graph."
+                if resolved_target
+                else "No valid reasoning paths found within the evidentiary bounds of the knowledge graph."
+            )
             return ReasoningResult(
                 query_id=query_id,
                 status="insufficient_evidence",
@@ -213,19 +321,18 @@ class BoundedReasoningEngine:
                 evidence_records=[],
                 execution_time_ms=round(elapsed, 2),
                 confidence=0.0,
-                explanation="No valid reasoning paths found within the evidentiary bounds of the knowledge graph.",
+                gap_reason=gap_reason,
+                explanation=explanation,
             )
 
-        # Enforce explicit temporal constraints if requested
+        # Enforce explicit temporal constraints if requested (using interval parsing & overlap)
         if plan.temporal_constraint:
-            t_req = plan.temporal_constraint.strip().lower()
             matching_temporal_paths = []
             for path in completed_paths:
-                has_temporal_match = False
-                for seg in path.segments:
-                    if seg.claim.temporal_scope and t_req in seg.claim.temporal_scope.lower():
-                        has_temporal_match = True
-                        break
+                has_temporal_match = any(
+                    temporal_scope_satisfies(seg.claim.temporal_scope, plan.temporal_constraint)
+                    for seg in path.segments
+                )
                 if has_temporal_match:
                     matching_temporal_paths.append(path)
 
@@ -247,9 +354,19 @@ class BoundedReasoningEngine:
                     evidence_records=[],
                     execution_time_ms=round(elapsed, 2),
                     confidence=0.0,
+                    gap_reason="temporal_unverified",
                     explanation=diag,
                 )
             completed_paths = matching_temporal_paths
+
+        # Order completed paths deterministically by confidence desc, entity IDs, claim IDs
+        completed_paths.sort(
+            key=lambda p: (
+                -p.path_confidence,
+                tuple(seg.to_entity.id for seg in p.segments),
+                tuple(seg.claim.id for seg in p.segments),
+            )
+        )
 
         # Collect unique matching entities and evidence
         matching_map: Dict[str, Entity] = {}
@@ -258,7 +375,8 @@ class BoundedReasoningEngine:
         has_disputes = False
 
         for path in completed_paths:
-            matching_map[path.terminal_entity.id] = path.terminal_entity
+            if path.terminal_entity.id not in matching_map:
+                matching_map[path.terminal_entity.id] = path.terminal_entity
             for seg in path.segments:
                 if seg.is_disputed:
                     has_disputes = True
@@ -277,6 +395,10 @@ class BoundedReasoningEngine:
         )
         if has_disputes:
             explanation += " Note: One or more underlying claims are subject to active factual disputes."
+        if search_limit_reached:
+            explanation += (
+                f" Search limit ({path_limit} paths) reached; {paths_truncated_count} additional path(s) were truncated."
+            )
 
         return ReasoningResult(
             query_id=query_id,
@@ -289,5 +411,7 @@ class BoundedReasoningEngine:
             evidence_records=list(all_evidence.values()),
             execution_time_ms=round(elapsed, 2),
             confidence=round(overall_confidence, 4),
+            search_limit_reached=search_limit_reached,
+            paths_truncated_count=paths_truncated_count,
             explanation=explanation,
         )

@@ -27,8 +27,22 @@ class StructuredQueryPlan(BaseModel):
     start_entity: str = Field(..., description="Starting entity ID or canonical name")
     steps: List[TraversalStep] = Field(..., min_length=1, max_length=5, description="1 to 5 traversal steps")
     return_type: Optional[EntityType] = Field(default=None, description="Expected terminal entity type")
+    target_entity_id: Optional[str] = Field(
+        default=None,
+        description="Optional explicit destination entity ID or canonical name to verify",
+    )
     predicate_filter: Optional[str] = Field(default=None, description="Optional global predicate filter")
     max_hops: int = Field(default=3, ge=1, le=5, description="Maximum hop limit")
+    max_paths: Optional[int] = Field(
+        default=None,
+        ge=1,
+        le=500,
+        description="Optional maximum number of valid paths to collect before flagging truncation",
+    )
+    include_negated: bool = Field(
+        default=False,
+        description="Whether to allow NEGATED polarity claims during traversal (default False for positive reasoning)",
+    )
     excluded_document_ids: List[str] = Field(
         default_factory=list,
         description="List of document IDs to ablate/exclude for counterfactual testing",
@@ -81,4 +95,7 @@ class ReasoningResult(BaseModel):
     confidence: float = 0.0
     robustness_score: Optional[float] = None
     critical_documents: List[str] = Field(default_factory=list)
+    search_limit_reached: bool = False
+    paths_truncated_count: int = 0
+    gap_reason: Optional[str] = None
     explanation: str

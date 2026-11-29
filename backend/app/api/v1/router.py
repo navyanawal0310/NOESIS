@@ -619,7 +619,11 @@ def execute_natural_query(
 
     status_code = "SUCCESS"
     if result.status == "insufficient_evidence":
-        if plan.temporal_constraint:
+        if (
+            plan.unsupported_constraints
+            or plan.temporal_constraint
+            or result.gap_reason in ("unsupported_constraint", "temporal_unverified")
+        ):
             status_code = "UNSUPPORTED_CONSTRAINT"
         else:
             status_code = "INSUFFICIENT_EVIDENCE"
