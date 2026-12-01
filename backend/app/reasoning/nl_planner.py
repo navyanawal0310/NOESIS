@@ -35,6 +35,7 @@ from backend.app.reasoning.semantic_lexicon import (
     classify_query_intent,
     normalize_question,
 )
+from backend.app.telemetry.metrics import get_active_telemetry
 
 logger = logging.getLogger("noesis.reasoning.nl_planner")
 
@@ -128,24 +129,98 @@ class NLQueryPlanner:
         enable_repair: bool = True,
         enable_deterministic_repair: bool = True,
         legacy_eaqc_mode: bool = False,
+        enable_plan_cache: bool = True,
+        enable_template_reuse: bool = True,
+        disable_deterministic_routing: bool = False,
     ):
         self.repo = repository
         self.llm_provider = llm_provider
         self.enable_repair = enable_repair
         self.enable_deterministic_repair = enable_deterministic_repair
         self.legacy_eaqc_mode = legacy_eaqc_mode
+        self.enable_plan_cache = enable_plan_cache
+        self.enable_template_reuse = enable_template_reuse
+        self.disable_deterministic_routing = disable_deterministic_routing
         self.anchor_resolver = EntityAnchorResolver(repository)
         self.validator = SemanticPlanValidator(repository)
         self.plan_cache: Dict[str, Dict[str, Any]] = {}
+        self.fast_question_cache: Dict[str, Dict[str, Any]] = {}
+        self.template_cache: Dict[str, Dict[str, Any]] = {}
+        self._cached_model_sig: Optional[Tuple[str, Optional[str]]] = None
 
     def clear_cache(self) -> None:
-        """Clears cached query plans."""
+        """Clears cached query plans and structural templates."""
         self.plan_cache.clear()
+        self.fast_question_cache.clear()
+        self.template_cache.clear()
 
     def _compute_graph_revision(self) -> str:
+        rev_fn = getattr(self.repo, "get_revisions", None)
+        if rev_fn is not None:
+            return rev_fn().global_revision
         entities = self.repo.list_entities()
         claims = self.repo.list_claims()
         return f"e{len(entities)}_c{len(claims)}"
+
+    def _get_model_signature(self) -> Tuple[str, Optional[str]]:
+        if not self.llm_provider:
+            return ("none", None)
+        if self._cached_model_sig is not None:
+            return self._cached_model_sig
+        st = self.llm_provider.check_status()
+        sig = (st.configured_model, getattr(st, "model_digest", None))
+        self._cached_model_sig = sig
+        return sig
+
+    def _build_template_signature(
+        self,
+        question: str,
+        anchor_res: EntityAnchorResult,
+        constraints: ExtractedConstraints,
+        intent: QueryIntent,
+        require_target: bool,
+    ) -> Optional[Tuple[str, Dict[str, Any]]]:
+        """Builds a strict type-, intent-, and constraint-preserving template signature."""
+        matched = anchor_res.all_matched_entities
+        if (
+            not matched
+            or constraints.has_conjunction
+            or constraints.unsupported_constraints
+            or anchor_res.unresolved_mention
+        ):
+            return None
+
+        # Require clean non-overlapping span anchors covering all matched mentions
+        ordered = sorted(matched, key=lambda c: c.span_start)
+        skeleton_parts: List[str] = []
+        cursor = 0
+        q_raw = question.strip()
+        for idx, cand in enumerate(ordered):
+            if cand.span_end <= cand.span_start or cand.span_start < cursor or cand.span_end > len(q_raw):
+                return None
+            skeleton_parts.append(q_raw[cursor : cand.span_start].lower())
+            skeleton_parts.append(f"__SLOT_{idx}__")
+            cursor = cand.span_end
+        skeleton_parts.append(q_raw[cursor:].lower())
+        skeleton = re.sub(r"\s+", " ", "".join(skeleton_parts)).strip(" ?.!")
+
+        slot_types = tuple(c.entity.type.value for c in ordered)
+        sig_payload = {
+            "skeleton": skeleton,
+            "slot_types": slot_types,
+            "intent": intent.value,
+            "neg": bool(constraints.negation_requested),
+            "exc": sorted(constraints.excluded_document_ids),
+            "src": sorted(constraints.source_document_ids),
+            "has_temp": bool(constraints.temporal_constraint),
+            "req_target": bool(require_target),
+            "ret_type": constraints.expected_return_type.value if constraints.expected_return_type else None,
+            "ont": ONTOLOGY_VERSION,
+            "comp": COMPILER_VERSION,
+            "dis_det": self.disable_deterministic_routing,
+        }
+        sig_key = hashlib.sha256(json.dumps(sig_payload, sort_keys=True).encode("utf-8")).hexdigest()
+        return sig_key, {"ordered_slots": ordered, "meta": sig_payload}
 
     def _compute_cache_key(
         self,
@@ -153,7 +228,7 @@ class NLQueryPlanner:
         anchor_res: EntityAnchorResult,
         constraints: ExtractedConstraints,
     ) -> str:
-        model_id = self.llm_provider.check_status().configured_model if self.llm_provider else "none"
+        model_id, model_digest = self._get_model_signature()
         anchors_sig = "|".join(f"{c.entity.id}:{c.matched_text}" for c in anchor_res.all_matched_entities)
         const_sig = json.dumps(
             {
@@ -165,10 +240,13 @@ class NLQueryPlanner:
             },
             sort_keys=True,
         )
-        cfg_sig = f"temp={settings.OLLAMA_TEMPERATURE}|ctx={settings.OLLAMA_CONTEXT_LENGTH}|rep={self.enable_repair}|leg={self.legacy_eaqc_mode}"
+        cfg_sig = (
+            f"temp={settings.OLLAMA_TEMPERATURE}|ctx={settings.OLLAMA_CONTEXT_LENGTH}|"
+            f"rep={self.enable_repair}|leg={self.legacy_eaqc_mode}|det={not self.disable_deterministic_routing}"
+        )
         payload = (
             f"{norm_q.lower_clean}|{COMPILER_VERSION}|{PLANNER_PROMPT_VERSION}|{ONTOLOGY_VERSION}|"
-            f"{model_id}|{self._compute_graph_revision()}|{anchors_sig}|{const_sig}|{cfg_sig}"
+            f"{model_id}|{model_digest or ''}|{self._compute_graph_revision()}|{anchors_sig}|{const_sig}|{cfg_sig}"
         )
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -191,13 +269,56 @@ class NLQueryPlanner:
             "llm_planning_ms": 0.0,
             "total_planning_ms": 0.0,
         }
-
+        tel_collector = get_active_telemetry()
         norm_q = normalize_question(question)
+        graph_rev = self._compute_graph_revision()
+        model_id_sig, model_digest_sig = self._get_model_signature()
+        fast_key = (
+            f"{norm_q.lower_clean}|{COMPILER_VERSION}|{PLANNER_PROMPT_VERSION}|{ONTOLOGY_VERSION}|"
+            f"{model_id_sig}|{model_digest_sig or ''}|{graph_rev}|"
+            f"rep={self.enable_repair}|det={not self.disable_deterministic_routing}"
+        )
+
+        # Fast exact-question cache lookup (strictly invalidated by any graph revision change)
+        if (
+            not self.legacy_eaqc_mode
+            and self.enable_plan_cache
+            and cache_policy in ("enabled", "warm")
+            and fast_key in self.fast_question_cache
+        ):
+            cached_fast = self.fast_question_cache[fast_key]
+            latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
+            if tel_collector is not None:
+                tel_collector.telemetry.cache_hits += 1
+                tel_collector.telemetry.plan_cache_hits += 1
+                tel_collector.telemetry.graph_revision = graph_rev
+                tel_collector.telemetry.compilation_duration_ms = 0.0
+                tel_collector.telemetry.validation_duration_ms = 0.0
+            return (
+                cached_fast["plan"].model_copy(deep=True),
+                "SUCCESS",
+                {
+                    **latencies,
+                    "intent": cached_fast["intent"],
+                    "compilation_route": cached_fast.get("route", CompilationRoute.DETERMINISTIC.value),
+                    "cache_hit": True,
+                    "template_reuse": False,
+                    "cache_status": "cache_hit",
+                    "graph_revision": graph_rev,
+                    "llm_calls": 0,
+                    "model_id": cached_fast.get("model_id"),
+                    "repair_attempted": False,
+                    "repair_successful": False,
+                    "plan_validation_status": "valid",
+                },
+            )
 
         # Stage 1: Deterministic Multi-Entity Anchoring
         t_ent_0 = time.perf_counter()
         anchor_res = self.anchor_resolver.resolve_all(question)
         latencies["entity_resolution_ms"] = round((time.perf_counter() - t_ent_0) * 1000, 2)
+        if tel_collector is not None:
+            tel_collector.telemetry.entity_resolution_duration_ms = latencies["entity_resolution_ms"]
 
         if anchor_res.status == "ENTITY_NOT_FOUND":
             latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
@@ -239,18 +360,24 @@ class NLQueryPlanner:
 
         # Versioned Cache Lookup (never reuses stale plan after graph or ontology changes)
         cache_key = self._compute_cache_key(norm_q, anchor_res, constraints)
-        if cache_policy in ("enabled", "warm") and cache_key in self.plan_cache:
+        if self.enable_plan_cache and cache_policy in ("enabled", "warm") and cache_key in self.plan_cache:
             cached_entry = self.plan_cache[cache_key]
             latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
+            if tel_collector is not None:
+                tel_collector.telemetry.cache_hits += 1
+                tel_collector.telemetry.plan_cache_hits += 1
+                tel_collector.telemetry.graph_revision = graph_rev
             return (
-                cached_entry["plan"],
+                cached_entry["plan"].model_copy(deep=True),
                 "SUCCESS",
                 {
                     **latencies,
                     "intent": intent.value,
                     "compilation_route": cached_entry.get("route", CompilationRoute.DETERMINISTIC.value),
                     "cache_hit": True,
+                    "template_reuse": False,
                     "cache_status": "cache_hit",
+                    "graph_revision": graph_rev,
                     "llm_calls": 0,
                     "model_id": cached_entry.get("model_id"),
                     "repair_attempted": False,
@@ -284,7 +411,9 @@ class NLQueryPlanner:
                     "intent": intent.value,
                     "compilation_route": CompilationRoute.UNSUPPORTED.value,
                     "cache_hit": False,
+                    "template_reuse": False,
                     "cache_status": "cache_miss",
+                    "graph_revision": graph_rev,
                     "llm_calls": 0,
                     "model_id": None,
                     "repair_attempted": False,
@@ -293,15 +422,84 @@ class NLQueryPlanner:
                 },
             )
 
+        # Safe Structural Template Reuse Lookup (entity-parameterized, constraint-checked, re-validated)
+        tmpl_info = self._build_template_signature(question, anchor_res, constraints, intent, require_target)
+        if (
+            self.enable_template_reuse
+            and cache_policy in ("enabled", "warm")
+            and tmpl_info is not None
+        ):
+            tmpl_key, tmpl_ctx = tmpl_info
+            tmpl_entry = self.template_cache.get(tmpl_key)
+            if tmpl_entry is not None:
+                ordered_slots = tmpl_ctx["ordered_slots"]
+                start_slot_idx = tmpl_entry["start_slot_idx"]
+                target_slot_idx = tmpl_entry["target_slot_idx"]
+                if start_slot_idx < len(ordered_slots):
+                    new_start_id = ordered_slots[start_slot_idx].entity.id
+                    new_target_id = (
+                        ordered_slots[target_slot_idx].entity.id
+                        if (target_slot_idx is not None and target_slot_idx < len(ordered_slots))
+                        else None
+                    )
+                    rebound_plan = tmpl_entry["plan_template"].model_copy(
+                        deep=True,
+                        update={
+                            "start_entity": new_start_id,
+                            "target_entity_id": new_target_id,
+                            "temporal_constraint": constraints.temporal_constraint,
+                            "excluded_document_ids": list(constraints.excluded_document_ids),
+                            "source_document_ids": list(constraints.source_document_ids),
+                        },
+                    )
+                    t_val_tmpl = time.perf_counter()
+                    tmpl_report = self.validator.validate(
+                        plan=rebound_plan,
+                        anchor_res=anchor_res,
+                        constraints=constraints,
+                        require_target_if_second_entity=require_target,
+                    )
+                    latencies["validation_ms"] = round((time.perf_counter() - t_val_tmpl) * 1000, 2)
+                    if tmpl_report.is_valid:
+                        latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
+                        if tel_collector is not None:
+                            tel_collector.telemetry.cache_hits += 1
+                            tel_collector.telemetry.template_reuse_hits += 1
+                            tel_collector.telemetry.validation_duration_ms = latencies["validation_ms"]
+                            tel_collector.telemetry.compilation_duration_ms = 0.0
+                            tel_collector.telemetry.graph_revision = graph_rev
+                        return (
+                            rebound_plan,
+                            "SUCCESS",
+                            {
+                                **latencies,
+                                "intent": intent.value,
+                                "compilation_route": tmpl_entry.get("route", CompilationRoute.DETERMINISTIC.value),
+                                "cache_hit": False,
+                                "template_reuse": True,
+                                "cache_status": "template_reuse",
+                                "graph_revision": graph_rev,
+                                "llm_calls": 0,
+                                "model_id": None,
+                                "repair_attempted": False,
+                                "repair_successful": False,
+                                "plan_validation_status": "valid",
+                            },
+                        )
+
         # Stage 3: Deterministic Pattern + Nested Decomposition + Compound Compilation
         t_plan_0 = time.perf_counter()
-        pattern_plan = self._match_relational_patterns(
-            question,
-            anchor_res,
-            constraints.temporal_constraint,
-            norm_q=norm_q,
-            constraints=constraints,
-            intent=intent,
+        pattern_plan = (
+            None
+            if self.disable_deterministic_routing
+            else self._match_relational_patterns(
+                question,
+                anchor_res,
+                constraints.temporal_constraint,
+                norm_q=norm_q,
+                constraints=constraints,
+                intent=intent,
+            )
         )
 
         llm_calls = 0
@@ -325,7 +523,11 @@ class NLQueryPlanner:
 
             route = CompilationRoute.HYBRID if anchor_res.matched_entity else CompilationRoute.LLM
             t_llm_0 = time.perf_counter()
-            plan = self._generate_plan_with_llm(question, anchor_res, constraints)
+            if tel_collector is not None:
+                with tel_collector.purpose("compilation"):
+                    plan = self._generate_plan_with_llm(question, anchor_res, constraints)
+            else:
+                plan = self._generate_plan_with_llm(question, anchor_res, constraints)
             plan.intent = intent
             latencies["llm_planning_ms"] = round((time.perf_counter() - t_llm_0) * 1000, 2)
             llm_calls += 1
@@ -348,6 +550,9 @@ class NLQueryPlanner:
             t_rep_0 = time.perf_counter()
 
             def _targeted_llm_repair(def_plan: StructuredQueryPlan, rep: PlanValidationReport) -> StructuredQueryPlan:
+                if tel_collector is not None:
+                    with tel_collector.purpose("repair"):
+                        return self._repair_plan_with_llm(question, anchor_res, constraints, def_plan, rep)
                 return self._repair_plan_with_llm(question, anchor_res, constraints, def_plan, rep)
 
             plan, report, repair_audit = self.validator.attempt_bounded_repair(
@@ -365,13 +570,20 @@ class NLQueryPlanner:
 
             if not report.is_valid:
                 latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
+                if tel_collector is not None:
+                    tel_collector.telemetry.cache_misses += 1
+                    tel_collector.telemetry.compilation_duration_ms = latencies["planning_ms"]
+                    tel_collector.telemetry.validation_duration_ms = latencies["validation_ms"]
+                    tel_collector.telemetry.graph_revision = graph_rev
                 err_telemetry: Dict[str, Any] = {
                     **latencies,
                     "intent": intent.value,
                     "compilation_route": route.value,
                     "planning_route": route.value,
                     "cache_hit": False,
+                    "template_reuse": False,
                     "cache_status": "cache_miss",
+                    "graph_revision": graph_rev,
                     "llm_calls": llm_calls,
                     "model_id": model_name,
                     "repair_attempted": repair_audit.repair_attempted,
@@ -387,11 +599,35 @@ class NLQueryPlanner:
                 )
 
         if cache_policy != "disabled":
-            self.plan_cache[cache_key] = {
-                "plan": plan,
-                "model_id": model_name,
-                "route": route.value,
-            }
+            if self.enable_plan_cache:
+                cache_payload = {
+                    "plan": plan.model_copy(deep=True),
+                    "model_id": model_name,
+                    "route": route.value,
+                    "intent": intent.value,
+                }
+                self.plan_cache[cache_key] = cache_payload
+                self.fast_question_cache[fast_key] = cache_payload
+
+            if self.enable_template_reuse and tmpl_info is not None and plan.compound is None:
+                tmpl_key, tmpl_ctx = tmpl_info
+                ordered_slots = tmpl_ctx["ordered_slots"]
+                slot_id_to_idx = {cand.entity.id: idx for idx, cand in enumerate(ordered_slots)}
+                s_idx = slot_id_to_idx.get(plan.start_entity)
+                t_idx = slot_id_to_idx.get(plan.target_entity_id) if plan.target_entity_id else None
+                if s_idx is not None and (plan.target_entity_id is None or t_idx is not None):
+                    self.template_cache[tmpl_key] = {
+                        "plan_template": plan.model_copy(deep=True),
+                        "start_slot_idx": s_idx,
+                        "target_slot_idx": t_idx,
+                        "route": route.value,
+                    }
+
+        if tel_collector is not None:
+            tel_collector.telemetry.cache_misses += 1
+            tel_collector.telemetry.compilation_duration_ms = latencies["planning_ms"]
+            tel_collector.telemetry.validation_duration_ms = latencies["validation_ms"]
+            tel_collector.telemetry.graph_revision = graph_rev
 
         latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
         telemetry: Dict[str, Any] = {
@@ -400,7 +636,9 @@ class NLQueryPlanner:
             "compilation_route": route.value,
             "planning_route": route.value,
             "cache_hit": False,
+            "template_reuse": False,
             "cache_status": "cache_miss",
+            "graph_revision": graph_rev,
             "llm_calls": llm_calls,
             "model_id": model_name,
             "repair_attempted": repair_audit.repair_attempted,

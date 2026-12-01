@@ -54,6 +54,9 @@ class GroundedAnswer(BaseModel):
     opposing_quotes: List[str] = Field(default_factory=list)
     explanation_limitations: List[str] = Field(default_factory=list)
     evidence_analysis_complete: bool = True
+    # Q-05 Performance & Reuse Telemetry Fields (backwards-compatible defaults)
+    template_reuse: bool = False
+    request_telemetry: Optional[Dict[str, Any]] = None
 
 
 class GroundedAnswerGenerator:
@@ -144,6 +147,8 @@ class GroundedAnswerGenerator:
                 explanation_limitations=insuff_lims,
                 conflict_propagation=result.conflict_propagation.model_dump() if result.conflict_propagation else None,
                 evidence_analysis_complete=not result.search_limit_reached,
+                template_reuse=bool(extra.get("template_reuse", False)),
+                request_telemetry=extra.get("request_telemetry"),
             )
 
         # Extract verified facts, claim IDs, and canonical paths
@@ -304,4 +309,6 @@ class GroundedAnswerGenerator:
             opposing_quotes=[ev.quote for ev in result.opposing_evidence_records],
             explanation_limitations=limitations,
             evidence_analysis_complete=not result.search_limit_reached,
+            template_reuse=bool(extra.get("template_reuse", False)),
+            request_telemetry=extra.get("request_telemetry"),
         )
