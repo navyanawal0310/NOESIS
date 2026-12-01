@@ -9,7 +9,6 @@ import json
 import logging
 import math
 import platform
-import random
 import statistics
 import subprocess
 import sys
