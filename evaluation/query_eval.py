@@ -152,6 +152,7 @@ def evaluate_nqc50_cases(
     llm_provider: BaseLLMProvider,
     condition_name: str,
     enable_repair: bool = True,
+    enable_deterministic_repair: bool = True,
     legacy_eaqc_mode: bool = False,
 ) -> Dict[str, Any]:
     """Evaluates a single compiler configuration over NQC-50 cases with zero metric fabrication."""
@@ -197,6 +198,7 @@ def evaluate_nqc50_cases(
             repository=repo,
             llm_provider=llm_provider,
             enable_repair=enable_repair,
+            enable_deterministic_repair=enable_deterministic_repair,
             legacy_eaqc_mode=legacy_eaqc_mode,
         )
         engine = BoundedReasoningEngine(repo)
@@ -277,6 +279,8 @@ def evaluate_nqc50_cases(
         except (LLMUnavailableError, QueryPlanningError) as qpe:
             got_status = "planning_error"
             err_msg = str(qpe)
+            if isinstance(qpe, QueryPlanningError) and getattr(qpe, "telemetry", None):
+                telemetry = dict(qpe.telemetry)
         except Exception as exc:
             got_status = "unexpected_error"
             err_msg = str(exc)
@@ -395,9 +399,18 @@ def run_matched_experiment(
     else:
         provider = OfflineSentinelProvider(model_name="offline-sentinel")
 
-    cond_a = evaluate_nqc50_cases(selected, provider, "A_legacy_eaqc", enable_repair=False, legacy_eaqc_mode=True)
-    cond_b = evaluate_nqc50_cases(selected, provider, "B_asqc_with_repair", enable_repair=True, legacy_eaqc_mode=False)
-    cond_c = evaluate_nqc50_cases(selected, provider, "C_asqc_no_repair", enable_repair=False, legacy_eaqc_mode=False)
+    cond_a = evaluate_nqc50_cases(
+        selected, provider, "A_legacy_eaqc", enable_repair=False, enable_deterministic_repair=False, legacy_eaqc_mode=True
+    )
+    cond_b = evaluate_nqc50_cases(
+        selected, provider, "B_asqc_det_and_llm_repair", enable_repair=True, enable_deterministic_repair=True, legacy_eaqc_mode=False
+    )
+    cond_c = evaluate_nqc50_cases(
+        selected, provider, "C_asqc_det_repair_only", enable_repair=False, enable_deterministic_repair=True, legacy_eaqc_mode=False
+    )
+    cond_d = evaluate_nqc50_cases(
+        selected, provider, "D_asqc_no_repair", enable_repair=False, enable_deterministic_repair=False, legacy_eaqc_mode=False
+    )
 
     payload = {
         "experiment_id": output_name,
@@ -407,8 +420,9 @@ def run_matched_experiment(
         "total_cases": len(selected),
         "conditions": {
             "A_legacy_eaqc": cond_a,
-            "B_asqc_with_repair": cond_b,
-            "C_asqc_no_repair": cond_c,
+            "B_asqc_det_and_llm_repair": cond_b,
+            "C_asqc_det_repair_only": cond_c,
+            "D_asqc_no_repair": cond_d,
         },
     }
 

@@ -68,7 +68,9 @@ class AmbiguousEntityError(ValueError):
 class QueryPlanningError(ValueError):
     """Raised when NL query planning fails schema or semantic validation."""
 
-    pass
+    def __init__(self, message: str, telemetry: Optional[Dict[str, Any]] = None):
+        self.telemetry: Dict[str, Any] = telemetry or {}
+        super().__init__(message)
 
 
 SYSTEM_PLANNER_PROMPT = """Translate the user question into ONE valid JSON StructuredQueryPlan for the NOESIS graph.
@@ -124,11 +126,13 @@ class NLQueryPlanner:
         repository: BaseGraphRepository,
         llm_provider: Optional[BaseLLMProvider] = None,
         enable_repair: bool = True,
+        enable_deterministic_repair: bool = True,
         legacy_eaqc_mode: bool = False,
     ):
         self.repo = repository
         self.llm_provider = llm_provider
         self.enable_repair = enable_repair
+        self.enable_deterministic_repair = enable_deterministic_repair
         self.legacy_eaqc_mode = legacy_eaqc_mode
         self.anchor_resolver = EntityAnchorResolver(repository)
         self.validator = SemanticPlanValidator(repository)
@@ -353,6 +357,7 @@ class NLQueryPlanner:
                 constraints=constraints,
                 require_target_if_second_entity=require_target,
                 llm_repair_fn=_targeted_llm_repair if (self.llm_provider and self.llm_provider.is_available()) else None,
+                enable_deterministic_repair=self.enable_deterministic_repair,
                 enable_llm_repair=self.enable_repair,
             )
             llm_calls += repair_audit.repair_llm_calls
@@ -360,9 +365,25 @@ class NLQueryPlanner:
 
             if not report.is_valid:
                 latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
+                err_telemetry: Dict[str, Any] = {
+                    **latencies,
+                    "intent": intent.value,
+                    "compilation_route": route.value,
+                    "planning_route": route.value,
+                    "cache_hit": False,
+                    "cache_status": "cache_miss",
+                    "llm_calls": llm_calls,
+                    "model_id": model_name,
+                    "repair_attempted": repair_audit.repair_attempted,
+                    "repair_successful": repair_audit.repair_successful,
+                    "repair_route": repair_audit.repair_route,
+                    "plan_validation_status": "invalid",
+                    "repair_audit": repair_audit.model_dump() if repair_audit.repair_attempted else None,
+                }
                 raise QueryPlanningError(
                     "Compiled query plan failed semantic validation: "
-                    + "; ".join(v.message for v in report.violations)
+                    + "; ".join(v.message for v in report.violations),
+                    telemetry=err_telemetry,
                 )
 
         if cache_policy != "disabled":
@@ -591,6 +612,8 @@ class NLQueryPlanner:
                 return TraversalStep(predicate="FUNDED", direction="incoming", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
             if ("funded by" in cl or "financed by" in cl) and EntityType.ORGANIZATION in current_types and re.search(r"\b(?:lab|foundry|organization|org|company)\s+(?:funded|financed)\s+by\b", cl):
                 return TraversalStep(predicate="FUNDED", direction="outgoing", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
+            if re.search(r"^\s*(?:what|which)\s+(?:organization|org|entity|firm|institution|backer|funder)\s+(?:funded|financed|sponsored)\b", cl):
+                return TraversalStep(predicate="FUNDED", direction="incoming", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
             if "funded by" in cl or "financed by" in cl or "funder" in cl or "backer" in cl:
                 return TraversalStep(predicate="FUNDED", direction="incoming", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
             if "foundry" in cl or "organization" in cl:
@@ -790,7 +813,8 @@ class NLQueryPlanner:
         # Simple 1-hop templates when no nested 'of the' or relative chain is present
         has_nested = (
             len(re.findall(r"\b(?:of\s+the|who\s+|that\s+|which\s+|by\s+the)\b", ql)) >= 2
-            or bool(re.search(r"\b(?:organization|org|lab|laboratory|foundry|company|researcher|scientist|person)\s+(?:who|that|which|founded|funded|employed)\b", ql))
+            or bool(re.search(r"\b(?:organization|org|lab|laboratory|foundry|company|researcher|scientist|person)\s+(?:who|that|which)\b", ql))
+            or bool(re.search(r"\b(?:organization|org|lab|laboratory|foundry|company)\s+(?:founded|funded|financed)\s+by\b", ql))
         )
 
         if not has_nested:

@@ -275,9 +275,10 @@ class SemanticPlanValidator:
         constraints: ExtractedConstraints,
         require_target_if_second_entity: bool = False,
         llm_repair_fn: Optional[Callable[[StructuredQueryPlan, PlanValidationReport], StructuredQueryPlan]] = None,
+        enable_deterministic_repair: bool = True,
         enable_llm_repair: bool = True,
     ) -> Tuple[StructuredQueryPlan, PlanValidationReport, RepairAuditRecord]:
-        """Executes safe deterministic repairs first, then at most ONE bounded LLM repair if needed."""
+        """Executes safe deterministic repairs first (if enabled), then at most ONE bounded LLM repair if needed."""
         if report.is_valid:
             return (
                 plan,
@@ -293,120 +294,138 @@ class SemanticPlanValidator:
         orig_dump = plan.model_dump()
         failure_msgs = [f"{v.code}: {v.message}" for v in report.violations]
 
-        # Stage 1: Deterministic repairs (preserving valid components)
-        repaired = plan.model_copy(deep=True)
-        det_applied = False
-
-        if anchor_res.matched_entity:
-            start_ok = self._resolve_entity(repaired.start_entity)
-            if not start_ok or (
-                start_ok.id != anchor_res.matched_entity.id
-                and start_ok.id not in {c.entity.id for c in anchor_res.all_matched_entities}
-            ):
-                repaired.start_entity = anchor_res.matched_entity.id
-                det_applied = True
-
-        new_steps: List[TraversalStep] = []
-        cur_ent = self._resolve_entity(repaired.start_entity)
-        cur_types: Tuple[EntityType, ...] = (cur_ent.type,) if cur_ent else tuple(EntityType)
-
-        for idx, step in enumerate(repaired.steps):
-            s_copy = step.model_copy()
-            pred_u = s_copy.predicate.strip().upper()
-            if pred_u not in ALLOWED_PREDICATES:
-                mapped = map_synonym_to_predicate(s_copy.predicate.replace("_", " "), expected_range=s_copy.target_type)
-                if mapped:
-                    s_copy.predicate = mapped.value
-                    pred_u = mapped.value
-                    det_applied = True
-
-            if pred_u in ALLOWED_PREDICATES:
-                sem = PREDICATE_REGISTRY[Predicate(pred_u)]
-                is_proj_dev_probe = (
-                    pred_u == "DEVELOPED"
-                    and s_copy.direction == "outgoing"
-                    and EntityType.PROJECT in cur_types
-                    and s_copy.target_type == EntityType.TECHNOLOGY
-                )
-                if (
-                    not is_proj_dev_probe
-                    and s_copy.direction == "outgoing"
-                    and (
-                        not any(t in sem.domain_types for t in cur_types)
-                        or (s_copy.target_type and s_copy.target_type not in sem.range_types and not is_symmetric_predicate(pred_u))
-                    )
-                ):
-                    if any(t in sem.range_types for t in cur_types) and (
-                        not s_copy.target_type
-                        or s_copy.target_type in sem.domain_types
-                        or is_symmetric_predicate(pred_u)
-                    ):
-                        s_copy.direction = "incoming"
-                        det_applied = True
-                elif s_copy.direction == "incoming" and (
-                    not any(t in sem.range_types for t in cur_types)
-                    or (s_copy.target_type and s_copy.target_type not in sem.domain_types and not is_symmetric_predicate(pred_u))
-                ):
-                    if any(t in sem.domain_types for t in cur_types) and (
-                        not s_copy.target_type
-                        or s_copy.target_type in sem.range_types
-                        or is_symmetric_predicate(pred_u)
-                    ):
-                        s_copy.direction = "outgoing"
-                        det_applied = True
-
-                next_types = sem.range_types if s_copy.direction == "outgoing" or is_symmetric_predicate(pred_u) else sem.domain_types
-                cur_types = (s_copy.target_type,) if s_copy.target_type else next_types
-            new_steps.append(s_copy)
-
-        repaired.steps = new_steps
-        if len(repaired.steps) > repaired.max_hops and len(repaired.steps) <= 5:
-            repaired.max_hops = len(repaired.steps)
-            det_applied = True
-
-        if constraints.temporal_constraint and repaired.temporal_constraint != constraints.temporal_constraint:
-            repaired.temporal_constraint = constraints.temporal_constraint
-            det_applied = True
-        for doc_id in constraints.excluded_document_ids:
-            if doc_id not in repaired.excluded_document_ids:
-                repaired.excluded_document_ids.append(doc_id)
-                det_applied = True
-        for doc_id in constraints.source_document_ids:
-            if doc_id not in repaired.source_document_ids:
-                repaired.source_document_ids.append(doc_id)
-                det_applied = True
-        for unsup in constraints.unsupported_constraints:
-            if unsup not in repaired.unsupported_constraints:
-                repaired.unsupported_constraints.append(unsup)
-                det_applied = True
-
-        if require_target_if_second_entity and len(anchor_res.all_matched_entities) >= 2 and not repaired.compound:
-            others = [c.entity.id for c in anchor_res.all_matched_entities if c.entity.id != repaired.start_entity]
-            if len(others) == 1 and not repaired.target_entity_id:
-                repaired.target_entity_id = others[0]
-                det_applied = True
-
-        det_report = self.validate(
-            repaired,
-            anchor_res=anchor_res,
-            constraints=constraints,
-            require_target_if_second_entity=require_target_if_second_entity,
-        )
-        if det_report.is_valid:
+        if not enable_deterministic_repair and not enable_llm_repair:
             return (
-                repaired,
-                det_report,
+                plan,
+                report,
                 RepairAuditRecord(
-                    repair_attempted=True,
-                    repair_successful=True,
-                    repair_route="deterministic" if det_applied else "none",
+                    repair_attempted=False,
+                    repair_successful=False,
+                    repair_route="disabled",
                     original_plan=orig_dump,
                     validation_failures=failure_msgs,
-                    corrected_plan=repaired.model_dump(),
-                    final_validation_outcome="valid",
+                    corrected_plan=None,
+                    final_validation_outcome="invalid",
                     repair_llm_calls=0,
                 ),
             )
+
+        # Stage 1: Deterministic repairs (preserving valid components)
+        repaired = plan.model_copy(deep=True)
+        det_applied = False
+        det_report = report
+
+        if enable_deterministic_repair:
+            if anchor_res.matched_entity:
+                start_ok = self._resolve_entity(repaired.start_entity)
+                if not start_ok or (
+                    start_ok.id != anchor_res.matched_entity.id
+                    and start_ok.id not in {c.entity.id for c in anchor_res.all_matched_entities}
+                ):
+                    repaired.start_entity = anchor_res.matched_entity.id
+                    det_applied = True
+
+            new_steps: List[TraversalStep] = []
+            cur_ent = self._resolve_entity(repaired.start_entity)
+            cur_types: Tuple[EntityType, ...] = (cur_ent.type,) if cur_ent else tuple(EntityType)
+
+            for idx, step in enumerate(repaired.steps):
+                s_copy = step.model_copy()
+                pred_u = s_copy.predicate.strip().upper()
+                if pred_u not in ALLOWED_PREDICATES:
+                    mapped = map_synonym_to_predicate(s_copy.predicate.replace("_", " "), expected_range=s_copy.target_type)
+                    if mapped:
+                        s_copy.predicate = mapped.value
+                        pred_u = mapped.value
+                        det_applied = True
+
+                if pred_u in ALLOWED_PREDICATES:
+                    sem = PREDICATE_REGISTRY[Predicate(pred_u)]
+                    is_proj_dev_probe = (
+                        pred_u == "DEVELOPED"
+                        and s_copy.direction == "outgoing"
+                        and EntityType.PROJECT in cur_types
+                        and s_copy.target_type == EntityType.TECHNOLOGY
+                    )
+                    if (
+                        not is_proj_dev_probe
+                        and s_copy.direction == "outgoing"
+                        and (
+                            not any(t in sem.domain_types for t in cur_types)
+                            or (s_copy.target_type and s_copy.target_type not in sem.range_types and not is_symmetric_predicate(pred_u))
+                        )
+                    ):
+                        if any(t in sem.range_types for t in cur_types) and (
+                            not s_copy.target_type
+                            or s_copy.target_type in sem.domain_types
+                            or is_symmetric_predicate(pred_u)
+                        ):
+                            s_copy.direction = "incoming"
+                            det_applied = True
+                    elif s_copy.direction == "incoming" and (
+                        not any(t in sem.range_types for t in cur_types)
+                        or (s_copy.target_type and s_copy.target_type not in sem.domain_types and not is_symmetric_predicate(pred_u))
+                    ):
+                        if any(t in sem.domain_types for t in cur_types) and (
+                            not s_copy.target_type
+                            or s_copy.target_type in sem.range_types
+                            or is_symmetric_predicate(pred_u)
+                        ):
+                            s_copy.direction = "outgoing"
+                            det_applied = True
+
+                    next_types = sem.range_types if s_copy.direction == "outgoing" or is_symmetric_predicate(pred_u) else sem.domain_types
+                    cur_types = (s_copy.target_type,) if s_copy.target_type else next_types
+                new_steps.append(s_copy)
+
+            repaired.steps = new_steps
+            if len(repaired.steps) > repaired.max_hops and len(repaired.steps) <= 5:
+                repaired.max_hops = len(repaired.steps)
+                det_applied = True
+
+            if constraints.temporal_constraint and repaired.temporal_constraint != constraints.temporal_constraint:
+                repaired.temporal_constraint = constraints.temporal_constraint
+                det_applied = True
+            for doc_id in constraints.excluded_document_ids:
+                if doc_id not in repaired.excluded_document_ids:
+                    repaired.excluded_document_ids.append(doc_id)
+                    det_applied = True
+            for doc_id in constraints.source_document_ids:
+                if doc_id not in repaired.source_document_ids:
+                    repaired.source_document_ids.append(doc_id)
+                    det_applied = True
+            for unsup in constraints.unsupported_constraints:
+                if unsup not in repaired.unsupported_constraints:
+                    repaired.unsupported_constraints.append(unsup)
+                    det_applied = True
+
+            if require_target_if_second_entity and len(anchor_res.all_matched_entities) >= 2 and not repaired.compound:
+                others = [c.entity.id for c in anchor_res.all_matched_entities if c.entity.id != repaired.start_entity]
+                if len(others) == 1 and not repaired.target_entity_id:
+                    repaired.target_entity_id = others[0]
+                    det_applied = True
+
+            det_report = self.validate(
+                repaired,
+                anchor_res=anchor_res,
+                constraints=constraints,
+                require_target_if_second_entity=require_target_if_second_entity,
+            )
+            if det_report.is_valid:
+                return (
+                    repaired,
+                    det_report,
+                    RepairAuditRecord(
+                        repair_attempted=True,
+                        repair_successful=True,
+                        repair_route="deterministic" if det_applied else "none",
+                        original_plan=orig_dump,
+                        validation_failures=failure_msgs,
+                        corrected_plan=repaired.model_dump(),
+                        final_validation_outcome="valid",
+                        repair_llm_calls=0,
+                    ),
+                )
 
         # Stage 2: At most ONE targeted LLM repair if enabled
         if enable_llm_repair and llm_repair_fn is not None:

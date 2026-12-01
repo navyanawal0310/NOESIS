@@ -88,7 +88,17 @@ Artifact: `evaluation/results/q03-query-pilot-live/query_eval_results.json`
 
 ---
 
-## 5. Reproduction Commands
+## 5. Q-03 Integrity Audit Addendum (Post-Q-03 Inspection)
+Following Q-03 completion, three failure modes and telemetry ambiguities were audited while preserving original `evaluation/results/q03-*` files:
+1. **`NQC-016` Active Funder Clause Direction**: `_step_for_clause` mapped `"what organization funded the foundry"` to `FUNDED outgoing` because `"foundry"` appeared in the object noun phrase. Clarifying active WH-funder subjects (`"what/which <organization> funded ..."`) as `FUNDED incoming` resolves active funder chains without benchmark-specific templates.
+2. **`NQC-019` Single-Clause Morphology**: `"Which company employed Dr. Daniel Kim?"` falsely triggered nested-clause detection via the substring `"company employed"`. Requiring either multiple clause markers, explicit relative pronouns, or passive `[noun] <participle> by` eliminates false nested classification.
+3. **`NQC-024` Reduced Passive Multi-Hop & Hybrid Telemetry**: Reduced passive constructions (*"created by the lab financed by ..."*) intentionally exercise hybrid `qwen3:4b` compilation + validation/repair. During audit, two reporting nuances in Q-03 runs were clarified:
+   - What Q-03 labeled `C_asqc_no_repair` (`enable_repair=False`) actually executed **ASQC with Stage-1 deterministic repair only** (`enable_llm_repair=False`); true repair-disabled ASQC requires disabling both `enable_deterministic_repair=False` and `enable_repair=False` (added cleanly as `D_asqc_no_repair`).
+   - When `QueryPlanningError` raised after Stage-4 LLM generation in Q-03 (`NQC-024` under `C`), the unwound exception dropped the initial Stage-4 `llm_calls=1` count from `telemetry` (`QueryPlanningError.telemetry` now preserves LLM call counts across failed validation paths).
+
+---
+
+## 6. Reproduction Commands
 ```powershell
 python -m pytest backend/tests -v
 python -m ruff check backend evaluation scripts
