@@ -6,7 +6,7 @@ and path confidence:
 C(P) = min_{e in P} C(e)
 """
 
-from typing import List
+from typing import List, Optional
 
 from backend.app.ontology.models import Claim, Evidence
 
@@ -16,14 +16,15 @@ def compute_claim_confidence(
     evidence_list: List[Evidence],
     has_contradiction: bool = False,
     all_quotes_valid: bool = True,
+    independent_source_count: Optional[int] = None,
 ) -> float:
-    """Computes an explainable support score C(e) for a claim.
+    """Computes an explainable structural support heuristic C(e) for a claim (NOT a truth probability).
 
     Variables:
       Q: Evidence quality indicator [0, 1]
-      S: Independent-source support count (normalized: min(1.0, num_docs / 2.0))
-      A: Agreement among eligible sources (1.0 if undisputed, 0.5 if contradicted)
-      V: Evidence validation indicator (1.0 if exact text spans match)
+      S: Independent-source support count (normalized: min(1.0, groups_or_docs / 2.0))
+      A: Agreement among eligible sources (1.0 if undisputed, 0.4 if contradicted)
+      V: Evidence validation indicator (1.0 if exact text spans match, 0.2 otherwise)
     """
     if not evidence_list:
         return 0.0
@@ -32,9 +33,10 @@ def compute_claim_confidence(
     q = sum(ev.confidence for ev in evidence_list) / len(evidence_list)
     q = max(0.0, min(1.0, q))
 
-    # S: Independent distinct source documents count
+    # S: Prefer independent source dependency group count when supplied; else distinct docs
     doc_ids = {ev.document_id for ev in evidence_list}
-    s = min(1.0, len(doc_ids) / 2.0)
+    eff_sources = len(doc_ids) if independent_source_count is None else max(0, independent_source_count)
+    s = min(1.0, eff_sources / 2.0)
 
     # A: Source agreement
     if has_contradiction or len(claim.contradiction_ids) > 0:
