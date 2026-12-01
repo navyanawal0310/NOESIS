@@ -3,6 +3,7 @@
 import json
 import logging
 import re
+import time
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from backend.app.config import settings
@@ -23,6 +24,7 @@ from backend.app.ingestion.parser import ParsedDocument
 from backend.app.llm.base import BaseLLMProvider
 from backend.app.ontology.models import Claim, Document, EntityType, Evidence, Predicate
 from backend.app.ontology.temporal import normalize_temporal_expression, temporal_scopes_overlap
+from backend.app.telemetry.metrics import get_active_telemetry
 
 logger = logging.getLogger("noesis.extraction.pipeline")
 
@@ -691,6 +693,7 @@ class EvidenceConstrainedExtractor:
             "unsupported_claims_count": len(all_unsupported),
         }
 
+        t_ingest_0 = time.perf_counter()
         doc_node = Document(
             id=document.document_id,
             title=document.title or document.filename,
@@ -708,11 +711,17 @@ class EvidenceConstrainedExtractor:
         # falsely inflating corroborating Evidence counts for already-supported claims
         evidence_added = 0
         new_entities_added = 0
+        reused_entities_count = 0
+        new_claims_added = 0
+        updated_claims_count = 0
+        touched_claim_ids: Set[str] = set()
         if source_indep["status"] != "exact_duplicate":
             for ent_id, ent_obj in resolver.id_map.items():
                 if not self.repo.get_entity(ent_id):
                     self.repo.add_entity(ent_obj)
                     new_entities_added += 1
+                else:
+                    reused_entities_count += 1
 
             for idx, rec in enumerate(all_accepted):
                 ev_id = f"ev_{document.document_id.lower()}_{idx + 1:03d}"
@@ -725,6 +734,7 @@ class EvidenceConstrainedExtractor:
                     if ev_id not in existing_claim.evidence_ids:
                         existing_claim.evidence_ids.append(ev_id)
                     self.repo.add_claim(existing_claim)
+                    updated_claims_count += 1
                 else:
                     new_claim = Claim(
                         id=rec.claim_id,
@@ -737,7 +747,9 @@ class EvidenceConstrainedExtractor:
                         evidence_ids=[ev_id],
                     )
                     self.repo.add_claim(new_claim)
+                    new_claims_added += 1
 
+                touched_claim_ids.add(rec.claim_id)
                 ev_node = Evidence(
                     id=ev_id,
                     claim_id=rec.claim_id,
@@ -752,25 +764,36 @@ class EvidenceConstrainedExtractor:
                 self.repo.add_evidence(ev_node)
                 evidence_added += 1
 
-        # Contradiction integrity detection (predicate-aware + temporal compatibility)
+        # Incremental predicate-indexed contradiction check over touched claims only
         from backend.app.evidence.contradictions import evaluate_claim_pair_conflict
 
         new_claim_ids = {rec.claim_id for rec in all_accepted}
         newly_detected_contradictions: List[Dict[str, Any]] = []
         document_associated_contradictions: List[Dict[str, Any]] = []
-        total_corpus_contradictions = 0
 
-        docs_by_id = {d.id: d for d in self.repo.list_documents()}
-        entity_names_map = {
-            e.id: [e.canonical_name, *e.aliases]
-            for e in self.repo.list_entities()
-        }
-        all_claims = self.repo.list_claims()
-        for i, c1 in enumerate(all_claims):
+        docs_attr = getattr(self.repo, "documents", None)
+        docs_by_id = docs_attr if isinstance(docs_attr, dict) else {d.id: d for d in self.repo.list_documents()}
+        names_fn = getattr(self.repo, "get_entity_names_map", None)
+        entity_names_map = (
+            names_fn()
+            if names_fn is not None
+            else {e.id: [e.canonical_name, *e.aliases] for e in self.repo.list_entities()}
+        )
+
+        checked_pairs: Set[Tuple[str, str]] = set()
+        for cid in sorted(touched_claim_ids):
+            c1 = self.repo.get_claim(cid)
+            if c1 is None:
+                continue
             ev1_list = self.repo.get_evidence_for_claim(c1.id)
-            for c2 in all_claims[i + 1 :]:
-                if c1.predicate != c2.predicate:
+            same_pred_claims = self.repo.list_claims(predicate=c1.predicate)
+            for c2 in same_pred_claims:
+                if c2.id == c1.id:
                     continue
+                pair = tuple(sorted((c1.id, c2.id)))
+                if pair in checked_pairs:
+                    continue
+                checked_pairs.add(pair)
                 ev2_list = self.repo.get_evidence_for_claim(c2.id)
                 assessment = evaluate_claim_pair_conflict(
                     c1=c1,
@@ -781,22 +804,24 @@ class EvidenceConstrainedExtractor:
                     entity_names_map=entity_names_map,
                 )
                 if assessment.is_active_conflict:
-                    total_corpus_contradictions += 1
                     was_already_flagged = c2.id in c1.contradiction_ids or c1.id in c2.contradiction_ids
                     self.repo.add_contradiction(c1.id, c2.id)
 
-                    c1_quotes = [ev.quote for ev in ev1_list]
-                    c2_quotes = [ev.quote for ev in ev2_list]
+                    ca, cb, ev_a, ev_b = (
+                        (c1, c2, ev1_list, ev2_list) if c1.id <= c2.id else (c2, c1, ev2_list, ev1_list)
+                    )
+                    c1_quotes = [ev.quote for ev in ev_a]
+                    c2_quotes = [ev.quote for ev in ev_b]
                     detail = {
-                        "claim_1_id": c1.id,
-                        "claim_2_id": c2.id,
-                        "subject_id": c1.subject_id,
-                        "predicate": c1.predicate,
-                        "object_id": c1.object_id,
-                        "polarity_1": c1.polarity.value if hasattr(c1.polarity, "value") else str(c1.polarity),
-                        "polarity_2": c2.polarity.value if hasattr(c2.polarity, "value") else str(c2.polarity),
-                        "temporal_scope_1": c1.temporal_scope,
-                        "temporal_scope_2": c2.temporal_scope,
+                        "claim_1_id": ca.id,
+                        "claim_2_id": cb.id,
+                        "subject_id": ca.subject_id,
+                        "predicate": ca.predicate,
+                        "object_id": ca.object_id,
+                        "polarity_1": ca.polarity.value if hasattr(ca.polarity, "value") else str(ca.polarity),
+                        "polarity_2": cb.polarity.value if hasattr(cb.polarity, "value") else str(cb.polarity),
+                        "temporal_scope_1": ca.temporal_scope,
+                        "temporal_scope_2": cb.temporal_scope,
                         "conflict_classification": assessment.classification.value,
                         "temporal_compatibility": assessment.temporal_verdict.status,
                         "evidence_1": c1_quotes,
@@ -816,6 +841,17 @@ class EvidenceConstrainedExtractor:
                         if not was_already_flagged:
                             newly_detected_contradictions.append(detail)
 
+        total_corpus_contradictions = len(self.repo.get_contradictions())
+        incremental_update_ms = round((time.perf_counter() - t_ingest_0) * 1000.0, 3)
+        rev_fn = getattr(self.repo, "get_revisions", None)
+        graph_revision = rev_fn().global_revision if rev_fn is not None else None
+        tel_collector = get_active_telemetry()
+        if tel_collector is not None:
+            tel_collector.telemetry.extraction_cache_hits += cache_hits
+            tel_collector.telemetry.cache_hits += cache_hits
+            tel_collector.telemetry.cache_misses += fresh_inferences
+            tel_collector.telemetry.graph_revision = graph_revision
+
         if cache_hits > 0 and fresh_inferences == 0:
             cache_status = "cache_hit"
         elif cache_hits > 0 and fresh_inferences > 0:
@@ -830,12 +866,17 @@ class EvidenceConstrainedExtractor:
             "filename": document.filename,
             "total_chunks": total_chunks,
             "new_entities": new_entities_added,
+            "reused_entities": reused_entities_count,
+            "new_claims": new_claims_added,
+            "updated_claims": updated_claims_count,
             "claims_accepted": len(all_accepted),
             "claims_uncertain": len(all_uncertain),
             "claims_rejected": len(all_rejected),
             "unsupported_claims": len(all_unsupported),
             "ambiguous_entities": len(all_ambiguous),
             "evidence_records": evidence_added,
+            "incremental_update_latency_ms": incremental_update_ms,
+            "graph_revision": graph_revision,
             "contradictions_flagged": len(newly_detected_contradictions),
             "newly_detected_contradictions": len(newly_detected_contradictions),
             "document_associated_contradictions": len(document_associated_contradictions),

@@ -4,7 +4,7 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 from backend.app.config import settings
-from backend.app.graph.base import BaseGraphRepository
+from backend.app.graph.base import BaseGraphRepository, GraphRevisions
 from backend.app.ontology.models import Claim, Document, Entity, EntityType, Evidence, Polarity
 from backend.app.ontology.predicates import is_symmetric_predicate, list_symmetric_predicates
 
@@ -19,6 +19,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
         self.user = user or settings.NEO4J_USER
         self.password = password or settings.NEO4J_PASSWORD
         self._driver = None
+        self._revisions = GraphRevisions()
         self._initialize_driver()
 
     def _initialize_driver(self):
@@ -55,6 +56,9 @@ class Neo4jGraphRepository(BaseGraphRepository):
     def get_storage_mode(self) -> str:
         return "neo4j"
 
+    def get_revisions(self) -> GraphRevisions:
+        return self._revisions.model_copy()
+
     def is_healthy(self) -> bool:
         if not self._driver:
             return False
@@ -73,6 +77,14 @@ class Neo4jGraphRepository(BaseGraphRepository):
             return
         with self._driver.session() as session:
             session.run("MATCH (n) DETACH DELETE n")
+        self._revisions = GraphRevisions(
+            entity_revision=self._revisions.entity_revision + 1,
+            claim_revision=self._revisions.claim_revision + 1,
+            evidence_revision=self._revisions.evidence_revision + 1,
+            document_revision=self._revisions.document_revision + 1,
+            dependency_revision=self._revisions.dependency_revision + 1,
+            contradiction_revision=self._revisions.contradiction_revision + 1,
+        )
 
     def add_entity(self, entity: Entity) -> Entity:
         if not self._driver:
@@ -94,6 +106,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 aliases=entity.aliases,
                 description=entity.description or "",
             )
+        self._revisions.entity_revision += 1
         return entity
 
     def get_entity(self, entity_id: str) -> Optional[Entity]:
@@ -167,6 +180,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 temporal_scope=claim.temporal_scope or "",
                 confidence=claim.confidence,
             )
+        self._revisions.claim_revision += 1
         return claim
 
     def get_claim(self, claim_id: str) -> Optional[Claim]:
@@ -272,6 +286,8 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 end=evidence.char_offset_end,
                 confidence=evidence.confidence,
             )
+        self._revisions.evidence_revision += 1
+        self._revisions.dependency_revision += 1
         return evidence
 
     def get_evidence(self, evidence_id: str) -> Optional[Evidence]:
@@ -342,6 +358,8 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 ingest_time=document.ingestion_timestamp,
                 raw_text=document.raw_text,
             )
+        self._revisions.document_revision += 1
+        self._revisions.dependency_revision += 1
         return document
 
     def get_document(self, document_id: str) -> Optional[Document]:
@@ -397,6 +415,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
         """
         with self._driver.session() as session:
             session.run(query, c1=claim_id_1, c2=claim_id_2)
+        self._revisions.contradiction_revision += 1
 
     def get_contradictions(self) -> List[Tuple[Claim, Claim]]:
         if not self._driver:
