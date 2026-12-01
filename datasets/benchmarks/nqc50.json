@@ -1,0 +1,1731 @@
+[
+  {
+    "case_id": "NQC-001",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "direct_single_hop",
+    "split": "dev",
+    "pilot": true,
+    "question": "Who worked on Project Prometheus?",
+    "expected_start_entity": "ent_proj_prometheus",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Alyssa Vance",
+      "Dr. Marcus Chen"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Direct 1-hop incoming WORKED_ON lookup on synthetic project."
+  },
+  {
+    "case_id": "NQC-002",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "direct_single_hop",
+    "split": "dev",
+    "pilot": false,
+    "question": "Who founded Cognitive Dynamics?",
+    "expected_start_entity": "ent_cognitive_dyn",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Alyssa Vance"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Direct 1-hop incoming FOUNDED with known contradiction in DOC_007."
+  },
+  {
+    "case_id": "NQC-003",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "direct_single_hop",
+    "split": "dev",
+    "pilot": false,
+    "question": "What technology did DeepLogic Labs develop?",
+    "expected_start_entity": "ent_deep_logic",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "TensorStream Runtime"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Direct 1-hop outgoing DEVELOPED lookup."
+  },
+  {
+    "case_id": "NQC-004",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "direct_single_hop",
+    "split": "dev",
+    "pilot": false,
+    "question": "Where is IonGrid Labs located?",
+    "expected_start_entity": "ent_ch_iongrid",
+    "expected_steps": [
+      {
+        "predicate": "LOCATED_IN",
+        "direction": "outgoing",
+        "target_type": "LOCATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Osaka Bay Cluster"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Direct 1-hop location lookup on CHALLENGE-Q01."
+  },
+  {
+    "case_id": "NQC-005",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "direct_single_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "Who collaborated with Dr. Sofia Silva?",
+    "expected_start_entity": "ent_ch_silva",
+    "expected_steps": [
+      {
+        "predicate": "COLLABORATED_WITH",
+        "direction": "outgoing",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [
+      [
+        {
+          "predicate": "COLLABORATED_WITH",
+          "direction": "incoming",
+          "target_type": "PERSON"
+        }
+      ]
+    ],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Henrik Solberg"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Symmetric COLLABORATED_WITH lookup reversed from storage direction."
+  },
+  {
+    "case_id": "NQC-006",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "direct_single_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "Which organizations funded Project Vesper?",
+    "expected_start_entity": "ent_ch_vesper",
+    "expected_steps": [
+      {
+        "predicate": "FUNDED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Helios Quantum Lab",
+      "Solaris Microelectronics"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Multi-answer FUNDED incoming query."
+  },
+  {
+    "case_id": "NQC-007",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "direct_single_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "What technology does Project Meridian use?",
+    "expected_start_entity": "ent_ch_meridian",
+    "expected_steps": [
+      {
+        "predicate": "USES",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "StrataLink Protocol"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Direct USES outgoing lookup."
+  },
+  {
+    "case_id": "NQC-008",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "direct_single_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "What technology did Apex Robotics Systems develop?",
+    "expected_start_entity": "ent_apex_robotics",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "HoloVector Architecture"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Direct single-hop DEVELOPED lookup for robotics entity."
+  },
+  {
+    "case_id": "NQC-009",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "nested_multi_hop",
+    "split": "dev",
+    "pilot": false,
+    "question": "What technology was developed by the organization founded by the researcher who worked on Project Prometheus?",
+    "expected_start_entity": "ent_proj_prometheus",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      },
+      {
+        "predicate": "FOUNDED",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      },
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Axiom Semantic Reasoner",
+      "Synaptic Core Engine"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "Canonical 3-hop chain returning technologies via both Vance and Chen branches."
+  },
+  {
+    "case_id": "NQC-010",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "nested_multi_hop",
+    "split": "dev",
+    "pilot": false,
+    "question": "What organization funded the project that Dr. Elena Rostova worked on?",
+    "expected_start_entity": "ent_elena_rostova",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "outgoing",
+        "target_type": "PROJECT"
+      },
+      {
+        "predicate": "FUNDED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Nexus Advanced Research Institute"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "2-hop nested person -> project -> funder chain."
+  },
+  {
+    "case_id": "NQC-011",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "nested_multi_hop",
+    "split": "dev",
+    "pilot": false,
+    "question": "What organization employed the researcher who worked on Project Vesper?",
+    "expected_start_entity": "ent_ch_vesper",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      },
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "IonGrid Labs"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "2-hop nested project -> researcher -> employer chain."
+  },
+  {
+    "case_id": "NQC-012",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "nested_multi_hop",
+    "split": "dev",
+    "pilot": true,
+    "question": "Where is the organization that employed the researcher who worked on Project Vesper located?",
+    "expected_start_entity": "ent_ch_vesper",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      },
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      },
+      {
+        "predicate": "LOCATED_IN",
+        "direction": "outgoing",
+        "target_type": "LOCATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Osaka Bay Cluster"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "3-hop chain ending with LOCATED_IN."
+  },
+  {
+    "case_id": "NQC-013",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "nested_multi_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "What technology was developed by the organization that funded Project Vesper?",
+    "expected_start_entity": "ent_ch_vesper",
+    "expected_steps": [
+      {
+        "predicate": "FUNDED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      },
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "StrataLink Protocol"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "2-hop chain project <- funded <- org -> developed -> tech."
+  },
+  {
+    "case_id": "NQC-014",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "nested_multi_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "What technology was developed by the organization founded by the researcher who worked on Project Meridian?",
+    "expected_start_entity": "ent_ch_meridian",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      },
+      {
+        "predicate": "FOUNDED",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      },
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "StrataLink Protocol"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "3-hop chain on CHALLENGE-Q01 Meridian branch."
+  },
+  {
+    "case_id": "NQC-015",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "nested_multi_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "Where is the organization that employed Dr. Valeria Moretti located?",
+    "expected_start_entity": "ent_valeria_moretti",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      },
+      {
+        "predicate": "LOCATED_IN",
+        "direction": "outgoing",
+        "target_type": "LOCATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Zurich Innovation Center"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "2-hop nested person -> employer -> location."
+  },
+  {
+    "case_id": "NQC-016",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "nested_multi_hop",
+    "split": "test",
+    "pilot": false,
+    "question": "What organization funded the foundry that employed the researcher who worked on Project Orion?",
+    "expected_start_entity": "ent_proj_orion",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      },
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      },
+      {
+        "predicate": "FUNDED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Cygnus Systems"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "3-hop chain using mixed incoming/outgoing/incoming traversals."
+  },
+  {
+    "case_id": "NQC-017",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "paraphrased_inverse",
+    "split": "dev",
+    "pilot": false,
+    "question": "By whom was QubitSync Protocol developed?",
+    "expected_start_entity": "ent_tech_qubit_sync",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [
+      [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "incoming",
+          "target_type": "PERSON"
+        }
+      ]
+    ],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Qubit Dynamics Group"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Inverse passive voice question from TECHNOLOGY anchor."
+  },
+  {
+    "case_id": "NQC-018",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "paraphrased_inverse",
+    "split": "dev",
+    "pilot": false,
+    "question": "Which organization created QubitSync Protocol?",
+    "expected_start_entity": "ent_tech_qubit_sync",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Qubit Dynamics Group"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Paraphrase pair of NQC-017 kept in dev split."
+  },
+  {
+    "case_id": "NQC-019",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "paraphrased_inverse",
+    "split": "dev",
+    "pilot": false,
+    "question": "Which company employed Dr. Daniel Kim?",
+    "expected_start_entity": "ent_daniel_kim",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Apex Robotics Systems"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Employment lookup using synonym 'company'."
+  },
+  {
+    "case_id": "NQC-020",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "paraphrased_inverse",
+    "split": "dev",
+    "pilot": false,
+    "question": "For which organization did Dr. Daniel Kim work?",
+    "expected_start_entity": "ent_daniel_kim",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Apex Robotics Systems"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Paraphrase pair of NQC-019 kept in dev split ('work for')."
+  },
+  {
+    "case_id": "NQC-021",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "paraphrased_inverse",
+    "split": "test",
+    "pilot": false,
+    "question": "FluxGate Router was engineered by which organization?",
+    "expected_start_entity": "ent_ch_fluxgate",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Passive voice inverse DEVELOPED with 'engineered by'."
+  },
+  {
+    "case_id": "NQC-022",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "paraphrased_inverse",
+    "split": "test",
+    "pilot": false,
+    "question": "Which lab originated FluxGate Router?",
+    "expected_start_entity": "ent_ch_fluxgate",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Paraphrase pair of NQC-021 kept in test split ('originated')."
+  },
+  {
+    "case_id": "NQC-023",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "paraphrased_inverse",
+    "split": "test",
+    "pilot": false,
+    "question": "Who set up Helios Quantum Lab?",
+    "expected_start_entity": "ent_ch_helios",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Lexical synonym 'set up' -> FOUNDED."
+  },
+  {
+    "case_id": "NQC-024",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "paraphrased_inverse",
+    "split": "test",
+    "pilot": false,
+    "question": "Which technology was created by the lab financed by Asterisk Ventures?",
+    "expected_start_entity": "ent_ch_asterisk",
+    "expected_steps": [
+      {
+        "predicate": "FUNDED",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      },
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "FluxGate Router"
+    ],
+    "expected_status": "success",
+    "expected_intent": "MULTI_HOP_REASONING",
+    "annotation_notes": "Paraphrased 2-hop passive query using 'financed by' and 'created by'."
+  },
+  {
+    "case_id": "NQC-025",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "target_verification",
+    "split": "dev",
+    "pilot": false,
+    "question": "Did Apex Robotics Systems develop HoloVector Architecture?",
+    "expected_start_entity": "ent_apex_robotics",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_tech_holo_vector",
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "HoloVector Architecture"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Positive boolean target verification."
+  },
+  {
+    "case_id": "NQC-026",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "target_verification",
+    "split": "dev",
+    "pilot": true,
+    "question": "Did Apex Robotics Systems develop QubitSync Protocol?",
+    "expected_start_entity": "ent_apex_robotics",
+    "expected_steps": [
+      {
+        "predicate": "DEVELOPED",
+        "direction": "outgoing",
+        "target_type": "TECHNOLOGY"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_tech_qubit_sync",
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [],
+    "expected_status": "insufficient_evidence",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Negative boolean verification; must preserve target_entity_id rather than returning HoloVector."
+  },
+  {
+    "case_id": "NQC-027",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "target_verification",
+    "split": "dev",
+    "pilot": false,
+    "question": "Was Dr. Henrik Solberg employed by NordWave Computing?",
+    "expected_start_entity": "ent_ch_solberg",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_ch_nordwave",
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "NordWave Computing"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Positive boolean employment verification."
+  },
+  {
+    "case_id": "NQC-028",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "target_verification",
+    "split": "test",
+    "pilot": false,
+    "question": "Did Asterisk Ventures fund Kestrel Foundry?",
+    "expected_start_entity": "ent_ch_asterisk",
+    "expected_steps": [
+      {
+        "predicate": "FUNDED",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_ch_kestrel",
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Positive boolean funding verification."
+  },
+  {
+    "case_id": "NQC-029",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "target_verification",
+    "split": "test",
+    "pilot": false,
+    "question": "Did Solaris Microelectronics fund Project Meridian?",
+    "expected_start_entity": "ent_ch_solaris",
+    "expected_steps": [
+      {
+        "predicate": "FUNDED",
+        "direction": "outgoing",
+        "target_type": "PROJECT"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_ch_meridian",
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [],
+    "expected_status": "insufficient_evidence",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "False target verification must abstain instead of returning Project Vesper."
+  },
+  {
+    "case_id": "NQC-030",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "target_verification",
+    "split": "test",
+    "pilot": false,
+    "question": "Was Dr. Elena Rostova employed by Nexus Advanced Research Institute?",
+    "expected_start_entity": "ent_elena_rostova",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_nexus_institute",
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Nexus Advanced Research Institute"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Positive boolean target verification with multi-word organization."
+  },
+  {
+    "case_id": "NQC-031",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "temporal_constrained",
+    "split": "dev",
+    "pilot": true,
+    "question": "Who worked on Project Meridian in 2021?",
+    "expected_start_entity": "ent_ch_meridian",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": "2021",
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_status": "success",
+    "expected_intent": "TEMPORAL_QUERY",
+    "annotation_notes": "Point-year 2021 falls inside 2020-2023 work interval."
+  },
+  {
+    "case_id": "NQC-032",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "temporal_constrained",
+    "split": "dev",
+    "pilot": false,
+    "question": "Who was employed by IonGrid Labs in 2015?",
+    "expected_start_entity": "ent_ch_iongrid",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": "2015",
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Sofia Silva"
+    ],
+    "expected_status": "success",
+    "expected_intent": "TEMPORAL_QUERY",
+    "annotation_notes": "Temporal filtering separates Silva (2014-2016) from Alvarez (2021-2024)."
+  },
+  {
+    "case_id": "NQC-033",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "temporal_constrained",
+    "split": "test",
+    "pilot": false,
+    "question": "Who founded Cognitive Dynamics in 1995?",
+    "expected_start_entity": "ent_cognitive_dyn",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": "1995",
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [],
+    "expected_status": "insufficient_evidence",
+    "expected_intent": "TEMPORAL_QUERY",
+    "annotation_notes": "Unsupported year 1995 forces abstention instead of ignoring temporal filter."
+  },
+  {
+    "case_id": "NQC-034",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "temporal_constrained",
+    "split": "test",
+    "pilot": false,
+    "question": "What organization did Asterisk Ventures fund in 2021?",
+    "expected_start_entity": "ent_ch_asterisk",
+    "expected_steps": [
+      {
+        "predicate": "FUNDED",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": "2021",
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_status": "success",
+    "expected_intent": "TEMPORAL_QUERY",
+    "annotation_notes": "Outgoing FUNDED with exact temporal point filter."
+  },
+  {
+    "case_id": "NQC-035",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "temporal_constrained",
+    "split": "test",
+    "pilot": false,
+    "question": "Who was employed by Helix Compute Foundry between 2022 and 2023?",
+    "expected_start_entity": "ent_helix_foundry",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": "2022-2023",
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Valeria Moretti"
+    ],
+    "expected_status": "success",
+    "expected_intent": "TEMPORAL_QUERY",
+    "annotation_notes": "Interval constraint normalization ('between 2022 and 2023' -> '2022-2023')."
+  },
+  {
+    "case_id": "NQC-036",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "negation_contradiction",
+    "split": "dev",
+    "pilot": false,
+    "question": "Was Dr. Mateo Alvarez never employed by Kestrel Foundry?",
+    "expected_start_entity": "ent_ch_alvarez",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_ch_kestrel",
+      "polarity_constraint": "negated",
+      "include_negated": true,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Explicit negated claim verification using negative polarity filter."
+  },
+  {
+    "case_id": "NQC-037",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "negation_contradiction",
+    "split": "dev",
+    "pilot": false,
+    "question": "Did Dr. Nadia Okafor not found Helios Quantum Lab?",
+    "expected_start_entity": "ent_ch_okafor",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_ch_helios",
+      "polarity_constraint": "negated",
+      "include_negated": true,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Helios Quantum Lab"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Verifies existence of contradicting negated founding claim in CH_DOC_04."
+  },
+  {
+    "case_id": "NQC-038",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "negation_contradiction",
+    "split": "dev",
+    "pilot": false,
+    "question": "Did Dr. Alyssa Vance not found Cognitive Dynamics?",
+    "expected_start_entity": "ent_alyssa_vance",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_cognitive_dyn",
+      "polarity_constraint": "negated",
+      "include_negated": true,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Cognitive Dynamics"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Verifies negated founding claim in DOC_007."
+  },
+  {
+    "case_id": "NQC-039",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "negation_contradiction",
+    "split": "test",
+    "pilot": false,
+    "question": "Who founded Helios Quantum Lab?",
+    "expected_start_entity": "ent_ch_helios",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Affirmed query on disputed founding edge preserves affirmed winner and surfaces dispute."
+  },
+  {
+    "case_id": "NQC-040",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "negation_contradiction",
+    "split": "test",
+    "pilot": false,
+    "question": "Did Dr. Marcus Chen not work for Nexus Advanced Research Institute?",
+    "expected_start_entity": "ent_marcus_chen",
+    "expected_steps": [
+      {
+        "predicate": "EMPLOYED_BY",
+        "direction": "outgoing",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": "ent_nexus_institute",
+      "polarity_constraint": "negated",
+      "include_negated": true,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Nexus Advanced Research Institute"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CLAIM_VERIFICATION",
+    "annotation_notes": "Negated employment verification matching DOC_013 contradiction."
+  },
+  {
+    "case_id": "NQC-041",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "source_restriction_ablation",
+    "split": "dev",
+    "pilot": false,
+    "question": "Who founded Synapse Bio excluding DOC_003?",
+    "expected_start_entity": "ent_synapse_bio",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [
+        "DOC_003"
+      ],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [],
+    "expected_status": "insufficient_evidence",
+    "expected_intent": "EVIDENCE_ABLATION",
+    "annotation_notes": "Source ablation removing critical source DOC_003 forces insufficient_evidence."
+  },
+  {
+    "case_id": "NQC-042",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "source_restriction_ablation",
+    "split": "dev",
+    "pilot": false,
+    "question": "Where is Helios Quantum Lab located according to CH_DOC_04?",
+    "expected_start_entity": "ent_ch_helios",
+    "expected_steps": [
+      {
+        "predicate": "LOCATED_IN",
+        "direction": "outgoing",
+        "target_type": "LOCATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [
+        "CH_DOC_04"
+      ],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Osaka Bay Cluster"
+    ],
+    "expected_status": "success",
+    "expected_intent": "SOURCE_RESTRICTED_QUERY",
+    "annotation_notes": "Source-restricted lookup isolates CH_DOC_04 location claim."
+  },
+  {
+    "case_id": "NQC-043",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "source_restriction_ablation",
+    "split": "test",
+    "pilot": false,
+    "question": "Who founded Helios Quantum Lab without CH_DOC_04?",
+    "expected_start_entity": "ent_ch_helios",
+    "expected_steps": [
+      {
+        "predicate": "FOUNDED",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [
+        "CH_DOC_04"
+      ],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_status": "success",
+    "expected_intent": "EVIDENCE_ABLATION",
+    "annotation_notes": "Excluding disputing source CH_DOC_04 retains affirmed founders."
+  },
+  {
+    "case_id": "NQC-044",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "source_restriction_ablation",
+    "split": "test",
+    "pilot": false,
+    "question": "Which organizations funded Project Vesper without CH_DOC_08?",
+    "expected_start_entity": "ent_ch_vesper",
+    "expected_steps": [
+      {
+        "predicate": "FUNDED",
+        "direction": "incoming",
+        "target_type": "ORGANIZATION"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [
+        "CH_DOC_08"
+      ],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [
+      "Helios Quantum Lab"
+    ],
+    "expected_status": "success",
+    "expected_intent": "EVIDENCE_ABLATION",
+    "annotation_notes": "Excluding CH_DOC_08 isolates Helios Quantum Lab."
+  },
+  {
+    "case_id": "NQC-045",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "compound",
+    "split": "dev",
+    "pilot": false,
+    "question": "Who worked on Project Prometheus and collaborated with Dr. Clara Weber?",
+    "expected_start_entity": "ent_proj_prometheus",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": "INTERSECTION"
+    },
+    "expected_answer_entities": [
+      "Dr. Alyssa Vance"
+    ],
+    "expected_status": "success",
+    "expected_intent": "CONJUNCTIVE_QUERY",
+    "annotation_notes": "Bounded 2-branch INTERSECTION filters Prometheus researchers by Weber collaboration."
+  },
+  {
+    "case_id": "NQC-046",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "compound",
+    "split": "test",
+    "pilot": false,
+    "question": "Who worked on Project Meridian or worked on Project Vesper?",
+    "expected_start_entity": "ent_ch_meridian",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": "UNION"
+    },
+    "expected_answer_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Mateo Alvarez"
+    ],
+    "expected_status": "success",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Bounded 2-branch UNION aggregating researchers across two projects."
+  },
+  {
+    "case_id": "NQC-047",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "category": "compound",
+    "split": "test",
+    "pilot": false,
+    "question": "How many researchers worked on Project Prometheus?",
+    "expected_start_entity": "ent_proj_prometheus",
+    "expected_steps": [
+      {
+        "predicate": "WORKED_ON",
+        "direction": "incoming",
+        "target_type": "PERSON"
+      }
+    ],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": "COUNT"
+    },
+    "expected_answer_entities": [
+      "Dr. Alyssa Vance",
+      "Dr. Marcus Chen"
+    ],
+    "expected_status": "success",
+    "expected_intent": "AGGREGATION_QUERY",
+    "annotation_notes": "Bounded COUNT query computing distinct matching entity cardinality (count=2)."
+  },
+  {
+    "case_id": "NQC-048",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "ambiguous_unindexed_unsupported",
+    "split": "dev",
+    "pilot": false,
+    "question": "Who founded Orbital Quantum Labs?",
+    "expected_start_entity": null,
+    "expected_steps": [],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [],
+    "expected_status": "entity_not_found",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Unindexed entity triggers explicit EntityNotFoundError rather than guessing."
+  },
+  {
+    "case_id": "NQC-049",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "ambiguous_unindexed_unsupported",
+    "split": "test",
+    "pilot": false,
+    "question": "Who worked on OmniCore?",
+    "extra_entities": [
+      {
+        "id": "ent_nqc_omni1",
+        "canonical_name": "OmniCore",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      },
+      {
+        "id": "ent_nqc_omni2",
+        "canonical_name": "OmniCore",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "expected_start_entity": null,
+    "expected_steps": [],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [],
+    "expected_status": "ambiguous_entity",
+    "expected_intent": "RELATIONSHIP_LOOKUP",
+    "annotation_notes": "Exact name tie across two entities triggers AmbiguousEntityError."
+  },
+  {
+    "case_id": "NQC-050",
+    "corpus_id": "CHALLENGE-Q01",
+    "category": "ambiguous_unindexed_unsupported",
+    "split": "test",
+    "pilot": true,
+    "question": "Which organization had the largest total funding amount?",
+    "expected_start_entity": null,
+    "expected_steps": [],
+    "accepted_alternative_plans": [],
+    "expected_constraints": {
+      "temporal_constraint": null,
+      "excluded_document_ids": [],
+      "source_document_ids": [],
+      "target_entity_id": null,
+      "polarity_constraint": null,
+      "include_negated": false,
+      "unsupported_constraints": [
+        "superlative_ranking",
+        "unsupported_aggregation"
+      ],
+      "compound_operation": null
+    },
+    "expected_answer_entities": [],
+    "expected_status": "unsupported",
+    "expected_intent": "UNSUPPORTED_QUERY",
+    "annotation_notes": "Unsupported global ranking & arithmetic aggregation returns UNSUPPORTED without fabricating values."
+  }
+]
