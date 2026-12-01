@@ -48,6 +48,7 @@ from backend.app.reasoning.nl_planner import (
     NLQueryPlanner,
     QueryPlanningError,
 )
+from backend.app.telemetry.metrics import telemetry_scope
 
 router = APIRouter(prefix="/api/v1", tags=["NOESIS API v1"])
 
@@ -511,7 +512,12 @@ def execute_structured_query(
     engine: BoundedReasoningEngine = Depends(get_reasoning_engine),
 ):
     """Executes a bounded multi-hop graph reasoning query (1 to 5 hops) without LLM Cypher execution."""
-    return engine.execute_query(plan)
+    with telemetry_scope(operation_type="structured_query", repo=engine.repo) as tel_ctx:
+        tel_ctx.telemetry.compilation_duration_ms = 0.0
+        tel_ctx.telemetry.retrieval_duration_ms = None
+        result = engine.execute_query(plan)
+    result.metadata["request_telemetry"] = tel_ctx.telemetry.summary_dict()
+    return result
 
 
 # 13. POST /api/v1/query/natural
@@ -545,130 +551,137 @@ def execute_natural_query(
     model_id: Optional[str] = None
     plan_telemetry: Dict[str, Any] = {}
 
-    try:
-        plan, plan_status, plan_telemetry = planner.plan_query_with_telemetry(request.question)
-        latencies.update({k: v for k, v in plan_telemetry.items() if isinstance(v, (int, float))})
-        planning_route = plan_telemetry.get("compilation_route") or plan_telemetry.get("planning_route", "DETERMINISTIC")
-        cache_hit = plan_telemetry.get("cache_hit", False)
-        llm_calls = plan_telemetry.get("llm_calls", 0)
-        model_id = plan_telemetry.get("model_id")
-    except EntityNotFoundError as enfe:
-        t_tot = round((time.perf_counter() - t_start) * 1000, 2)
-        latencies["total_ms"] = t_tot
-        return GroundedAnswer(
-            answer=(
-                f"The entity '{enfe.mention}' referenced in the query was not found in the knowledge graph. "
-                "A grounded reasoning path cannot be constructed."
-            ),
-            status="insufficient_evidence",
-            status_code="ENTITY_NOT_FOUND",
-            confidence=0.0,
-            hop_count=0,
-            terminal_entities=[],
-            supporting_document_ids=[],
-            supporting_quotes=[],
-            has_contradictions=False,
-            contradiction_notes=[],
-            gap_diagnostics=None,
-            synthesized_by_llm=False,
-            execution_time_ms=t_tot,
-            executed_plan=None,
-            latencies=latencies,
-            planning_route="DETERMINISTIC",
-            compilation_route="DETERMINISTIC",
-            plan_validation_status="unknown_entity",
-        )
-    except AmbiguousEntityError as aee:
-        t_tot = round((time.perf_counter() - t_start) * 1000, 2)
-        latencies["total_ms"] = t_tot
-        names = [c.canonical_name for c in aee.candidates]
-        return GroundedAnswer(
-            answer=(
-                f"Multiple ambiguous candidate entities match the query mention: {', '.join(names)}. "
-                "Please specify the exact entity name."
-            ),
-            status="insufficient_evidence",
-            status_code="AMBIGUOUS_ENTITY",
-            confidence=0.0,
-            hop_count=0,
-            terminal_entities=[],
-            supporting_document_ids=[],
-            supporting_quotes=[],
-            has_contradictions=False,
-            contradiction_notes=[],
-            gap_diagnostics=None,
-            synthesized_by_llm=False,
-            execution_time_ms=t_tot,
-            executed_plan=None,
-            latencies=latencies,
-            planning_route="CLARIFICATION_REQUIRED",
-            compilation_route="CLARIFICATION_REQUIRED",
-            clarification_candidates=names,
-            plan_validation_status="clarification_required",
-        )
-    except QueryPlanningError as qpe:
-        t_tot = round((time.perf_counter() - t_start) * 1000, 2)
-        latencies["total_ms"] = t_tot
-        return GroundedAnswer(
-            answer=f"Failed to generate a valid graph query plan for this question: {str(qpe)}",
-            status="insufficient_evidence",
-            status_code="QUERY_PLANNING_FAILED",
-            confidence=0.0,
-            hop_count=0,
-            terminal_entities=[],
-            supporting_document_ids=[],
-            supporting_quotes=[],
-            has_contradictions=False,
-            contradiction_notes=[],
-            gap_diagnostics=None,
-            synthesized_by_llm=False,
-            execution_time_ms=t_tot,
-            executed_plan=None,
-            latencies=latencies,
-            planning_route="UNSUPPORTED",
-            compilation_route="UNSUPPORTED",
-            plan_validation_status="invalid",
-        )
-    except (LLMUnavailableError, LLMInferenceError) as lue:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(lue))
-    except ValueError as ve:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
+    with telemetry_scope(operation_type="nl_query", repo=engine.repo) as tel_ctx:
+        try:
+            plan, plan_status, plan_telemetry = planner.plan_query_with_telemetry(request.question)
+            latencies.update({k: v for k, v in plan_telemetry.items() if isinstance(v, (int, float))})
+            planning_route = plan_telemetry.get("compilation_route") or plan_telemetry.get("planning_route", "DETERMINISTIC")
+            cache_hit = plan_telemetry.get("cache_hit", False)
+            llm_calls = plan_telemetry.get("llm_calls", 0)
+            model_id = plan_telemetry.get("model_id")
+        except EntityNotFoundError as enfe:
+            t_tot = round((time.perf_counter() - t_start) * 1000, 2)
+            latencies["total_ms"] = t_tot
+            return GroundedAnswer(
+                answer=(
+                    f"The entity '{enfe.mention}' referenced in the query was not found in the knowledge graph. "
+                    "A grounded reasoning path cannot be constructed."
+                ),
+                status="insufficient_evidence",
+                status_code="ENTITY_NOT_FOUND",
+                confidence=0.0,
+                hop_count=0,
+                terminal_entities=[],
+                supporting_document_ids=[],
+                supporting_quotes=[],
+                has_contradictions=False,
+                contradiction_notes=[],
+                gap_diagnostics=None,
+                synthesized_by_llm=False,
+                execution_time_ms=t_tot,
+                executed_plan=None,
+                latencies=latencies,
+                planning_route="DETERMINISTIC",
+                compilation_route="DETERMINISTIC",
+                plan_validation_status="unknown_entity",
+            )
+        except AmbiguousEntityError as aee:
+            t_tot = round((time.perf_counter() - t_start) * 1000, 2)
+            latencies["total_ms"] = t_tot
+            names = [c.canonical_name for c in aee.candidates]
+            return GroundedAnswer(
+                answer=(
+                    f"Multiple ambiguous candidate entities match the query mention: {', '.join(names)}. "
+                    "Please specify the exact entity name."
+                ),
+                status="insufficient_evidence",
+                status_code="AMBIGUOUS_ENTITY",
+                confidence=0.0,
+                hop_count=0,
+                terminal_entities=[],
+                supporting_document_ids=[],
+                supporting_quotes=[],
+                has_contradictions=False,
+                contradiction_notes=[],
+                gap_diagnostics=None,
+                synthesized_by_llm=False,
+                execution_time_ms=t_tot,
+                executed_plan=None,
+                latencies=latencies,
+                planning_route="CLARIFICATION_REQUIRED",
+                compilation_route="CLARIFICATION_REQUIRED",
+                clarification_candidates=names,
+                plan_validation_status="clarification_required",
+            )
+        except QueryPlanningError as qpe:
+            t_tot = round((time.perf_counter() - t_start) * 1000, 2)
+            latencies["total_ms"] = t_tot
+            return GroundedAnswer(
+                answer=f"Failed to generate a valid graph query plan for this question: {str(qpe)}",
+                status="insufficient_evidence",
+                status_code="QUERY_PLANNING_FAILED",
+                confidence=0.0,
+                hop_count=0,
+                terminal_entities=[],
+                supporting_document_ids=[],
+                supporting_quotes=[],
+                has_contradictions=False,
+                contradiction_notes=[],
+                gap_diagnostics=None,
+                synthesized_by_llm=False,
+                execution_time_ms=t_tot,
+                executed_plan=None,
+                latencies=latencies,
+                planning_route="UNSUPPORTED",
+                compilation_route="UNSUPPORTED",
+                plan_validation_status="invalid",
+            )
+        except (LLMUnavailableError, LLMInferenceError) as lue:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(lue))
+        except ValueError as ve:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
 
-    if request.max_hops and 1 <= request.max_hops <= 5:
-        plan.max_hops = request.max_hops
+        if request.max_hops and 1 <= request.max_hops <= 5:
+            plan.max_hops = request.max_hops
 
-    t_trav_0 = time.perf_counter()
-    result = engine.execute_query(plan)
-    latencies["traversal_ms"] = round((time.perf_counter() - t_trav_0) * 1000, 2)
+        t_trav_0 = time.perf_counter()
+        result = engine.execute_query(plan)
+        latencies["traversal_ms"] = round((time.perf_counter() - t_trav_0) * 1000, 2)
+
+        status_code = "SUCCESS"
+        if result.status == "insufficient_evidence":
+            if (
+                plan.unsupported_constraints
+                or plan.temporal_constraint
+                or result.gap_reason in ("unsupported_constraint", "temporal_unverified")
+            ):
+                status_code = "UNSUPPORTED_CONSTRAINT"
+            else:
+                status_code = "INSUFFICIENT_EVIDENCE"
+        elif result.status == "contradiction_detected":
+            status_code = "CONTRADICTION_DETECTED"
+
+        t_ser_0 = time.perf_counter()
+        grounded_ans = answer_gen.generate_answer(
+            result=result,
+            plan=plan,
+            question=request.question,
+            use_llm=request.use_llm_synthesis or False,
+            gap_detector=gap_detector,
+            status_code=status_code,
+            latencies=latencies,
+            planning_route=planning_route,
+            cache_hit=cache_hit,
+            llm_calls=llm_calls,
+            model_id=model_id,
+            telemetry_extra=plan_telemetry,
+        )
+        ser_ms = round((time.perf_counter() - t_ser_0) * 1000, 3)
+        tel_ctx.telemetry.serialization_duration_ms = ser_ms
+    latencies["serialization_ms"] = ser_ms
     latencies["total_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
-
-    status_code = "SUCCESS"
-    if result.status == "insufficient_evidence":
-        if (
-            plan.unsupported_constraints
-            or plan.temporal_constraint
-            or result.gap_reason in ("unsupported_constraint", "temporal_unverified")
-        ):
-            status_code = "UNSUPPORTED_CONSTRAINT"
-        else:
-            status_code = "INSUFFICIENT_EVIDENCE"
-    elif result.status == "contradiction_detected":
-        status_code = "CONTRADICTION_DETECTED"
-
-    grounded_ans = answer_gen.generate_answer(
-        result=result,
-        plan=plan,
-        question=request.question,
-        use_llm=request.use_llm_synthesis or False,
-        gap_detector=gap_detector,
-        status_code=status_code,
-        latencies=latencies,
-        planning_route=planning_route,
-        cache_hit=cache_hit,
-        llm_calls=llm_calls,
-        model_id=model_id,
-        telemetry_extra=plan_telemetry,
-    )
+    grounded_ans.latencies = latencies
+    grounded_ans.request_telemetry = tel_ctx.telemetry.summary_dict()
     return grounded_ans
 
 
