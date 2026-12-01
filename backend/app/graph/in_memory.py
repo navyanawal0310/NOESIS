@@ -3,7 +3,7 @@
 import logging
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from backend.app.graph.base import BaseGraphRepository
+from backend.app.graph.base import BaseGraphRepository, GraphRevisions
 from backend.app.ontology.models import Claim, Document, Entity, Evidence
 from backend.app.ontology.predicates import is_symmetric_predicate
 
@@ -11,7 +11,7 @@ logger = logging.getLogger("noesis.graph.in_memory")
 
 
 class InMemoryGraphRepository(BaseGraphRepository):
-    """In-memory graph repository providing native graph indexing and traversal.
+    """In-memory graph repository providing native graph indexing, revisions, and traversal.
 
     Performs actual graph search and path traversal without hardcoded demonstration responses.
     """
@@ -22,18 +22,46 @@ class InMemoryGraphRepository(BaseGraphRepository):
         self.evidence: Dict[str, Evidence] = {}
         self.documents: Dict[str, Document] = {}
 
-        # Adjacency indexes for rapid directional lookup
+        # Granular monotonic revisions for stale cache/plan invalidation
+        self._revisions = GraphRevisions()
+
+        # Adjacency and lookup indexes
         self.subject_to_claims: Dict[str, Set[str]] = {}
         self.object_to_claims: Dict[str, Set[str]] = {}
+        self.predicate_to_claims: Dict[str, Set[str]] = {}
+        self.adj_outgoing: Dict[Tuple[str, str], Set[str]] = {}
+        self.adj_incoming: Dict[Tuple[str, str], Set[str]] = {}
         self.claim_to_evidence: Dict[str, Set[str]] = {}
         self.document_to_evidence: Dict[str, Set[str]] = {}
+        self.document_to_claims: Dict[str, Set[str]] = {}
+        self.temporal_to_claims: Dict[str, Set[str]] = {}
         self.contradictions: Set[Tuple[str, str]] = set()
+        self.contradiction_adjacency: Dict[str, Set[str]] = {}
+
+        # Entity lookup indexes
+        self.entities_by_canonical_lower: Dict[str, Set[str]] = {}
+        self.entities_by_normalized_name: Dict[str, Set[str]] = {}
+        self.entities_by_alias_lower: Dict[str, Set[str]] = {}
+        self.entities_by_type: Dict[str, Set[str]] = {}
+
+        # Revision-keyed derived caches (invalidated automatically when relevant revisions advance)
+        self._entity_names_cache_rev: Optional[Tuple[int, int]] = None
+        self._entity_names_cache: Dict[str, List[str]] = {}
+        self._corpus_dep_cache_key: Optional[Tuple[int, int, int, int, int]] = None
+        self._corpus_dep_cache: Any = None
+        self._evidence_assessment_cache_rev: Optional[Tuple[int, int, int, int, int]] = None
+        self._evidence_assessment_cache: Dict[str, Any] = {}
+        self._claim_profile_cache_rev: Optional[str] = None
+        self._claim_profile_cache: Dict[str, Any] = {}
 
     def get_storage_mode(self) -> str:
         return "in_memory"
 
     def is_healthy(self) -> bool:
         return True
+
+    def get_revisions(self) -> GraphRevisions:
+        return self._revisions.model_copy()
 
     def clear(self) -> None:
         self.entities.clear()
@@ -42,46 +70,140 @@ class InMemoryGraphRepository(BaseGraphRepository):
         self.documents.clear()
         self.subject_to_claims.clear()
         self.object_to_claims.clear()
+        self.predicate_to_claims.clear()
+        self.adj_outgoing.clear()
+        self.adj_incoming.clear()
         self.claim_to_evidence.clear()
         self.document_to_evidence.clear()
+        self.document_to_claims.clear()
+        self.temporal_to_claims.clear()
         self.contradictions.clear()
+        self.contradiction_adjacency.clear()
+        self.entities_by_canonical_lower.clear()
+        self.entities_by_normalized_name.clear()
+        self.entities_by_alias_lower.clear()
+        self.entities_by_type.clear()
+        self._entity_names_cache_rev = None
+        self._entity_names_cache.clear()
+        self._corpus_dep_cache_key = None
+        self._corpus_dep_cache = None
+        self._evidence_assessment_cache_rev = None
+        self._evidence_assessment_cache.clear()
+        self._claim_profile_cache_rev = None
+        self._claim_profile_cache.clear()
+        self._revisions = GraphRevisions(
+            entity_revision=self._revisions.entity_revision + 1,
+            claim_revision=self._revisions.claim_revision + 1,
+            evidence_revision=self._revisions.evidence_revision + 1,
+            document_revision=self._revisions.document_revision + 1,
+            dependency_revision=self._revisions.dependency_revision + 1,
+            contradiction_revision=self._revisions.contradiction_revision + 1,
+        )
+
+    @staticmethod
+    def _normalize_name_key(text: str) -> str:
+        cleaned = " ".join((text or "").strip().lower().split())
+        for prefix in ("dr. ", "dr ", "prof. ", "prof ", "doctor ", "professor ", "mr. ", "mr ", "ms. ", "ms ", "mrs. ", "mrs "):
+            if cleaned.startswith(prefix):
+                cleaned = cleaned[len(prefix) :].strip()
+                break
+        return cleaned
+
+    def _index_entity(self, entity: Entity) -> None:
+        canon_l = entity.canonical_name.strip().lower()
+        if canon_l:
+            self.entities_by_canonical_lower.setdefault(canon_l, set()).add(entity.id)
+        norm_l = self._normalize_name_key(entity.canonical_name)
+        if norm_l:
+            self.entities_by_normalized_name.setdefault(norm_l, set()).add(entity.id)
+        for alias in entity.aliases:
+            al = alias.strip().lower()
+            if al:
+                self.entities_by_alias_lower.setdefault(al, set()).add(entity.id)
+            al_norm = self._normalize_name_key(alias)
+            if al_norm:
+                self.entities_by_normalized_name.setdefault(al_norm, set()).add(entity.id)
+        self.entities_by_type.setdefault(entity.type.value.upper(), set()).add(entity.id)
 
     def add_entity(self, entity: Entity) -> Entity:
+        existing = self.entities.get(entity.id)
+        if existing is not None:
+            merged_aliases = list(dict.fromkeys([*existing.aliases, *entity.aliases]))
+            desc = entity.description or existing.description
+            entity = existing.model_copy(update={"aliases": merged_aliases, "description": desc})
         self.entities[entity.id] = entity
-        if entity.id not in self.subject_to_claims:
-            self.subject_to_claims[entity.id] = set()
-        if entity.id not in self.object_to_claims:
-            self.object_to_claims[entity.id] = set()
+        self.subject_to_claims.setdefault(entity.id, set())
+        self.object_to_claims.setdefault(entity.id, set())
+        self._index_entity(entity)
+        self._revisions.entity_revision += 1
         return entity
 
     def get_entity(self, entity_id: str) -> Optional[Entity]:
         return self.entities.get(entity_id)
 
+    def resolve_entity_fast(self, identifier: str) -> Optional[Entity]:
+        """O(1) indexed entity lookup by ID, canonical lowercase, normalized name, or alias."""
+        if not identifier:
+            return None
+        ent = self.entities.get(identifier)
+        if ent is not None:
+            return ent
+        target_low = identifier.strip().lower()
+        for bucket in (self.entities_by_canonical_lower, self.entities_by_alias_lower):
+            eids = bucket.get(target_low)
+            if eids:
+                return self.entities.get(sorted(eids)[0])
+        norm_low = self._normalize_name_key(identifier)
+        eids = self.entities_by_normalized_name.get(norm_low)
+        if eids:
+            return self.entities.get(sorted(eids)[0])
+        return None
+
     def list_entities(self, type_filter: Optional[str] = None) -> List[Entity]:
         if not type_filter:
             return list(self.entities.values())
+        key = type_filter.strip().upper()
+        ids = self.entities_by_type.get(key)
+        if ids is not None:
+            return [self.entities[eid] for eid in ids if eid in self.entities]
         return [
             e
             for e in self.entities.values()
-            if e.type.value.upper() == type_filter.upper() or e.type.name.upper() == type_filter.upper()
+            if e.type.value.upper() == key or e.type.name.upper() == key
         ]
+
+    def _index_claim(self, claim: Claim) -> None:
+        pred_u = claim.predicate.strip().upper()
+        self.subject_to_claims.setdefault(claim.subject_id, set()).add(claim.id)
+        self.object_to_claims.setdefault(claim.object_id, set()).add(claim.id)
+        self.predicate_to_claims.setdefault(pred_u, set()).add(claim.id)
+        self.adj_outgoing.setdefault((claim.subject_id, pred_u), set()).add(claim.id)
+        self.adj_incoming.setdefault((claim.object_id, pred_u), set()).add(claim.id)
+        if claim.temporal_scope:
+            t_key = claim.temporal_scope.strip().lower()
+            self.temporal_to_claims.setdefault(t_key, set()).add(claim.id)
 
     def add_claim(self, claim: Claim) -> Claim:
         # Merge or insert claim
         if claim.id in self.claims:
             existing = self.claims[claim.id]
-            # Merge evidence IDs
-            merged_ev = list(set(existing.evidence_ids + claim.evidence_ids))
-            merged_contra = list(set(existing.contradiction_ids + claim.contradiction_ids))
-            updated = existing.model_copy(update={"evidence_ids": merged_ev, "contradiction_ids": merged_contra})
+            # Merge evidence IDs and contradictions preserving order/determinism
+            merged_ev = list(dict.fromkeys([*existing.evidence_ids, *claim.evidence_ids]))
+            merged_contra = list(dict.fromkeys([*existing.contradiction_ids, *claim.contradiction_ids]))
+            updated = existing.model_copy(
+                update={
+                    "evidence_ids": merged_ev,
+                    "contradiction_ids": merged_contra,
+                }
+            )
             self.claims[claim.id] = updated
+            self._index_claim(updated)
+            self._revisions.claim_revision += 1
             return updated
 
         self.claims[claim.id] = claim
-
-        # Maintain index
-        self.subject_to_claims.setdefault(claim.subject_id, set()).add(claim.id)
-        self.object_to_claims.setdefault(claim.object_id, set()).add(claim.id)
+        self._index_claim(claim)
+        self._revisions.claim_revision += 1
         return claim
 
     def get_claim(self, claim_id: str) -> Optional[Claim]:
@@ -93,19 +215,41 @@ class InMemoryGraphRepository(BaseGraphRepository):
         predicate: Optional[str] = None,
         object_id: Optional[str] = None,
     ) -> List[Claim]:
-        results = list(self.claims.values())
+        candidate_sets: List[Set[str]] = []
         if subject_id:
-            results = [c for c in results if c.subject_id == subject_id]
+            candidate_sets.append(self.subject_to_claims.get(subject_id, set()))
         if predicate:
-            results = [c for c in results if c.predicate.upper() == predicate.upper()]
+            candidate_sets.append(self.predicate_to_claims.get(predicate.strip().upper(), set()))
         if object_id:
-            results = [c for c in results if c.object_id == object_id]
-        return results
+            candidate_sets.append(self.object_to_claims.get(object_id, set()))
+
+        if not candidate_sets:
+            return list(self.claims.values())
+
+        # Intersect smallest index sets first for O(min-bucket) complexity
+        candidate_sets.sort(key=len)
+        matched_ids = set(candidate_sets[0])
+        for s in candidate_sets[1:]:
+            matched_ids.intersection_update(s)
+            if not matched_ids:
+                return []
+        return [self.claims[cid] for cid in sorted(matched_ids) if cid in self.claims]
+
+    def get_claims_for_document(self, document_id: str) -> List[Claim]:
+        """Returns all claims with at least one evidence record from document_id via O(1) index."""
+        cids = self.document_to_claims.get(document_id, set())
+        return [self.claims[cid] for cid in sorted(cids) if cid in self.claims]
+
+    def get_contradictions_for_claim(self, claim_id: str) -> List[Claim]:
+        """Returns all conflicting Claim objects for a given claim_id via O(1) index."""
+        cids = self.contradiction_adjacency.get(claim_id, set())
+        return [self.claims[cid] for cid in sorted(cids) if cid in self.claims]
 
     def add_evidence(self, evidence: Evidence) -> Evidence:
         self.evidence[evidence.id] = evidence
         self.claim_to_evidence.setdefault(evidence.claim_id, set()).add(evidence.id)
         self.document_to_evidence.setdefault(evidence.document_id, set()).add(evidence.id)
+        self.document_to_claims.setdefault(evidence.document_id, set()).add(evidence.claim_id)
 
         # Update parent claim evidence_ids
         if evidence.claim_id in self.claims:
@@ -113,6 +257,8 @@ class InMemoryGraphRepository(BaseGraphRepository):
             if evidence.id not in claim.evidence_ids:
                 claim.evidence_ids.append(evidence.id)
 
+        self._revisions.evidence_revision += 1
+        self._revisions.dependency_revision += 1
         return evidence
 
     def get_evidence(self, evidence_id: str) -> Optional[Evidence]:
@@ -120,10 +266,12 @@ class InMemoryGraphRepository(BaseGraphRepository):
 
     def get_evidence_for_claim(self, claim_id: str) -> List[Evidence]:
         ev_ids = self.claim_to_evidence.get(claim_id, set())
-        return [self.evidence[eid] for eid in ev_ids if eid in self.evidence]
+        return [self.evidence[eid] for eid in sorted(ev_ids) if eid in self.evidence]
 
     def add_document(self, document: Document) -> Document:
         self.documents[document.id] = document
+        self._revisions.document_revision += 1
+        self._revisions.dependency_revision += 1
         return document
 
     def get_document(self, document_id: str) -> Optional[Document]:
@@ -135,13 +283,18 @@ class InMemoryGraphRepository(BaseGraphRepository):
     def add_contradiction(self, claim_id_1: str, claim_id_2: str) -> None:
         if claim_id_1 in self.claims and claim_id_2 in self.claims:
             pair = tuple(sorted([claim_id_1, claim_id_2]))
+            is_new = pair not in self.contradictions
             self.contradictions.add(pair)
+            self.contradiction_adjacency.setdefault(claim_id_1, set()).add(claim_id_2)
+            self.contradiction_adjacency.setdefault(claim_id_2, set()).add(claim_id_1)
             c1 = self.claims[claim_id_1]
             c2 = self.claims[claim_id_2]
             if claim_id_2 not in c1.contradiction_ids:
                 c1.contradiction_ids.append(claim_id_2)
             if claim_id_1 not in c2.contradiction_ids:
                 c2.contradiction_ids.append(claim_id_1)
+            if is_new:
+                self._revisions.contradiction_revision += 1
 
     def get_contradictions(self) -> List[Tuple[Claim, Claim]]:
         pairs = []
@@ -156,7 +309,7 @@ class InMemoryGraphRepository(BaseGraphRepository):
         direction: str = "outgoing",
         predicate: Optional[str] = None,
     ) -> List[Tuple[Claim, Entity]]:
-        """Traverses adjacent claims from entity_id respecting direction and predicate symmetry."""
+        """Traverses adjacent claims from entity_id using predicate adjacency indexes."""
         results: List[Tuple[Claim, Entity]] = []
         seen_pairs: Set[Tuple[str, str]] = set()
         pred_upper = predicate.strip().upper() if predicate else None
@@ -168,30 +321,132 @@ class InMemoryGraphRepository(BaseGraphRepository):
                 results.append((claim, neighbor))
 
         if direction in ("outgoing", "both") or pred_is_symmetric:
-            claim_ids = sorted(self.subject_to_claims.get(entity_id, set()))
+            if pred_upper:
+                claim_ids = sorted(self.adj_outgoing.get((entity_id, pred_upper), set()))
+            else:
+                claim_ids = sorted(self.subject_to_claims.get(entity_id, set()))
             for cid in claim_ids:
                 claim = self.claims.get(cid)
                 if not claim:
-                    continue
-                if pred_upper and claim.predicate.upper() != pred_upper:
                     continue
                 if direction in ("outgoing", "both") or is_symmetric_predicate(claim.predicate):
                     _append_unique(claim, self.entities.get(claim.object_id))
 
         if direction in ("incoming", "both") or pred_is_symmetric:
-            claim_ids = sorted(self.object_to_claims.get(entity_id, set()))
+            if pred_upper:
+                claim_ids = sorted(self.adj_incoming.get((entity_id, pred_upper), set()))
+            else:
+                claim_ids = sorted(self.object_to_claims.get(entity_id, set()))
             for cid in claim_ids:
                 claim = self.claims.get(cid)
                 if not claim:
                     continue
-                if pred_upper and claim.predicate.upper() != pred_upper:
-                    continue
-                # For outgoing-only queries without explicit symmetric filter, symmetric predicates
-                # stored in the reverse direction still qualify as outgoing logical links.
                 if direction in ("incoming", "both") or is_symmetric_predicate(claim.predicate):
                     _append_unique(claim, self.entities.get(claim.subject_id))
 
         return results
+
+    # ------------------------------------------------------------------
+    # Revision-validated reusable derived graph intelligence helpers
+    # ------------------------------------------------------------------
+
+    def get_entity_names_map(self) -> Dict[str, List[str]]:
+        """Returns cached mapping entity_id -> [canonical_name, *aliases], refreshed on entity changes."""
+        key = (self._revisions.entity_revision, len(self.entities))
+        if self._entity_names_cache_rev != key:
+            self._entity_names_cache = {
+                e.id: [e.canonical_name, *e.aliases]
+                for e in self.entities.values()
+            }
+            self._entity_names_cache_rev = key
+        return self._entity_names_cache
+
+    def get_cached_corpus_dependency(self) -> Any:
+        """Returns cached SourceDependencySummary across documents, invalidated on doc/evidence changes."""
+        key = (
+            self._revisions.document_revision,
+            self._revisions.evidence_revision,
+            self._revisions.dependency_revision,
+            len(self.documents),
+            len(self.evidence),
+        )
+        if self._corpus_dep_cache_key != key:
+            if not self.documents:
+                self._corpus_dep_cache = None
+            else:
+                from backend.app.evidence.dependency import SourceDependencyAnalyzer
+
+                analyzer = SourceDependencyAnalyzer()
+                self._corpus_dep_cache = analyzer.analyze_documents(
+                    list(self.documents.values()),
+                    list(self.evidence.values()),
+                )
+            self._corpus_dep_cache_key = key
+        return self._corpus_dep_cache
+
+    def get_cached_evidence_assessment(
+        self,
+        evidence: Evidence,
+        claim: Claim,
+        document: Optional[Document],
+    ) -> Any:
+        """Returns revision-keyed classify_evidence_record verdict for (evidence_id, claim_id)."""
+        rev_key = (
+            self._revisions.entity_revision,
+            self._revisions.document_revision,
+            self._revisions.evidence_revision,
+            len(self.entities),
+            len(self.documents),
+        )
+        if self._evidence_assessment_cache_rev != rev_key:
+            self._evidence_assessment_cache.clear()
+            self._evidence_assessment_cache_rev = rev_key
+
+        cache_entry_key = f"{evidence.id}|{claim.id}"
+        cached = self._evidence_assessment_cache.get(cache_entry_key)
+        if cached is not None:
+            return cached
+
+        from backend.app.evidence.classification import classify_evidence_record
+
+        assess = classify_evidence_record(
+            evidence=evidence,
+            claim=claim,
+            document=document,
+            entity_names_map=self.get_entity_names_map(),
+        )
+        self._evidence_assessment_cache[cache_entry_key] = assess
+        return assess
+
+    def get_cached_claim_support_profile(self, claim: Claim, conflict_count: int = 0) -> Any:
+        """Returns revision-keyed ClaimSupportProfile reusing cached corpus dependency groups."""
+        rev_token = (
+            f"{self._revisions.global_revision}|"
+            f"e{len(self.entities)}_c{len(self.claims)}_ev{len(self.evidence)}_d{len(self.documents)}"
+        )
+        if self._claim_profile_cache_rev != rev_token:
+            self._claim_profile_cache.clear()
+            self._claim_profile_cache_rev = rev_token
+
+        cache_entry_key = f"{claim.id}|{conflict_count}"
+        cached = self._claim_profile_cache.get(cache_entry_key)
+        if cached is not None:
+            return cached
+
+        from backend.app.evidence.profiles import build_claim_support_profile
+
+        ev_list = self.get_evidence_for_claim(claim.id)
+        ev_doc_ids = {ev.document_id for ev in ev_list}
+        sup_docs = [self.documents[did] for did in ev_doc_ids if did in self.documents]
+        profile = build_claim_support_profile(
+            claim=claim,
+            evidence_list=ev_list,
+            docs_by_id={d.id: d for d in sup_docs},
+            entity_names_map=self.get_entity_names_map(),
+            conflict_count=conflict_count,
+        )
+        self._claim_profile_cache[cache_entry_key] = profile
+        return profile
 
     def get_full_graph(self) -> Dict[str, Any]:
         """Constructs an exportable Cytoscape.js compatible graph payload."""

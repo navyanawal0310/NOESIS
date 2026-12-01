@@ -3,7 +3,34 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional, Tuple
 
+from pydantic import BaseModel
+
 from backend.app.ontology.models import Claim, Document, Entity, Evidence
+
+
+class GraphRevisions(BaseModel):
+    """Granular monotonic revision counters tracking knowledge graph mutations."""
+
+    entity_revision: int = 0
+    claim_revision: int = 0
+    evidence_revision: int = 0
+    document_revision: int = 0
+    dependency_revision: int = 0
+    contradiction_revision: int = 0
+
+    @property
+    def global_revision(self) -> str:
+        """Composite revision signature across all graph dimensions."""
+        return (
+            f"e{self.entity_revision}_c{self.claim_revision}_"
+            f"ev{self.evidence_revision}_d{self.document_revision}_"
+            f"dep{self.dependency_revision}_ct{self.contradiction_revision}"
+        )
+
+    @property
+    def structure_revision(self) -> str:
+        """Revision affecting entity/claim graph topology and compiled query plans."""
+        return self.global_revision
 
 
 class BaseGraphRepository(ABC):
@@ -122,3 +149,7 @@ class BaseGraphRepository(ABC):
     def clear(self) -> None:
         """Clears all stored graph data."""
         pass
+
+    def get_revisions(self) -> GraphRevisions:
+        """Returns current granular revision counters (default count-based fallback)."""
+        return GraphRevisions()

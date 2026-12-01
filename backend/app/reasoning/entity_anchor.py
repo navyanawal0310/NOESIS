@@ -3,7 +3,7 @@
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from backend.app.extraction.resolution import (
     generate_acronym_candidates,
@@ -65,49 +65,149 @@ class EntityAnchorResult:
 class EntityAnchorResolver:
     """Resolves all explicit entity mentions in natural-language questions deterministically."""
 
+    _UNRESOLVED_PATTERNS = [
+        re.compile(r"\b(Project\s+[A-Z][a-zA-Z0-9_-]+)\b"),
+        re.compile(r"\b(Dr\.?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b"),
+        re.compile(
+            r"\b([A-Z][a-zA-Z0-9]+(?:\s+[A-Z][a-zA-Z0-9]+)*\s+(?:Labs|Institute|Systems|Group|Corporation|Inc|Engine|Platform|Research|Foundry|Protocol|Reasoner))\b"
+        ),
+        re.compile(
+            r"\b(?:[Ww]orked\s+on|[Ff]ounded|[Dd]eveloped|[Cc]reated\s+by|[Cc]ollaborated\s+with)\s+(?:the\s+)?((?:Dr\.?\s+|Prof\.?\s+)?[A-Z][a-zA-Z0-9-]+(?:\s+[A-Z][a-zA-Z0-9-]+)*)\b"
+        ),
+        re.compile(r"\b(nonexistent\s+(?:project|entity|organization|company|person))\b", re.IGNORECASE),
+    ]
+    _SURNAME_PARTIAL_RE = re.compile(r"\b(?:Dr|Prof|Professor|Mr|Mrs|Ms)\.?\s+([A-Z][a-z]+)\b")
+
     def __init__(self, repository: BaseGraphRepository):
         self.repo = repository
+        self._index_rev: Optional[Tuple[int, int]] = None
+        self._indexed_entries: List[Dict[str, object]] = []
+        self._surname_index: dict[str, List[Entity]] = {}
+        self._all_entities_cache: List[Entity] = []
+        self._known_lower_names: List[str] = []
 
-    def _find_all_candidates(self, question: str, all_entities: List[Entity]) -> List[EntityMatchCandidate]:
-        q_lower = question.lower()
-        q_norm = normalize_entity_name(question)
-        raw_hits: List[EntityMatchCandidate] = []
+    def _ensure_index(self) -> List[Entity]:
+        """Builds/reuses revision-keyed compiled entity matching index to eliminate full rescans."""
+        rev_getter = getattr(self.repo, "get_revisions", None)
+        if rev_getter is not None:
+            revs = rev_getter()
+            # Prefer exact entity_revision when supported; combine with count for count-only stubs
+            ent_dict = getattr(self.repo, "entities", None)
+            ent_cnt = len(ent_dict) if isinstance(ent_dict, dict) else -1
+            cur_rev: Optional[Tuple[int, int]] = (revs.entity_revision, ent_cnt)
+        else:
+            cur_rev = None
 
-        # Track surnames across PERSON entities for ambiguous honorific+surname detection ("Dr. Mercer")
+        if cur_rev is not None and self._index_rev == cur_rev and cur_rev[1] >= 0:
+            return self._all_entities_cache
+
+        all_entities = self.repo.list_entities()
+        if cur_rev is not None and cur_rev[1] == -1 and len(all_entities) == len(self._all_entities_cache) and self._index_rev == (cur_rev[0], len(all_entities)):
+            return self._all_entities_cache
+
+        entries: List[Dict[str, object]] = []
         surname_index: dict[str, List[Entity]] = {}
-        for ent in all_entities:
-            if ent.type == EntityType.PERSON:
-                parts = normalize_entity_name(ent.canonical_name).split()
-                if len(parts) >= 2:
-                    surname_index.setdefault(parts[-1], []).append(ent)
+        known_lower_names: List[str] = []
 
         for ent in all_entities:
             canon = ent.canonical_name.strip()
             canon_lower = canon.lower()
+            known_lower_names.append(canon_lower)
             canon_norm = normalize_entity_name(canon)
+            if ent.type == EntityType.PERSON:
+                parts = canon_norm.split()
+                if len(parts) >= 2:
+                    surname_index.setdefault(parts[-1], []).append(ent)
+
+            pat_canon = re.compile(r"\b" + re.escape(canon_lower) + r"\b") if canon_lower else None
+            pat_norm = (
+                re.compile(r"\b" + re.escape(canon_norm) + r"\b")
+                if canon_norm and len(canon_norm) >= 3
+                else None
+            )
+            var_canon = ""
+            pat_var = None
+            if ent.type == EntityType.ORGANIZATION:
+                var_canon = normalize_variant_key(canon, EntityType.ORGANIZATION)
+                if var_canon and len(var_canon) >= 4:
+                    pat_var = re.compile(r"\b" + re.escape(var_canon) + r"\b")
+
+            alias_entries = []
+            for alias in ent.aliases:
+                alias_clean = alias.strip()
+                if alias_clean and len(alias_clean) >= 2:
+                    al_low = alias_clean.lower()
+                    alias_entries.append((alias_clean, al_low, re.compile(r"\b" + re.escape(al_low) + r"\b")))
+
+            acro_entries = []
+            if ent.type == EntityType.ORGANIZATION:
+                for acro in generate_acronym_candidates(canon):
+                    acro_u = acro.upper()
+                    acro_entries.append((acro_u, re.compile(r"\b" + re.escape(acro_u) + r"\b")))
+
+            entries.append(
+                {
+                    "entity": ent,
+                    "canon": canon,
+                    "canon_lower": canon_lower,
+                    "canon_norm": canon_norm,
+                    "pat_canon": pat_canon,
+                    "pat_norm": pat_norm,
+                    "var_canon": var_canon,
+                    "pat_var": pat_var,
+                    "aliases": alias_entries,
+                    "acros": acro_entries,
+                }
+            )
+
+        self._all_entities_cache = all_entities
+        self._indexed_entries = entries
+        self._surname_index = surname_index
+        self._known_lower_names = known_lower_names
+        if cur_rev is not None:
+            self._index_rev = (cur_rev[0], len(all_entities))
+        return all_entities
+
+    def _find_all_candidates(self, question: str, all_entities: List[Entity]) -> List[EntityMatchCandidate]:
+        q_lower = question.lower()
+        q_norm: Optional[str] = None
+        q_org_norm: Optional[str] = None
+        raw_hits: List[EntityMatchCandidate] = []
+
+        for entry in self._indexed_entries:
+            ent: Entity = entry["entity"]  # type: ignore[assignment]
+            canon: str = entry["canon"]  # type: ignore[assignment]
+            canon_lower: str = entry["canon_lower"]  # type: ignore[assignment]
+            canon_norm: str = entry["canon_norm"]  # type: ignore[assignment]
             matched_this = False
 
-            # Tier 1: Exact canonical match
-            pat_canon = r"\b" + re.escape(canon_lower) + r"\b"
-            m = re.search(pat_canon, q_lower)
-            if m:
-                raw_hits.append(
-                    EntityMatchCandidate(
-                        entity=ent,
-                        matched_text=canon,
-                        match_length=len(canon),
-                        match_strategy="canonical",
-                        span_start=m.start(),
-                        span_end=m.end(),
+            # Tier 1: Exact canonical match (fast substring check guards precompiled boundary regex)
+            pat_canon = entry["pat_canon"]
+            if pat_canon is not None and canon_lower in q_lower:
+                m = pat_canon.search(q_lower)  # type: ignore[union-attr]
+                if m:
+                    raw_hits.append(
+                        EntityMatchCandidate(
+                            entity=ent,
+                            matched_text=canon,
+                            match_length=len(canon),
+                            match_strategy="canonical",
+                            span_start=m.start(),
+                            span_end=m.end(),
+                        )
                     )
-                )
-                matched_this = True
+                    matched_this = True
 
             # Tier 2: Honorific-stripped normalized match
-            if not matched_this and canon_norm and len(canon_norm) >= 3:
-                pat_norm = r"\b" + re.escape(canon_norm) + r"\b"
-                m_l = re.search(pat_norm, q_lower)
-                m_n = re.search(pat_norm, q_norm) if not m_l else None
+            pat_norm = entry["pat_norm"]
+            if not matched_this and pat_norm is not None:
+                m_l = pat_norm.search(q_lower) if canon_norm in q_lower else None  # type: ignore[union-attr]
+                m_n = None
+                if not m_l:
+                    if q_norm is None:
+                        q_norm = normalize_entity_name(question)
+                    if canon_norm in q_norm:
+                        m_n = pat_norm.search(q_norm)  # type: ignore[union-attr]
                 if m_l or m_n:
                     s_pos = m_l.start() if m_l else 0
                     e_pos = m_l.end() if m_l else len(canon_norm)
@@ -124,70 +224,68 @@ class EntityAnchorResolver:
                     matched_this = True
 
             # Tier 2b: Organization suffix equivalence ('QuantumBridge Laboratories' -> 'QuantumBridge Labs')
-            if not matched_this and ent.type == EntityType.ORGANIZATION:
-                var_canon = normalize_variant_key(canon, EntityType.ORGANIZATION)
-                if var_canon and len(var_canon) >= 4:
+            pat_var = entry["pat_var"]
+            if not matched_this and pat_var is not None:
+                var_canon: str = entry["var_canon"]  # type: ignore[assignment]
+                if q_org_norm is None:
                     q_org_norm = normalize_variant_key(question, EntityType.ORGANIZATION)
-                    if re.search(r"\b" + re.escape(var_canon) + r"\b", q_org_norm):
-                        raw_hits.append(
-                            EntityMatchCandidate(
-                                entity=ent,
-                                matched_text=canon,
-                                match_length=len(var_canon),
-                                match_strategy="variant",
-                                span_start=0,
-                                span_end=len(var_canon),
-                            )
+                if var_canon in q_org_norm and pat_var.search(q_org_norm):  # type: ignore[union-attr]
+                    raw_hits.append(
+                        EntityMatchCandidate(
+                            entity=ent,
+                            matched_text=canon,
+                            match_length=len(var_canon),
+                            match_strategy="variant",
+                            span_start=0,
+                            span_end=len(var_canon),
                         )
-                        matched_this = True
+                    )
+                    matched_this = True
 
             # Tier 3: Explicit alias match
             if not matched_this:
-                for alias in ent.aliases:
-                    alias_clean = alias.strip()
-                    if not alias_clean or len(alias_clean) < 2:
-                        continue
-                    pat_alias = r"\b" + re.escape(alias_clean.lower()) + r"\b"
-                    m_a = re.search(pat_alias, q_lower)
-                    if m_a:
-                        raw_hits.append(
-                            EntityMatchCandidate(
-                                entity=ent,
-                                matched_text=alias_clean,
-                                match_length=len(alias_clean),
-                                match_strategy="alias",
-                                span_start=m_a.start(),
-                                span_end=m_a.end(),
+                for alias_clean, al_low, pat_alias in entry["aliases"]:  # type: ignore[attr-defined]
+                    if al_low in q_lower:
+                        m_a = pat_alias.search(q_lower)
+                        if m_a:
+                            raw_hits.append(
+                                EntityMatchCandidate(
+                                    entity=ent,
+                                    matched_text=alias_clean,
+                                    match_length=len(alias_clean),
+                                    match_strategy="alias",
+                                    span_start=m_a.start(),
+                                    span_end=m_a.end(),
+                                )
                             )
-                        )
-                        matched_this = True
-                        break
+                            matched_this = True
+                            break
 
             # Tier 3b: Organization uppercase acronym appearing verbatim in original question (e.g. 'QBL')
-            if not matched_this and ent.type == EntityType.ORGANIZATION:
-                for acro in generate_acronym_candidates(canon):
-                    pat_acro = r"\b" + re.escape(acro.upper()) + r"\b"
-                    m_ac = re.search(pat_acro, question)
-                    if m_ac:
-                        raw_hits.append(
-                            EntityMatchCandidate(
-                                entity=ent,
-                                matched_text=m_ac.group(0),
-                                match_length=len(m_ac.group(0)),
-                                match_strategy="acronym",
-                                span_start=m_ac.start(),
-                                span_end=m_ac.end(),
+            if not matched_this and entry["acros"]:
+                for acro_u, pat_acro in entry["acros"]:  # type: ignore[attr-defined]
+                    if acro_u in question:
+                        m_ac = pat_acro.search(question)
+                        if m_ac:
+                            raw_hits.append(
+                                EntityMatchCandidate(
+                                    entity=ent,
+                                    matched_text=m_ac.group(0),
+                                    match_length=len(m_ac.group(0)),
+                                    match_strategy="acronym",
+                                    span_start=m_ac.start(),
+                                    span_end=m_ac.end(),
+                                )
                             )
-                        )
-                        break
+                            break
 
         # Detect partial honorific + surname ("Dr. Mercer") when no full name matched
-        for m_sur in re.finditer(r"\b(?:Dr|Prof|Professor|Mr|Mrs|Ms)\.?\s+([A-Z][a-z]+)\b", question):
+        for m_sur in self._SURNAME_PARTIAL_RE.finditer(question):
             full_m = m_sur.group(0)
             surname = m_sur.group(1).lower()
             if any(m_sur.start() >= h.span_start and m_sur.end() <= h.span_end for h in raw_hits):
                 continue
-            cands = surname_index.get(surname, [])
+            cands = self._surname_index.get(surname, [])
             for c_ent in cands:
                 raw_hits.append(
                     EntityMatchCandidate(
@@ -210,7 +308,7 @@ class EntityAnchorResolver:
 
     def resolve_all(self, question: str) -> EntityAnchorResult:
         """Resolves all distinct explicit entity mentions in appearance order and checks ambiguity."""
-        all_entities = self.repo.list_entities()
+        all_entities = self._ensure_index()
         if not all_entities:
             return EntityAnchorResult(status="NO_MENTION")
 
@@ -339,21 +437,11 @@ class EntityAnchorResolver:
         covered_spans: Optional[List[Tuple[int, int]]] = None,
     ) -> Optional[str]:
         """Detects explicit proper-noun entities in question absent from graph."""
-        patterns = [
-            re.compile(r"\b(Project\s+[A-Z][a-zA-Z0-9_-]+)\b"),
-            re.compile(r"\b(Dr\.?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b"),
-            re.compile(
-                r"\b([A-Z][a-zA-Z0-9]+(?:\s+[A-Z][a-zA-Z0-9]+)*\s+(?:Labs|Institute|Systems|Group|Corporation|Inc|Engine|Platform|Research|Foundry|Protocol|Reasoner))\b"
-            ),
-            re.compile(
-                r"\b(?:[Ww]orked\s+on|[Ff]ounded|[Dd]eveloped|[Cc]reated\s+by|[Cc]ollaborated\s+with)\s+(?:the\s+)?((?:Dr\.?\s+|Prof\.?\s+)?[A-Z][a-zA-Z0-9-]+(?:\s+[A-Z][a-zA-Z0-9-]+)*)\b"
-            ),
-            re.compile(r"\b(nonexistent\s+(?:project|entity|organization|company|person))\b", re.IGNORECASE),
-        ]
-        known_entities = self.repo.list_entities()
+        self._ensure_index()
+        known_names = self._known_lower_names
         spans = covered_spans or []
 
-        for pat in patterns:
+        for pat in self._UNRESOLVED_PATTERNS:
             for match in pat.finditer(question):
                 grp_idx = match.lastindex or 0
                 m_start, m_end = match.span(grp_idx)
@@ -364,13 +452,11 @@ class EntityAnchorResolver:
                 ):
                     continue
                 mention = match.group(grp_idx).strip()
+                m_low = mention.lower()
                 # Ignore generic WH/stop phrases or single titles
-                if mention.lower() in {"what project", "which project", "dr", "dr.", "prof", "prof."}:
+                if m_low in {"what project", "which project", "dr", "dr.", "prof", "prof."}:
                     continue
-                if any(
-                    ent.canonical_name.lower() in mention.lower() or mention.lower() in ent.canonical_name.lower()
-                    for ent in known_entities
-                ):
+                if any(kn in m_low or m_low in kn for kn in known_names):
                     continue
                 return mention
         return None

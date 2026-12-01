@@ -92,11 +92,16 @@ def evaluate_evidence_ablation(
     doc_list = sorted(relevant_doc_ids)
     shared_across_paths = sorted(did for did, cnt in doc_path_hits.items() if cnt >= 2)
 
-    # Dependency clustering over supporting documents
-    docs_by_id = {d.id: d for d in engine.repo.list_documents()}
+    # Dependency clustering over supporting documents (reusing cached subset analyzer when available)
+    docs_attr = getattr(engine.repo, "documents", None)
+    docs_by_id = docs_attr if isinstance(docs_attr, dict) else {d.id: d for d in engine.repo.list_documents()}
     sup_docs = [docs_by_id[did] for did in doc_list if did in docs_by_id]
-    dep_analyzer = SourceDependencyAnalyzer()
-    dep_summary = dep_analyzer.analyze_documents(sup_docs, relevant_ev)
+    subset_fn = getattr(engine, "_analyze_subset_dependencies", None)
+    if subset_fn is not None:
+        dep_summary = subset_fn(sup_docs, relevant_ev)
+    else:
+        dep_analyzer = SourceDependencyAnalyzer()
+        dep_summary = dep_analyzer.analyze_documents(sup_docs, relevant_ev)
 
     # 1. Single-document counterfactual ablation
     critical_sources: List[str] = []

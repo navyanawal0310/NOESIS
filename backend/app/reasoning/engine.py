@@ -24,6 +24,7 @@ from backend.app.reasoning.models import (
     ReasoningResult,
     StructuredQueryPlan,
 )
+from backend.app.telemetry.metrics import get_active_telemetry
 
 
 class BoundedReasoningEngine:
@@ -37,9 +38,37 @@ class BoundedReasoningEngine:
     def __init__(self, repository: BaseGraphRepository, max_paths: int = DEFAULT_MAX_PATHS):
         self.repo = repository
         self.max_paths = max_paths
+        self._dep_analyzer = SourceDependencyAnalyzer()
+        self._subset_dep_cache_rev: Optional[str] = None
+        self._subset_dep_cache: Dict[Tuple[str, ...], Any] = {}
+
+    def _current_rev_token(self) -> str:
+        rev_fn = getattr(self.repo, "get_revisions", None)
+        if rev_fn is not None:
+            return rev_fn().global_revision
+        docs_n = len(getattr(self.repo, "documents", {}) or {})
+        ev_n = len(getattr(self.repo, "evidence", {}) or {})
+        return f"d{docs_n}_ev{ev_n}"
+
+    def _analyze_subset_dependencies(self, sup_docs: List[Any], ev_list: List[Evidence]) -> Any:
+        rev = self._current_rev_token()
+        if self._subset_dep_cache_rev != rev:
+            self._subset_dep_cache.clear()
+            self._subset_dep_cache_rev = rev
+        key = tuple(sorted(d.id for d in sup_docs)) + ("|",) + tuple(sorted(e.id for e in ev_list))
+        cached = self._subset_dep_cache.get(key)
+        if cached is not None:
+            return cached
+        res = self._dep_analyzer.analyze_documents(sup_docs, ev_list)
+        self._subset_dep_cache[key] = res
+        return res
 
     def _resolve_entity(self, identifier: str) -> Optional[Entity]:
-        """Resolves an entity by ID, canonical name, or aliases."""
+        """Resolves an entity by ID, canonical name, or aliases using indexed O(1) lookup when available."""
+        fast_fn = getattr(self.repo, "resolve_entity_fast", None)
+        if fast_fn is not None:
+            return fast_fn(identifier)
+
         entity = self.repo.get_entity(identifier)
         if entity:
             return entity
@@ -150,20 +179,35 @@ class BoundedReasoningEngine:
                 explanation=f"Query specifies {num_steps} steps which exceeds max_hops={plan.max_hops}.",
             )
 
-        # 3. Precompute corpus document dependency index & recursive path search
-        corpus_docs_by_id = {d.id: d for d in self.repo.list_documents()}
-        entity_names_map = {e.id: [e.canonical_name, *e.aliases] for e in self.repo.list_entities()}
-        dep_analyzer = SourceDependencyAnalyzer()
-        all_corpus_ev = [
-            ev
-            for cl in self.repo.list_claims()
-            for ev in self.repo.get_evidence_for_claim(cl.id)
-        ]
-        corpus_dep = (
-            dep_analyzer.analyze_documents(list(corpus_docs_by_id.values()), all_corpus_ev)
-            if corpus_docs_by_id
-            else None
+        # 3. Reuse revision-indexed corpus documents, entity map, and dependency summary
+        t_ev_total_ms = 0.0
+        t_dep_0 = time.perf_counter()
+        docs_attr = getattr(self.repo, "documents", None)
+        corpus_docs_by_id = docs_attr if isinstance(docs_attr, dict) else {d.id: d for d in self.repo.list_documents()}
+
+        names_map_fn = getattr(self.repo, "get_entity_names_map", None)
+        entity_names_map = (
+            names_map_fn()
+            if names_map_fn is not None
+            else {e.id: [e.canonical_name, *e.aliases] for e in self.repo.list_entities()}
         )
+        dep_analyzer = self._dep_analyzer
+        dep_cache_fn = getattr(self.repo, "get_cached_corpus_dependency", None)
+        if dep_cache_fn is not None:
+            corpus_dep = dep_cache_fn()
+        else:
+            all_corpus_ev = [
+                ev
+                for cl in self.repo.list_claims()
+                for ev in self.repo.get_evidence_for_claim(cl.id)
+            ]
+            corpus_dep = (
+                dep_analyzer.analyze_documents(list(corpus_docs_by_id.values()), all_corpus_ev)
+                if corpus_docs_by_id
+                else None
+            )
+        t_ev_total_ms += (time.perf_counter() - t_dep_0) * 1000.0
+        cached_assess_fn = getattr(self.repo, "get_cached_evidence_assessment", None)
 
         excluded_docs = set(plan.excluded_document_ids)
         if plan.excluded_source_groups and corpus_dep:
@@ -201,7 +245,7 @@ class BoundedReasoningEngine:
             visited_rel_keys: FrozenSet[Tuple[Any, ...]],
             visited_by_pred: Dict[str, FrozenSet[str]],
         ) -> None:
-            nonlocal search_limit_reached, paths_truncated_count
+            nonlocal search_limit_reached, paths_truncated_count, t_ev_total_ms
 
             if step_idx >= num_steps:
                 # Terminal step reached
@@ -289,14 +333,18 @@ class BoundedReasoningEngine:
                     continue
 
                 active_evidence: List[Evidence] = []
+                t_step_ev_0 = time.perf_counter()
                 for ev in filtered_evidence:
                     doc_obj = corpus_docs_by_id.get(ev.document_id)
-                    ev_assess = classify_evidence_record(
-                        evidence=ev,
-                        claim=claim,
-                        document=doc_obj,
-                        entity_names_map=entity_names_map,
-                    )
+                    if cached_assess_fn is not None:
+                        ev_assess = cached_assess_fn(ev, claim, doc_obj)
+                    else:
+                        ev_assess = classify_evidence_record(
+                            evidence=ev,
+                            claim=claim,
+                            document=doc_obj,
+                            entity_names_map=entity_names_map,
+                        )
                     if allow_negated and claim.polarity == Polarity.NEGATED:
                         if ev_assess.eligible_for_negated_reasoning:
                             active_evidence.append(ev)
@@ -396,8 +444,10 @@ class BoundedReasoningEngine:
                         for ev in active_evidence
                         if ev.document_id in corpus_docs_by_id
                     ]
-                    if sup_docs_for_claim:
-                        indep_count = dep_analyzer.analyze_documents(
+                    if len(sup_docs_for_claim) == 1:
+                        indep_count = 1
+                    elif sup_docs_for_claim:
+                        indep_count = self._analyze_subset_dependencies(
                             sup_docs_for_claim, active_evidence
                         ).estimated_independent_source_groups
 
@@ -408,6 +458,7 @@ class BoundedReasoningEngine:
                     all_quotes_valid=all_quotes_valid,
                     independent_source_count=indep_count,
                 )
+                t_ev_total_ms += (time.perf_counter() - t_step_ev_0) * 1000.0
 
                 segment = PathSegment(
                     from_entity=current_entity,
@@ -651,13 +702,22 @@ class BoundedReasoningEngine:
             if ev.document_id in corpus_docs_by_id
         ]
         result_dep_summary = (
-            dep_analyzer.analyze_documents(result_sup_docs, result_sup_ev).model_dump()
+            self._analyze_subset_dependencies(result_sup_docs, result_sup_ev).model_dump()
             if result_sup_ev
             else None
         )
 
         overall_confidence = max((p.path_confidence for p in completed_paths), default=0.0)
         status = "contradiction_detected" if has_disputes else "success"
+
+        total_exec_ms = (time.perf_counter() - start_time) * 1000.0
+        tel = get_active_telemetry()
+        if tel is not None:
+            tel.telemetry.graph_traversal_duration_ms = round(max(0.0, total_exec_ms - t_ev_total_ms), 3)
+            tel.telemetry.evidence_analysis_duration_ms = round(t_ev_total_ms, 3)
+            rev_fn = getattr(self.repo, "get_revisions", None)
+            if rev_fn is not None:
+                tel.telemetry.graph_revision = rev_fn().global_revision
 
         summary_entities = ", ".join(e.canonical_name for e in matching_map.values())
         explanation = (
