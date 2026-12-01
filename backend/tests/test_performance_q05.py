@@ -382,9 +382,9 @@ def test_q05_09_alias_and_dependency_group_mutations_invalidate_caches() -> None
     """New aliases and source-dependency mutations update resolution, revisions, and query outcomes cleanly."""
     repo = InMemoryGraphRepository()
     e1 = repo.add_entity(Entity(id="e_person", canonical_name="Dr. Grace Hopper", type=EntityType.PERSON))
-    e2 = repo.add_entity(Entity(id="e_org", canonical_name="Compiler Institute", type=EntityType.ORGANIZATION))
+    repo.add_entity(Entity(id="e_org", canonical_name="Compiler Institute", type=EntityType.ORGANIZATION))
     d1_text = "Dr. Grace Hopper founded Compiler Institute in 2021."
-    repo.add_document(_make_doc("D_ORIG", d1_text))
+    repo.add_document(_make_doc("DOC_101", d1_text))
     repo.add_claim(
         Claim(
             id="clm_gh",
@@ -400,7 +400,7 @@ def test_q05_09_alias_and_dependency_group_mutations_invalidate_caches() -> None
         Evidence(
             id="ev_1",
             claim_id="clm_gh",
-            document_id="D_ORIG",
+            document_id="DOC_101",
             quote=d1_text,
             char_offset_start=0,
             char_offset_end=len(d1_text),
@@ -431,12 +431,12 @@ def test_q05_09_alias_and_dependency_group_mutations_invalidate_caches() -> None
 
     # 2. Source dependency group mutation: adding exact copy doc bumps dependency_revision & invalidates plan cache
     d_dup_text = "Dr. Grace Hopper founded Compiler Institute in 2021."
-    repo.add_document(_make_doc("D_COPY", d_dup_text))
+    repo.add_document(_make_doc("DOC_102", d_dup_text))
     repo.add_evidence(
         Evidence(
             id="ev_2",
             claim_id="clm_gh",
-            document_id="D_COPY",
+            document_id="DOC_102",
             quote=d_dup_text,
             char_offset_start=0,
             char_offset_end=len(d_dup_text),
@@ -454,10 +454,10 @@ def test_q05_09_alias_and_dependency_group_mutations_invalidate_caches() -> None
 
     # 3. Source exclusion & temporal constraint preservation
     plan_excl, _, _ = planner.plan_query_with_telemetry(
-        "What organization was founded by Amazing Grace in 2021 excluding D_ORIG and D_COPY?",
+        "What organization was founded by Amazing Grace in 2021 excluding DOC_101 and DOC_102?",
         cache_policy="enabled",
     )
     assert plan_excl.temporal_constraint == "2021"
-    assert set(plan_excl.excluded_document_ids) == {"D_ORIG", "D_COPY"}
+    assert set(plan_excl.excluded_document_ids) == {"DOC_101", "DOC_102"}
     res_excl = engine.execute_query(plan_excl)
     assert res_excl.status == "insufficient_evidence"

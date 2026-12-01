@@ -196,20 +196,22 @@ class BoundedReasoningEngine:
             else {e.id: [e.canonical_name, *e.aliases] for e in self.repo.list_entities()}
         )
         dep_analyzer = self._dep_analyzer
-        dep_cache_fn = getattr(self.repo, "get_cached_corpus_dependency", None)
-        if dep_cache_fn is not None:
-            corpus_dep = dep_cache_fn()
-        else:
-            all_corpus_ev = [
-                ev
-                for cl in self.repo.list_claims()
-                for ev in self.repo.get_evidence_for_claim(cl.id)
-            ]
-            corpus_dep = (
-                dep_analyzer.analyze_documents(list(corpus_docs_by_id.values()), all_corpus_ev)
-                if corpus_docs_by_id
-                else None
-            )
+        corpus_dep = None
+        if plan.excluded_source_groups:
+            dep_cache_fn = getattr(self.repo, "get_cached_corpus_dependency", None)
+            if dep_cache_fn is not None:
+                corpus_dep = dep_cache_fn()
+            else:
+                all_corpus_ev = [
+                    ev
+                    for cl in self.repo.list_claims()
+                    for ev in self.repo.get_evidence_for_claim(cl.id)
+                ]
+                corpus_dep = (
+                    dep_analyzer.analyze_documents(list(corpus_docs_by_id.values()), all_corpus_ev)
+                    if corpus_docs_by_id
+                    else None
+                )
         t_ev_total_ms += (time.perf_counter() - t_dep_0) * 1000.0
         cached_assess_fn = getattr(self.repo, "get_cached_evidence_assessment", None)
 
@@ -727,18 +729,42 @@ class BoundedReasoningEngine:
             active_conflict_assessments=list(active_conflict_assessments_by_pair.values()),
         )
 
-        # Aggregate dependency summary across supporting evidence for returned paths
+        # Aggregate dependency summary ONLY over supporting evidence on returned paths
         result_sup_ev = list(all_evidence.values())
-        result_sup_docs = [
-            corpus_docs_by_id[ev.document_id]
+        result_sup_docs_map = {
+            ev.document_id: corpus_docs_by_id[ev.document_id]
             for ev in result_sup_ev
             if ev.document_id in corpus_docs_by_id
-        ]
-        result_dep_summary = (
-            self._analyze_subset_dependencies(result_sup_docs, result_sup_ev).model_dump()
+        }
+        result_dep_obj = (
+            self._analyze_subset_dependencies(list(result_sup_docs_map.values()), result_sup_ev)
             if result_sup_ev
             else None
         )
+        result_dep_summary = result_dep_obj.model_dump() if result_dep_obj else None
+        if result_dep_obj:
+            for p_prof in path_profiles:
+                p_doc_ids = {
+                    ev.document_id
+                    for seg_idx, _ in enumerate(p_prof.claim_sequence)
+                    for ev in completed_paths[p_prof.path_index].segments[seg_idx].evidence
+                }
+                p_prof.supporting_source_groups = list(
+                    dict.fromkeys(
+                        result_dep_obj.document_to_group[did]
+                        for did in sorted(p_doc_ids)
+                        if did in result_dep_obj.document_to_group
+                    )
+                )
+                for h_idx, hop_prof in enumerate(p_prof.hop_profiles):
+                    hop_evs = completed_paths[p_prof.path_index].segments[h_idx].evidence
+                    hop_prof.supporting_source_groups = list(
+                        dict.fromkeys(
+                            result_dep_obj.document_to_group[ev.document_id]
+                            for ev in hop_evs
+                            if ev.document_id in result_dep_obj.document_to_group
+                        )
+                    )
 
         overall_confidence = max((p.path_confidence for p in completed_paths), default=0.0)
         status = "contradiction_detected" if has_disputes else "success"
