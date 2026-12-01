@@ -25,6 +25,16 @@ class NormalizedTemporal(BaseModel):
     is_approximate: bool = False
 
 
+class TemporalCompatibilityVerdict(BaseModel):
+    """Detailed compatibility judgment between two claim temporal scopes."""
+
+    status: str  # 'identical', 'overlapping', 'disjoint', 'open_ended_overlap', 'approximate_overlap', 'unknown'
+    compatible: Optional[bool] = None  # True=overlap, False=disjoint, None=unknown
+    is_uncertain: bool = False
+    confidence_factor: float = 1.0
+    explanation: str = ""
+
+
 def normalize_temporal_expression(scope: Optional[str]) -> Optional[NormalizedTemporal]:
     """Parses and normalizes an explicit temporal expression into structured semantics."""
     if not scope or not scope.strip():
@@ -131,6 +141,107 @@ def extract_year_bounds(scope: Optional[str]) -> Optional[Tuple[int, int]]:
     if norm.start_year is not None and norm.end_year is not None:
         return norm.start_year, norm.end_year
     return None
+
+
+def evaluate_temporal_compatibility(
+    scope1: Optional[str],
+    scope2: Optional[str],
+    predicate_behavior: str = "state",
+) -> TemporalCompatibilityVerdict:
+    """Computes nuanced temporal compatibility between two scopes across identical, overlapping, disjoint, open-ended, approximate, and unknown cases."""
+    s1_raw = (scope1 or "").strip()
+    s2_raw = (scope2 or "").strip()
+
+    if not s1_raw or not s2_raw:
+        return TemporalCompatibilityVerdict(
+            status="unknown",
+            compatible=None,
+            is_uncertain=True,
+            confidence_factor=0.5,
+            explanation="At least one claim lacks an explicit temporal scope; temporal overlap is uncertain.",
+        )
+
+    n1 = normalize_temporal_expression(s1_raw)
+    n2 = normalize_temporal_expression(s2_raw)
+    if n1 is None or n2 is None or n1.kind == "unknown" or n2.kind == "unknown":
+        return TemporalCompatibilityVerdict(
+            status="unknown",
+            compatible=None,
+            is_uncertain=True,
+            confidence_factor=0.5,
+            explanation="One or both temporal expressions cannot be normalized into comparable intervals.",
+        )
+
+    b1 = extract_year_bounds(s1_raw)
+    b2 = extract_year_bounds(s2_raw)
+    if not b1 or not b2:
+        return TemporalCompatibilityVerdict(
+            status="unknown",
+            compatible=None,
+            is_uncertain=True,
+            confidence_factor=0.5,
+            explanation="Year bounds unavailable for temporal comparison.",
+        )
+
+    min1, max1 = b1
+    min2, max2 = b2
+
+    # Approximate margin +-1 year when either scope is explicitly marked approximate
+    approx_pair = n1.is_approximate or n2.is_approximate
+    pad = 1 if approx_pair else 0
+
+    if n1.normalized == n2.normalized:
+        return TemporalCompatibilityVerdict(
+            status="identical",
+            compatible=True,
+            is_uncertain=approx_pair,
+            confidence_factor=0.85 if approx_pair else 1.0,
+            explanation=f"Identical temporal scopes '{n1.normalized}'.",
+        )
+
+    # Disjoint check without approximate padding first, then with approx padding
+    strict_overlap = not (max1 < min2 or max2 < min1)
+    if strict_overlap:
+        if n1.is_ongoing or n2.is_ongoing or n1.kind == "end_date" or n2.kind == "end_date":
+            return TemporalCompatibilityVerdict(
+                status="open_ended_overlap",
+                compatible=True,
+                is_uncertain=approx_pair,
+                confidence_factor=0.85 if approx_pair else 1.0,
+                explanation=f"Open-ended temporal interval '{n1.normalized}' overlaps '{n2.normalized}'.",
+            )
+        if approx_pair:
+            return TemporalCompatibilityVerdict(
+                status="approximate_overlap",
+                compatible=True,
+                is_uncertain=True,
+                confidence_factor=0.8,
+                explanation=f"Approximate temporal scope '{n1.normalized}' overlaps '{n2.normalized}'.",
+            )
+        return TemporalCompatibilityVerdict(
+            status="overlapping",
+            compatible=True,
+            is_uncertain=False,
+            confidence_factor=1.0,
+            explanation=f"Closed temporal bounds '{n1.normalized}' and '{n2.normalized}' overlap.",
+        )
+
+    if approx_pair and not (max1 + pad < min2 or max2 + pad < min1):
+        return TemporalCompatibilityVerdict(
+            status="approximate_overlap",
+            compatible=True,
+            is_uncertain=True,
+            confidence_factor=0.75,
+            explanation=f"Approximate tolerance (+/-1y) links '{n1.normalized}' and '{n2.normalized}'.",
+        )
+
+    return TemporalCompatibilityVerdict(
+        status="disjoint",
+        compatible=False,
+        is_uncertain=False,
+        confidence_factor=1.0 if predicate_behavior == "event" else 0.0,
+        explanation=f"Temporal bounds '{n1.normalized}' and '{n2.normalized}' are strictly disjoint.",
+    )
 
 
 def temporal_scopes_overlap(

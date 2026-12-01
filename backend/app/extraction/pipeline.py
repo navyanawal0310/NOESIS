@@ -21,8 +21,7 @@ from backend.app.graph.base import BaseGraphRepository
 from backend.app.ingestion.chunking import DocumentChunk
 from backend.app.ingestion.parser import ParsedDocument
 from backend.app.llm.base import BaseLLMProvider
-from backend.app.ontology.models import Claim, Document, EntityType, Evidence, Polarity, Predicate
-from backend.app.ontology.predicates import is_functional_predicate, is_symmetric_predicate
+from backend.app.ontology.models import Claim, Document, EntityType, Evidence, Predicate
 from backend.app.ontology.temporal import normalize_temporal_expression, temporal_scopes_overlap
 
 logger = logging.getLogger("noesis.extraction.pipeline")
@@ -753,81 +752,69 @@ class EvidenceConstrainedExtractor:
                 self.repo.add_evidence(ev_node)
                 evidence_added += 1
 
-        # Contradiction integrity detection
+        # Contradiction integrity detection (predicate-aware + temporal compatibility)
+        from backend.app.evidence.contradictions import evaluate_claim_pair_conflict
+
         new_claim_ids = {rec.claim_id for rec in all_accepted}
         newly_detected_contradictions: List[Dict[str, Any]] = []
         document_associated_contradictions: List[Dict[str, Any]] = []
         total_corpus_contradictions = 0
 
+        docs_by_id = {d.id: d for d in self.repo.list_documents()}
+        entity_names_map = {
+            e.id: [e.canonical_name, *e.aliases]
+            for e in self.repo.list_entities()
+        }
         all_claims = self.repo.list_claims()
         for i, c1 in enumerate(all_claims):
+            ev1_list = self.repo.get_evidence_for_claim(c1.id)
             for c2 in all_claims[i + 1 :]:
                 if c1.predicate != c2.predicate:
                     continue
-
-                same_endpoints = (
-                    (c1.subject_id == c2.subject_id and c1.object_id == c2.object_id)
-                    or (
-                        is_symmetric_predicate(c1.predicate)
-                        and {c1.subject_id, c1.object_id} == {c2.subject_id, c2.object_id}
-                    )
+                ev2_list = self.repo.get_evidence_for_claim(c2.id)
+                assessment = evaluate_claim_pair_conflict(
+                    c1=c1,
+                    c2=c2,
+                    ev1_list=ev1_list,
+                    ev2_list=ev2_list,
+                    docs_by_id=docs_by_id,
+                    entity_names_map=entity_names_map,
                 )
-                is_opposite_polarity_conflict = same_endpoints and (c1.polarity != c2.polarity)
-                is_functional_conflict = (
-                    is_functional_predicate(c1.predicate)
-                    and c1.subject_id == c2.subject_id
-                    and c1.object_id != c2.object_id
-                    and c1.polarity == Polarity.AFFIRMED
-                    and c2.polarity == Polarity.AFFIRMED
-                )
+                if assessment.is_active_conflict:
+                    total_corpus_contradictions += 1
+                    was_already_flagged = c2.id in c1.contradiction_ids or c1.id in c2.contradiction_ids
+                    self.repo.add_contradiction(c1.id, c2.id)
 
-                if is_opposite_polarity_conflict or is_functional_conflict:
-                    if self._are_temporally_incompatible(c1.temporal_scope, c2.temporal_scope):
-                        total_corpus_contradictions += 1
-                        was_already_flagged = c2.id in c1.contradiction_ids or c1.id in c2.contradiction_ids
-                        self.repo.add_contradiction(c1.id, c2.id)
+                    c1_quotes = [ev.quote for ev in ev1_list]
+                    c2_quotes = [ev.quote for ev in ev2_list]
+                    detail = {
+                        "claim_1_id": c1.id,
+                        "claim_2_id": c2.id,
+                        "subject_id": c1.subject_id,
+                        "predicate": c1.predicate,
+                        "object_id": c1.object_id,
+                        "polarity_1": c1.polarity.value if hasattr(c1.polarity, "value") else str(c1.polarity),
+                        "polarity_2": c2.polarity.value if hasattr(c2.polarity, "value") else str(c2.polarity),
+                        "temporal_scope_1": c1.temporal_scope,
+                        "temporal_scope_2": c2.temporal_scope,
+                        "conflict_classification": assessment.classification.value,
+                        "temporal_compatibility": assessment.temporal_verdict.status,
+                        "evidence_1": c1_quotes,
+                        "evidence_2": c2_quotes,
+                        "reason": assessment.reason,
+                    }
 
-                        c1_quotes = [ev.quote for ev in self.repo.get_evidence_for_claim(c1.id)]
-                        c2_quotes = [ev.quote for ev in self.repo.get_evidence_for_claim(c2.id)]
-                        reason = (
-                            (
-                                f"Opposite polarity conflict on predicate '{c1.predicate}': "
-                                f"Claim {c1.id[:8]} asserts {c1.polarity} while Claim {c2.id[:8]} asserts {c2.polarity} "
-                                f"for subject '{c1.subject_id}' and object '{c1.object_id}'."
-                            )
-                            if is_opposite_polarity_conflict
-                            else (
-                                f"Functional attribute conflict on single-valued predicate '{c1.predicate}': "
-                                f"Subject '{c1.subject_id}' has conflicting affirmed values "
-                                f"'{c1.object_id}' and '{c2.object_id}'."
-                            )
-                        )
-                        detail = {
-                            "claim_1_id": c1.id,
-                            "claim_2_id": c2.id,
-                            "subject_id": c1.subject_id,
-                            "predicate": c1.predicate,
-                            "object_id": c1.object_id,
-                            "polarity_1": c1.polarity.value if hasattr(c1.polarity, "value") else str(c1.polarity),
-                            "polarity_2": c2.polarity.value if hasattr(c2.polarity, "value") else str(c2.polarity),
-                            "temporal_scope_1": c1.temporal_scope,
-                            "temporal_scope_2": c2.temporal_scope,
-                            "evidence_1": c1_quotes,
-                            "evidence_2": c2_quotes,
-                            "reason": reason,
-                        }
-
-                        c1_doc_ids = {ev.document_id for ev in self.repo.get_evidence_for_claim(c1.id)}
-                        c2_doc_ids = {ev.document_id for ev in self.repo.get_evidence_for_claim(c2.id)}
-                        if (
-                            document.document_id in c1_doc_ids
-                            or document.document_id in c2_doc_ids
-                            or c1.id in new_claim_ids
-                            or c2.id in new_claim_ids
-                        ):
-                            document_associated_contradictions.append(detail)
-                            if not was_already_flagged:
-                                newly_detected_contradictions.append(detail)
+                    c1_doc_ids = {ev.document_id for ev in ev1_list}
+                    c2_doc_ids = {ev.document_id for ev in ev2_list}
+                    if (
+                        document.document_id in c1_doc_ids
+                        or document.document_id in c2_doc_ids
+                        or c1.id in new_claim_ids
+                        or c2.id in new_claim_ids
+                    ):
+                        document_associated_contradictions.append(detail)
+                        if not was_already_flagged:
+                            newly_detected_contradictions.append(detail)
 
         if cache_hits > 0 and fresh_inferences == 0:
             cache_status = "cache_hit"

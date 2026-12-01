@@ -19,6 +19,8 @@ class PredicateSemantics(BaseModel):
     range_types: Tuple[EntityType, ...]
     is_functional: bool = False
     is_temporally_scoped: bool = True
+    temporal_behavior: str = "state"  # 'event' or 'state'
+    exclusive_when_qualified: bool = False
     description: str
 
 
@@ -31,6 +33,7 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.ORGANIZATION, EntityType.PROJECT),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="event",
         description="Directed founding or establishment of an organization or research project.",
     ),
     Predicate.WORKED_ON: PredicateSemantics(
@@ -41,6 +44,7 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.PROJECT,),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="state",
         description="Directed participation of a researcher in a research project.",
     ),
     Predicate.DEVELOPED: PredicateSemantics(
@@ -51,6 +55,7 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.TECHNOLOGY, EntityType.PROJECT),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="event",
         description="Directed creation or engineering of a technology or system.",
     ),
     Predicate.EMPLOYED_BY: PredicateSemantics(
@@ -61,6 +66,8 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.ORGANIZATION,),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="state",
+        exclusive_when_qualified=True,
         description="Directed employment affiliation between a person and an organization.",
     ),
     Predicate.COLLABORATED_WITH: PredicateSemantics(
@@ -81,6 +88,7 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.PUBLICATION, EntityType.TECHNOLOGY, EntityType.PROJECT),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="event",
         description="Directed authorship relationship.",
     ),
     Predicate.PUBLISHED: PredicateSemantics(
@@ -91,6 +99,7 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.PUBLICATION, EntityType.TECHNOLOGY),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="event",
         description="Directed publication or release relationship.",
     ),
     Predicate.ACQUIRED: PredicateSemantics(
@@ -101,6 +110,7 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.ORGANIZATION, EntityType.TECHNOLOGY, EntityType.PROJECT),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="event",
         description="Directed corporate acquisition relationship.",
     ),
     Predicate.FUNDED: PredicateSemantics(
@@ -111,6 +121,8 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.PROJECT, EntityType.ORGANIZATION),
         is_functional=False,
         is_temporally_scoped=True,
+        temporal_behavior="state",
+        exclusive_when_qualified=True,
         description="Directed financial sponsorship relationship.",
     ),
     Predicate.LOCATED_IN: PredicateSemantics(
@@ -121,6 +133,8 @@ PREDICATE_REGISTRY: Dict[Predicate, PredicateSemantics] = {
         range_types=(EntityType.LOCATION,),
         is_functional=True,
         is_temporally_scoped=True,
+        temporal_behavior="state",
+        exclusive_when_qualified=True,
         description="Functional spatial headquarters or domicile relationship (single-valued per active period).",
     ),
     Predicate.USES: PredicateSemantics(
