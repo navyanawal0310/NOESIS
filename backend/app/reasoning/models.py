@@ -98,9 +98,25 @@ class StructuredQueryPlan(BaseModel):
         default_factory=list,
         description="List of document IDs to ablate/exclude for counterfactual testing",
     )
+    excluded_source_groups: List[str] = Field(
+        default_factory=list,
+        description="Optional source dependency group IDs to exclude collectively",
+    )
     source_document_ids: List[str] = Field(
         default_factory=list,
         description="Optional whitelist restricting reasoning to evidence from specific source documents",
+    )
+    enforce_evidence_eligibility: bool = Field(
+        default=False,
+        description="When True, strictly rejects INVALID and ungrounded INSUFFICIENT evidence classifications",
+    )
+    use_source_dependency: bool = Field(
+        default=True,
+        description="Whether to deduplicate dependent source groups when scoring support",
+    )
+    use_predicate_temporal_contradiction: bool = Field(
+        default=True,
+        description="Whether to apply predicate-aware temporal contradiction semantics during traversal",
     )
     temporal_constraint: Optional[str] = Field(
         default=None,
@@ -132,6 +148,45 @@ class PathSegment(BaseModel):
     contradictions: List[Claim] = Field(default_factory=list)
 
 
+class HopEvidenceProfile(BaseModel):
+    """Per-hop provenance and conflict profile inside a reasoning path."""
+
+    claim_id: str
+    predicate: str
+    supporting_evidence_ids: List[str] = Field(default_factory=list)
+    opposing_evidence_ids: List[str] = Field(default_factory=list)
+    supporting_source_groups: List[str] = Field(default_factory=list)
+    temporal_compatibility: str = "unknown"
+    conflict_classifications: List[str] = Field(default_factory=list)
+    unresolved_conflict_ids: List[str] = Field(default_factory=list)
+
+
+class PathEvidenceProfile(BaseModel):
+    """Comprehensive evidence profile for an entire multi-hop reasoning path."""
+
+    path_index: int
+    claim_sequence: List[str] = Field(default_factory=list)
+    path_status: str = "supported"  # 'supported', 'disputed', 'unsupported', 'uncertain'
+    supporting_evidence_per_hop: List[List[str]] = Field(default_factory=list)
+    opposing_evidence_per_hop: List[List[str]] = Field(default_factory=list)
+    supporting_source_groups: List[str] = Field(default_factory=list)
+    critical_claims: List[str] = Field(default_factory=list)
+    temporal_compatibility: str = "compatible"
+    unresolved_conflicts: List[str] = Field(default_factory=list)
+    hop_profiles: List[HopEvidenceProfile] = Field(default_factory=list)
+
+
+class ConflictPropagationSummary(BaseModel):
+    """Isolates on-path active conflicts from off-path, excluded, disjoint, or irrelevant conflicts."""
+
+    on_path_conflict_ids: List[str] = Field(default_factory=list)
+    off_path_graph_conflict_ids: List[str] = Field(default_factory=list)
+    excluded_conflict_ids: List[str] = Field(default_factory=list)
+    out_of_scope_conflict_ids: List[str] = Field(default_factory=list)
+    irrelevant_conflict_ids: List[str] = Field(default_factory=list)
+    active_conflict_assessments: List[Dict[str, Any]] = Field(default_factory=list)
+
+
 class ReasoningPath(BaseModel):
     """A complete multi-hop reasoning path from start entity to target."""
 
@@ -140,6 +195,7 @@ class ReasoningPath(BaseModel):
     hop_count: int
     path_confidence: float
     supporting_document_ids: List[str]
+    path_profile: Optional[PathEvidenceProfile] = None
 
 
 class ReasoningResult(BaseModel):
@@ -153,6 +209,7 @@ class ReasoningResult(BaseModel):
     hop_count: int = 0
     conflicting_claims: List[Claim] = Field(default_factory=list)
     evidence_records: List[Evidence] = Field(default_factory=list)
+    opposing_evidence_records: List[Evidence] = Field(default_factory=list)
     execution_time_ms: float
     confidence: float = 0.0
     robustness_score: Optional[float] = None
@@ -160,5 +217,9 @@ class ReasoningResult(BaseModel):
     search_limit_reached: bool = False
     paths_truncated_count: int = 0
     gap_reason: Optional[str] = None
+    path_profiles: List[PathEvidenceProfile] = Field(default_factory=list)
+    claim_support_profiles: Dict[str, Any] = Field(default_factory=dict)
+    conflict_propagation: Optional[ConflictPropagationSummary] = None
+    source_dependency_summary: Optional[Dict[str, Any]] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
     explanation: str

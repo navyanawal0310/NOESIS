@@ -46,6 +46,14 @@ class GroundedAnswer(BaseModel):
     inference_mode: Optional[str] = None
     search_limit_reached: bool = False
     clarification_candidates: List[str] = Field(default_factory=list)
+    # Q-04 Evidence Intelligence Fields (backwards-compatible defaults)
+    claim_support_profiles: Dict[str, Any] = Field(default_factory=dict)
+    path_evidence_profiles: List[Dict[str, Any]] = Field(default_factory=list)
+    conflict_propagation: Optional[Dict[str, Any]] = None
+    source_dependency_summary: Optional[Dict[str, Any]] = None
+    opposing_quotes: List[str] = Field(default_factory=list)
+    explanation_limitations: List[str] = Field(default_factory=list)
+    evidence_analysis_complete: bool = True
 
 
 class GroundedAnswerGenerator:
@@ -97,6 +105,14 @@ class GroundedAnswerGenerator:
             elapsed = (time.perf_counter() - start_time) * 1000
             resolved_status_code = status_code or default_code
 
+            insuff_lims: List[str] = []
+            if plan.unsupported_constraints:
+                insuff_lims.append("Unsupported query constraints prevented graph execution.")
+            elif result.gap_reason == "temporal_unverified":
+                insuff_lims.append("Temporal compatibility cannot be established.")
+            else:
+                insuff_lims.append("No eligible supporting evidence establishes the requested conclusion.")
+
             return GroundedAnswer(
                 answer=answer_text,
                 status="insufficient_evidence",
@@ -125,6 +141,9 @@ class GroundedAnswerGenerator:
                 plan_validation_status=extra.get("plan_validation_status"),
                 inference_mode="compound" if plan.compound else ("direct" if result.hop_count <= 1 else "multi_hop_inferred"),
                 search_limit_reached=result.search_limit_reached,
+                explanation_limitations=insuff_lims,
+                conflict_propagation=result.conflict_propagation.model_dump() if result.conflict_propagation else None,
+                evidence_analysis_complete=not result.search_limit_reached,
             )
 
         # Extract verified facts, claim IDs, and canonical paths
@@ -171,16 +190,38 @@ class GroundedAnswerGenerator:
         target_str = ", ".join(matching_names) if matching_names else "None"
         doc_str = ", ".join(supporting_docs) if supporting_docs else "None"
 
+        limitations: List[str] = []
+        if result.source_dependency_summary:
+            grp_cnt = result.source_dependency_summary.get("estimated_independent_source_groups", 0)
+            indep_st = result.source_dependency_summary.get("independence_status", "established")
+            limitations.append(
+                f"Supported by {grp_cnt} source group(s) (independence status: {indep_st})."
+            )
+            if indep_st == "unknown":
+                limitations.append("Source independence could not be fully verified from document metadata.")
+        if has_contradictions:
+            limitations.append("Disputed by opposing claim(s) on active reasoning path(s).")
+        if len(result.paths) > 1:
+            limitations.append(f"Alternative evidence-bearing path(s) found ({len(result.paths)} valid paths).")
+        if any(p.critical_claims for p in result.path_profiles):
+            limitations.append("At least one hop relies on a single source dependency group.")
+        if any(p.temporal_compatibility == "unknown" for p in result.path_profiles):
+            limitations.append("Temporal compatibility cannot be verified for at least one hop.")
+        if result.search_limit_reached:
+            limitations.append(
+                f"Search limit reached ({result.paths_truncated_count} path(s) truncated); analysis incomplete."
+            )
+
         deterministic_text = (
             f"Based on {mode_desc} from '{start_name}', "
-            f"matching indexed entities: {target_str} (Graph Support Confidence: {result.confidence:.2f}; "
+            f"matching indexed entities: {target_str} (Support Heuristic C(e): {result.confidence:.2f}; "
             f"Claims: [{', '.join(c[:10] for c in claim_ids[:5])}]). "
             f"Supporting sources: [{doc_str}]."
         )
         if plan.compound and result.metadata.get("count") is not None:
             deterministic_text += f" Verified count: {result.metadata['count']}."
         if has_contradictions:
-            deterministic_text += " Note: Competing conflicting claims exist in the indexed corpus."
+            deterministic_text += " Disputed by opposing claim(s) on the selected reasoning path."
         if result.search_limit_reached:
             deterministic_text += (
                 f" Notice: Search limit was reached ({result.paths_truncated_count} path(s) truncated); "
@@ -256,4 +297,11 @@ class GroundedAnswerGenerator:
             reasoning_paths=reasoning_paths,
             inference_mode=inference_mode,
             search_limit_reached=result.search_limit_reached,
+            claim_support_profiles=result.claim_support_profiles,
+            path_evidence_profiles=[p.model_dump() for p in result.path_profiles],
+            conflict_propagation=result.conflict_propagation.model_dump() if result.conflict_propagation else None,
+            source_dependency_summary=result.source_dependency_summary,
+            opposing_quotes=[ev.quote for ev in result.opposing_evidence_records],
+            explanation_limitations=limitations,
+            evidence_analysis_complete=not result.search_limit_reached,
         )

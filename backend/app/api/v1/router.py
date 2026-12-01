@@ -19,6 +19,7 @@ from backend.app.api.deps import (
     get_repository,
 )
 from backend.app.config import settings
+from backend.app.evidence.contradictions import evaluate_claim_pair_conflict
 from backend.app.extraction.pipeline import EvidenceConstrainedExtractor
 from backend.app.graph.base import BaseGraphRepository
 from backend.app.ingestion.chunking import DocumentChunker
@@ -65,6 +66,9 @@ class HealthResponse(BaseModel):
 class CounterfactualRequest(BaseModel):
     query_plan: StructuredQueryPlan
     target_entity_id: str
+    compute_minimal_sets: bool = True
+    max_single_tests: int = Field(default=100, ge=1, le=500)
+    max_group_tests: int = Field(default=100, ge=1, le=500)
 
 
 class NaturalQueryRequest(BaseModel):
@@ -679,10 +683,22 @@ def get_llm_status(llm: BaseLLMProvider = Depends(get_llm)):
 # 15. GET /api/v1/contradictions
 @router.get("/contradictions")
 def get_contradictions(repo: BaseGraphRepository = Depends(get_repository)):
-    """Returns detected pairs of contradictory claims."""
+    """Returns detected pairs of contradictory claims with predicate-aware temporal conflict classification."""
     pairs = repo.get_contradictions()
+    docs_by_id = {d.id: d for d in repo.list_documents()}
+    entity_names_map = {e.id: [e.canonical_name, *e.aliases] for e in repo.list_entities()}
     results = []
     for c1, c2 in pairs:
+        ev1 = repo.get_evidence_for_claim(c1.id)
+        ev2 = repo.get_evidence_for_claim(c2.id)
+        assessment = evaluate_claim_pair_conflict(
+            c1=c1,
+            c2=c2,
+            ev1_list=ev1,
+            ev2_list=ev2,
+            docs_by_id=docs_by_id,
+            entity_names_map=entity_names_map,
+        )
         results.append(
             {
                 "claim_1": c1,
@@ -690,6 +706,10 @@ def get_contradictions(repo: BaseGraphRepository = Depends(get_repository)):
                 "subject_id": c1.subject_id,
                 "predicate": c1.predicate,
                 "conflict_type": "polarity_inversion" if c1.object_id == c2.object_id else "attribute_dispute",
+                "conflict_classification": assessment.classification.value,
+                "is_active_conflict": assessment.is_active_conflict,
+                "temporal_compatibility": assessment.temporal_verdict.status,
+                "reason": assessment.reason,
             }
         )
     return {"total_contradictions": len(results), "contradictions": results}
@@ -701,11 +721,14 @@ def run_counterfactual_ablation(
     request: CounterfactualRequest,
     engine: BoundedReasoningEngine = Depends(get_reasoning_engine),
 ):
-    """Executes counterfactual evidence ablation testing by systematically removing supporting documents."""
+    """Executes single-source, source-group, critical-source, and bounded minimal evidence set ablation."""
     return evaluate_evidence_ablation(
         plan=request.query_plan,
         target_entity_id=request.target_entity_id,
         engine=engine,
+        max_single_tests=request.max_single_tests,
+        max_group_tests=request.max_group_tests,
+        compute_minimal_sets=request.compute_minimal_sets,
     )
 
 

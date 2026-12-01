@@ -4,14 +4,21 @@ import time
 import uuid
 from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
+from backend.app.evidence.classification import classify_evidence_record
+from backend.app.evidence.contradictions import evaluate_claim_pair_conflict
+from backend.app.evidence.dependency import SourceDependencyAnalyzer
+from backend.app.evidence.profiles import build_claim_support_profile
 from backend.app.extraction.validator import validate_evidence_quotation
 from backend.app.graph.base import BaseGraphRepository
-from backend.app.ontology.models import Claim, Entity, Evidence, Polarity
+from backend.app.ontology.models import Claim, Entity, Evidence, EvidenceClassification, Polarity
 from backend.app.ontology.predicates import is_symmetric_predicate
 from backend.app.ontology.temporal import temporal_scope_satisfies
 from backend.app.reasoning.confidence import compute_claim_confidence, compute_path_confidence
 from backend.app.reasoning.models import (
     CompoundOperation,
+    ConflictPropagationSummary,
+    HopEvidenceProfile,
+    PathEvidenceProfile,
     PathSegment,
     ReasoningPath,
     ReasoningResult,
@@ -143,15 +150,42 @@ class BoundedReasoningEngine:
                 explanation=f"Query specifies {num_steps} steps which exceeds max_hops={plan.max_hops}.",
             )
 
-        # 3. Recursive path search with bounded ceiling and relationship/predicate cycle prevention
-        completed_paths: List[ReasoningPath] = []
-        seen_claim_sigs: Set[Tuple[str, ...]] = set()
+        # 3. Precompute corpus document dependency index & recursive path search
+        corpus_docs_by_id = {d.id: d for d in self.repo.list_documents()}
+        entity_names_map = {e.id: [e.canonical_name, *e.aliases] for e in self.repo.list_entities()}
+        dep_analyzer = SourceDependencyAnalyzer()
+        all_corpus_ev = [
+            ev
+            for cl in self.repo.list_claims()
+            for ev in self.repo.get_evidence_for_claim(cl.id)
+        ]
+        corpus_dep = (
+            dep_analyzer.analyze_documents(list(corpus_docs_by_id.values()), all_corpus_ev)
+            if corpus_docs_by_id
+            else None
+        )
+
         excluded_docs = set(plan.excluded_document_ids)
+        if plan.excluded_source_groups and corpus_dep:
+            grp_set = set(plan.excluded_source_groups)
+            for grp in corpus_dep.dependency_groups:
+                if grp.group_id in grp_set or grp.canonical_representative_id in grp_set:
+                    excluded_docs.update(grp.document_ids)
+
         source_docs = set(plan.source_document_ids)
         allow_negated = plan.include_negated or plan.polarity_constraint == Polarity.NEGATED
+
+        completed_paths: List[ReasoningPath] = []
+        seen_claim_sigs: Set[Tuple[str, ...]] = set()
         path_limit = plan.max_paths if plan.max_paths is not None else self.max_paths
         search_limit_reached = False
         paths_truncated_count = 0
+
+        excluded_conflict_ids: Set[str] = set()
+        out_of_scope_conflict_ids: Set[str] = set()
+        irrelevant_conflict_ids: Set[str] = set()
+        active_conflict_assessments_by_pair: Dict[Tuple[str, str], Dict[str, Any]] = {}
+        opposing_ev_by_claim: Dict[str, List[Evidence]] = {}
 
         def _canonical_rel_key(claim: Claim) -> Tuple[Any, ...]:
             pred_u = claim.predicate.strip().upper()
@@ -243,36 +277,111 @@ class BoundedReasoningEngine:
                 if step.target_type and next_entity.type != step.target_type:
                     continue
 
-                # Evidence retrieval & strict ablation / source-whitelist filtering
+                # Evidence retrieval, strict ablation/source filtering & epistemic eligibility gate
                 evidence = self.repo.get_evidence_for_claim(claim.id)
-                active_evidence = [
+                filtered_evidence = [
                     ev
                     for ev in evidence
                     if ev.document_id not in excluded_docs
                     and (not source_docs or ev.document_id in source_docs)
                 ]
+                if not filtered_evidence:
+                    continue
+
+                active_evidence: List[Evidence] = []
+                for ev in filtered_evidence:
+                    doc_obj = corpus_docs_by_id.get(ev.document_id)
+                    ev_assess = classify_evidence_record(
+                        evidence=ev,
+                        claim=claim,
+                        document=doc_obj,
+                        entity_names_map=entity_names_map,
+                    )
+                    if allow_negated and claim.polarity == Polarity.NEGATED:
+                        if ev_assess.eligible_for_negated_reasoning:
+                            active_evidence.append(ev)
+                    else:
+                        if ev_assess.eligible_for_positive_reasoning:
+                            active_evidence.append(ev)
+                        elif (
+                            not plan.enforce_evidence_eligibility
+                            and ev.classification is None
+                            and not ev.modality
+                            and ev_assess.classification == EvidenceClassification.INVALID
+                        ):
+                            # Legacy compatibility for corrupted-quotation confidence test when strict gate is off
+                            active_evidence.append(ev)
+
                 if not active_evidence:
                     continue
 
-                # Contradiction check respecting excluded_docs and source_docs
-                contra_claims = []
+                # Contradiction check respecting excluded_docs, source_docs, temporal scope & predicate semantics
+                contra_claims: List[Claim] = []
+                candidate_opponents: Dict[str, Claim] = {}
                 for cid in claim.contradiction_ids:
-                    c = self.repo.get_claim(cid)
-                    if c:
-                        c_evidence = self.repo.get_evidence_for_claim(c.id)
-                        active_c_ev = [
-                            ev
-                            for ev in c_evidence
-                            if ev.document_id not in excluded_docs
-                            and (not source_docs or ev.document_id in source_docs)
-                        ]
-                        if active_c_ev:
+                    c_obj = self.repo.get_claim(cid)
+                    if c_obj and c_obj.id != claim.id:
+                        candidate_opponents[c_obj.id] = c_obj
+
+                if plan.use_predicate_temporal_contradiction:
+                    for neighbor_c, _ in self.repo.get_adjacent_claims(
+                        entity_id=claim.subject_id,
+                        direction="outgoing",
+                        predicate=claim.predicate,
+                    ):
+                        if neighbor_c.id != claim.id:
+                            candidate_opponents[neighbor_c.id] = neighbor_c
+                    if is_symmetric_predicate(claim.predicate):
+                        for neighbor_c, _ in self.repo.get_adjacent_claims(
+                            entity_id=claim.object_id,
+                            direction="both",
+                            predicate=claim.predicate,
+                        ):
+                            if neighbor_c.id != claim.id:
+                                candidate_opponents[neighbor_c.id] = neighbor_c
+
+                for c in candidate_opponents.values():
+                    c_evidence = self.repo.get_evidence_for_claim(c.id)
+                    active_c_ev = [
+                        ev
+                        for ev in c_evidence
+                        if ev.document_id not in excluded_docs
+                        and (not source_docs or ev.document_id in source_docs)
+                    ]
+                    if not active_c_ev:
+                        excluded_conflict_ids.add(c.id)
+                        continue
+                    if plan.temporal_constraint and not temporal_scope_satisfies(
+                        c.temporal_scope, plan.temporal_constraint
+                    ):
+                        out_of_scope_conflict_ids.add(c.id)
+                        continue
+
+                    if plan.use_predicate_temporal_contradiction:
+                        conflict_verdict = evaluate_claim_pair_conflict(
+                            c1=claim,
+                            c2=c,
+                            ev1_list=active_evidence,
+                            ev2_list=active_c_ev,
+                            docs_by_id=corpus_docs_by_id,
+                            entity_names_map=entity_names_map,
+                        )
+                        if conflict_verdict.is_active_conflict:
                             contra_claims.append(c)
+                            opposing_ev_by_claim[c.id] = active_c_ev
+                            pair_k = tuple(sorted((claim.id, c.id)))
+                            active_conflict_assessments_by_pair[pair_k] = conflict_verdict.model_dump()
+                        else:
+                            irrelevant_conflict_ids.add(c.id)
+                    else:
+                        if c.id in claim.contradiction_ids:
+                            contra_claims.append(c)
+                            opposing_ev_by_claim[c.id] = active_c_ev
 
                 # Validate evidence quotations against source document text
                 all_quotes_valid = True
                 for ev in active_evidence:
-                    doc = self.repo.get_document(ev.document_id)
+                    doc = corpus_docs_by_id.get(ev.document_id)
                     if doc:
                         v_res = validate_evidence_quotation(
                             doc.raw_text, ev.quote, ev.char_offset_start, ev.char_offset_end
@@ -280,11 +389,24 @@ class BoundedReasoningEngine:
                         if not v_res.is_valid:
                             all_quotes_valid = False
 
+                indep_count: Optional[int] = None
+                if plan.use_source_dependency:
+                    sup_docs_for_claim = [
+                        corpus_docs_by_id[ev.document_id]
+                        for ev in active_evidence
+                        if ev.document_id in corpus_docs_by_id
+                    ]
+                    if sup_docs_for_claim:
+                        indep_count = dep_analyzer.analyze_documents(
+                            sup_docs_for_claim, active_evidence
+                        ).estimated_independent_source_groups
+
                 seg_conf = compute_claim_confidence(
                     claim=claim,
                     evidence_list=active_evidence,
                     has_contradiction=len(contra_claims) > 0,
                     all_quotes_valid=all_quotes_valid,
+                    independent_source_count=indep_count,
                 )
 
                 segment = PathSegment(
@@ -386,22 +508,153 @@ class BoundedReasoningEngine:
             )
         )
 
-        # Collect unique matching entities and evidence
+        # Collect unique matching entities, evidence profiles, path profiles & conflict propagation
         matching_map: Dict[str, Entity] = {}
         all_evidence: Dict[str, Evidence] = {}
         all_conflicts: Dict[str, Claim] = {}
+        all_opposing_ev: Dict[str, Evidence] = {}
+        claim_profiles: Dict[str, Any] = {}
+        path_profiles: List[PathEvidenceProfile] = []
+        selected_claim_ids: Set[str] = set()
         has_disputes = False
+        on_path_conflict_ids: Set[str] = set()
 
-        for path in completed_paths:
+        for p_idx, path in enumerate(completed_paths):
             if path.terminal_entity.id not in matching_map:
                 matching_map[path.terminal_entity.id] = path.terminal_entity
+
+            hop_profiles: List[HopEvidenceProfile] = []
+            sup_per_hop: List[List[str]] = []
+            opp_per_hop: List[List[str]] = []
+            path_groups: List[str] = []
+            path_unresolved: List[str] = []
+            critical_claims_in_path: List[str] = []
+            path_temp_status = "compatible"
+
             for seg in path.segments:
+                selected_claim_ids.add(seg.claim.id)
                 if seg.is_disputed:
                     has_disputes = True
                 for ev in seg.evidence:
                     all_evidence[ev.id] = ev
+                    if corpus_dep and ev.document_id in corpus_dep.document_to_group:
+                        grp_id = corpus_dep.document_to_group[ev.document_id]
+                        if grp_id not in path_groups:
+                            path_groups.append(grp_id)
+
+                hop_opp_ids: List[str] = []
+                hop_conflict_classes: List[str] = []
+                hop_unresolved_ids: List[str] = []
                 for cc in seg.contradictions:
                     all_conflicts[cc.id] = cc
+                    on_path_conflict_ids.add(cc.id)
+                    hop_unresolved_ids.append(cc.id)
+                    if cc.id not in path_unresolved:
+                        path_unresolved.append(cc.id)
+                    for oev in opposing_ev_by_claim.get(cc.id, []):
+                        all_opposing_ev[oev.id] = oev
+                        if oev.id not in hop_opp_ids:
+                            hop_opp_ids.append(oev.id)
+                    pair_k = tuple(sorted((seg.claim.id, cc.id)))
+                    if pair_k in active_conflict_assessments_by_pair:
+                        cls_lbl = active_conflict_assessments_by_pair[pair_k]["classification"]
+                        if cls_lbl not in hop_conflict_classes:
+                            hop_conflict_classes.append(cls_lbl)
+
+                if seg.claim.id not in claim_profiles:
+                    claim_temp_status = (
+                        "verified"
+                        if (plan.temporal_constraint and temporal_scope_satisfies(seg.claim.temporal_scope, plan.temporal_constraint))
+                        else ("conflicting" if seg.is_disputed and seg.claim.temporal_scope else ("compatible" if seg.claim.temporal_scope else "unknown"))
+                    )
+                    prof = build_claim_support_profile(
+                        claim=seg.claim,
+                        evidence_list=seg.evidence + [
+                            oev for cc in seg.contradictions for oev in opposing_ev_by_claim.get(cc.id, [])
+                        ],
+                        docs_by_id=corpus_docs_by_id,
+                        entity_names_map=entity_names_map,
+                        has_active_conflict=seg.is_disputed,
+                        temporal_compatibility=claim_temp_status,
+                        opposing_claims_count=len(seg.contradictions),
+                        analyzer=dep_analyzer,
+                    )
+                    claim_profiles[seg.claim.id] = prof.model_dump()
+
+                c_prof = claim_profiles[seg.claim.id]
+                if c_prof["estimated_independent_source_groups"] <= 1:
+                    critical_claims_in_path.append(seg.claim.id)
+                if c_prof["temporal_compatibility"] == "unknown" and path_temp_status == "compatible":
+                    path_temp_status = "unknown"
+                if seg.is_disputed:
+                    path_temp_status = "conflicting"
+
+                sup_ids = [ev.id for ev in seg.evidence]
+                sup_per_hop.append(sup_ids)
+                opp_per_hop.append(hop_opp_ids)
+                hop_groups = [
+                    corpus_dep.document_to_group[ev.document_id]
+                    for ev in seg.evidence
+                    if corpus_dep and ev.document_id in corpus_dep.document_to_group
+                ]
+                hop_profiles.append(
+                    HopEvidenceProfile(
+                        claim_id=seg.claim.id,
+                        predicate=seg.claim.predicate,
+                        supporting_evidence_ids=sup_ids,
+                        opposing_evidence_ids=hop_opp_ids,
+                        supporting_source_groups=list(dict.fromkeys(hop_groups)),
+                        temporal_compatibility=c_prof["temporal_compatibility"],
+                        conflict_classifications=hop_conflict_classes,
+                        unresolved_conflict_ids=hop_unresolved_ids,
+                    )
+                )
+
+            p_prof = PathEvidenceProfile(
+                path_index=p_idx,
+                claim_sequence=[seg.claim.id for seg in path.segments],
+                path_status="disputed" if any(seg.is_disputed for seg in path.segments) else "supported",
+                supporting_evidence_per_hop=sup_per_hop,
+                opposing_evidence_per_hop=opp_per_hop,
+                supporting_source_groups=path_groups,
+                critical_claims=critical_claims_in_path,
+                temporal_compatibility=path_temp_status,
+                unresolved_conflicts=path_unresolved,
+                hop_profiles=hop_profiles,
+            )
+            path.path_profile = p_prof
+            path_profiles.append(p_prof)
+
+        # Isolate off-path graph conflicts (never falsely blame query result for unrelated corpus disputes)
+        off_path_conflict_ids: Set[str] = set()
+        for gc1, gc2 in self.repo.get_contradictions():
+            if gc1.id in selected_claim_ids or gc2.id in selected_claim_ids:
+                continue
+            for gid in (gc1.id, gc2.id):
+                if gid not in excluded_conflict_ids and gid not in out_of_scope_conflict_ids:
+                    off_path_conflict_ids.add(gid)
+
+        conflict_prop = ConflictPropagationSummary(
+            on_path_conflict_ids=sorted(on_path_conflict_ids),
+            off_path_graph_conflict_ids=sorted(off_path_conflict_ids),
+            excluded_conflict_ids=sorted(excluded_conflict_ids - on_path_conflict_ids),
+            out_of_scope_conflict_ids=sorted(out_of_scope_conflict_ids - on_path_conflict_ids),
+            irrelevant_conflict_ids=sorted(irrelevant_conflict_ids - on_path_conflict_ids),
+            active_conflict_assessments=list(active_conflict_assessments_by_pair.values()),
+        )
+
+        # Aggregate dependency summary across supporting evidence for returned paths
+        result_sup_ev = list(all_evidence.values())
+        result_sup_docs = [
+            corpus_docs_by_id[ev.document_id]
+            for ev in result_sup_ev
+            if ev.document_id in corpus_docs_by_id
+        ]
+        result_dep_summary = (
+            dep_analyzer.analyze_documents(result_sup_docs, result_sup_ev).model_dump()
+            if result_sup_ev
+            else None
+        )
 
         overall_confidence = max((p.path_confidence for p in completed_paths), default=0.0)
         status = "contradiction_detected" if has_disputes else "success"
@@ -411,8 +664,11 @@ class BoundedReasoningEngine:
             f"Successfully established {len(completed_paths)} reasoning path(s) spanning {num_steps} hops. "
             f"Matching entities: {summary_entities}."
         )
+        if result_dep_summary:
+            grp_cnt = result_dep_summary["estimated_independent_source_groups"]
+            explanation += f" Supported across {grp_cnt} estimated source group(s)."
         if has_disputes:
-            explanation += " Note: One or more underlying claims are subject to active factual disputes."
+            explanation += " Disputed by opposing claim(s) on selected reasoning path(s)."
         if search_limit_reached:
             explanation += (
                 f" Search limit ({path_limit} paths) reached; {paths_truncated_count} additional path(s) were truncated."
@@ -426,11 +682,16 @@ class BoundedReasoningEngine:
             paths=completed_paths,
             hop_count=num_steps,
             conflicting_claims=list(all_conflicts.values()),
-            evidence_records=list(all_evidence.values()),
+            evidence_records=result_sup_ev,
+            opposing_evidence_records=list(all_opposing_ev.values()),
             execution_time_ms=round(elapsed, 2),
             confidence=round(overall_confidence, 4),
             search_limit_reached=search_limit_reached,
             paths_truncated_count=paths_truncated_count,
+            path_profiles=path_profiles,
+            claim_support_profiles=claim_profiles,
+            conflict_propagation=conflict_prop,
+            source_dependency_summary=result_dep_summary,
             explanation=explanation,
         )
 
