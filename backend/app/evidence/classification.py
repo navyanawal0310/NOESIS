@@ -32,16 +32,16 @@ _EXPLICIT_NEGATION_RE = re.compile(
 )
 
 _RELATIONAL_EVIDENCE_CUE_RE = re.compile(
-    r"\b(?:found(?:ed|ing|er)?|establish(?:ed)?|started|incorporated|set\s+up|launched|"
-    r"work(?:ed|s|ing)?|research(?:ed|er)?|contribut(?:ed|ing)|involved\s+in|investigator|"
-    r"develop(?:ed|s|ing)?|engineer(?:ed)?|built|creat(?:e|ed)|originat(?:e|ed)|designed|"
-    r"employ(?:ed|s)?|worked\s+(?:for|at)|staff|director|fellow|architect|"
-    r"collaborat(?:ed|es|ing)?|partner(?:ed)?|alongside|co-authored|"
-    r"author(?:ed)?|wrote|written\s+by|publish(?:ed|es)?|released|"
-    r"acquir(?:ed|es)|bought|purchased|fund(?:ed|s|ing)?|financ(?:e|ed)|sponsor(?:ed)?|back(?:ed)?|"
-    r"locat(?:ed|es)?|based\s+in|headquartered|situated|resides|"
+    r"\b(?:found(?:ed|s|ing|er)?|establish(?:ed|es)?|started|start|incorporated|set\s+up|launch(?:ed|es)?|"
+    r"work(?:ed|s|ing)?|research(?:ed|es|er)?|contribut(?:e[sd]?|ing)|involved\s+in|investigator|"
+    r"develop(?:ed|s|ing)?|engineer(?:ed|s)?|built|build|creat(?:e|ed|es)|originat(?:e|ed|es)|design(?:ed|s)?|"
+    r"employ(?:ed|s|ing)?|staff|director|fellow|architect|"
+    r"collaborat(?:e[sd]?|ing)?|partner(?:ed|s)?|alongside|co-author(?:ed|s)?|"
+    r"author(?:ed|s)?|wrote|written\s+by|publish(?:ed|es)?|releas(?:e[sd]?)|"
+    r"acquir(?:e[sd]?|ing)|bought|buy|purchas(?:e[sd]?)|fund(?:ed|s|ing)?|financ(?:e[sd]?|ing)|sponsor(?:ed|s)?|back(?:ed|s)?|"
+    r"locat(?:e[sd]?)|based\s+in|headquartered|situated|resides?|"
     r"uses?|used|utiliz(?:es?|ed)|adopt(?:s|ed)?|rel(?:y|ies)\s+on|"
-    r"disput(?:es?|ed)|challeng(?:es?|ed)|refut(?:es?|ed)|contradict(?:s|ed)?|retract(?:ed)?)\b",
+    r"disput(?:es?|ed)|challeng(?:es?|ed)|refut(?:es?|ed)|contradict(?:s|ed)?|retract(?:ed|s)?)\b",
     re.IGNORECASE,
 )
 
@@ -62,7 +62,11 @@ class EvidenceAssessment(BaseModel):
     reason: str
 
 
-def _quote_mentions_entity(quote_lower: str, names: List[str]) -> bool:
+def _quote_mentions_entity(
+    quote_lower: str,
+    names: List[str],
+    document_text_lower: Optional[str] = None,
+) -> bool:
     for n in names:
         if not n or not n.strip():
             continue
@@ -75,6 +79,17 @@ def _quote_mentions_entity(quote_lower: str, names: List[str]) -> bool:
         parts = [p for p in stripped_n.split() if len(p) >= 3]
         if parts and re.search(r"\b" + re.escape(parts[-1]) + r"\b", quote_lower):
             return True
+    # Allow nominal/pronominal coreference inside verified quote if surrounding document names entity
+    if document_text_lower and re.search(
+        r"\b(?:he|she|they|it|its|their|this\s+(?:organization|company|lab|institute|project)|the\s+(?:organization|company|lab|institute|foundry|project))\b",
+        quote_lower,
+    ):
+        for n in names:
+            if not n or not n.strip():
+                continue
+            stripped_n = normalize_entity_name(n, strip_honorifics=True)
+            if n.strip().lower() in document_text_lower or (stripped_n and stripped_n in document_text_lower):
+                return True
     return False
 
 
@@ -139,13 +154,14 @@ def classify_evidence_record(
 
     # 2. Entity co-presence & relational cue check (guard against topical co-mentions without relation evidence)
     q_low = quote.lower()
+    doc_low = (document.raw_text or "").lower() if document is not None else None
     entity_ok = True
     if entity_names_map is not None:
         s_names = entity_names_map.get(claim.subject_id, [])
         o_names = entity_names_map.get(claim.object_id, [])
-        if s_names and not _quote_mentions_entity(q_low, s_names):
+        if s_names and not _quote_mentions_entity(q_low, s_names, doc_low):
             entity_ok = False
-        if o_names and not _quote_mentions_entity(q_low, o_names):
+        if o_names and not _quote_mentions_entity(q_low, o_names, doc_low):
             entity_ok = False
 
     rel_cue = bool(_RELATIONAL_EVIDENCE_CUE_RE.search(quote))

@@ -65,7 +65,7 @@ class SourceDependencySummary(BaseModel):
 class SourceDependencyAnalyzer:
     """Deterministic analyzer grouping exact/near-duplicate documents, identical passages, shared origins, and secondary reports."""
 
-    def __init__(self, near_duplicate_threshold: float = 0.72):
+    def __init__(self, near_duplicate_threshold: float = 0.78):
         self.near_duplicate_threshold = near_duplicate_threshold
 
     def _detect_pair_dependency(
@@ -83,11 +83,20 @@ class SourceDependencyAnalyzer:
         if norm1 and norm1 == norm2:
             return ("exact_duplicate", 1.0, f"Identical normalized raw text between {d1.id} and {d2.id}.")
 
-        # 2. Shared explicit source origin / syndicate metadata
+        # 2. Explicit source origin / syndicate metadata
         origin1 = d1.metadata.get("source_origin") or d1.metadata.get("syndicate_id") or d1.metadata.get("parent_document_id")
         origin2 = d2.metadata.get("source_origin") or d2.metadata.get("syndicate_id") or d2.metadata.get("parent_document_id")
-        if origin1 and origin2 and str(origin1).strip().lower() == str(origin2).strip().lower():
-            return ("shared_origin", 1.0, f"Shared source origin metadata '{origin1}'.")
+        if origin1 and origin2:
+            if str(origin1).strip().lower() == str(origin2).strip().lower():
+                return ("shared_origin", 1.0, f"Shared source origin metadata '{origin1}'.")
+            # Explicit distinct independent origin labels prevent false passage clustering on short claims
+            if (
+                not d1.metadata.get("cites_document_id")
+                and not d2.metadata.get("cites_document_id")
+                and len(norm1) < 160
+                and len(norm2) < 160
+            ):
+                return None
         if d1.metadata.get("parent_document_id") == d2.id or d2.metadata.get("parent_document_id") == d1.id:
             return ("attributed_secondary", 0.9, f"Explicit derivative link between {d1.id} and {d2.id}.")
         if (
@@ -107,23 +116,33 @@ class SourceDependencyAnalyzer:
         if d2.id.upper() in refs_in_1 or d1.id.upper() in refs_in_2 or cites_1 == d2.id.upper() or cites_2 == d1.id.upper():
             return ("attributed_secondary", 0.85, f"Explicitly attributed secondary reporting linking {d1.id} and {d2.id}.")
 
-        # 4. Duplicate passage / verbatim shared quote across distinct documents
-        q1_set = {_normalize_for_comparison(q) for q in quotes_by_doc.get(d1.id, []) if len(q.strip()) >= 20}
-        q2_set = {_normalize_for_comparison(q) for q in quotes_by_doc.get(d2.id, []) if len(q.strip()) >= 20}
-        shared_quotes = q1_set & q2_set
-        if shared_quotes:
-            return ("duplicate_passage", 1.0, f"Identical supporting passage copied across {d1.id} and {d2.id}.")
+        # 4. Duplicate copied passage embedded inside longer wrapper document(s)
+        q1_set = {_normalize_for_comparison(q): q for q in quotes_by_doc.get(d1.id, []) if len(q.strip()) >= 25}
+        q2_set = {_normalize_for_comparison(q): q for q in quotes_by_doc.get(d2.id, []) if len(q.strip()) >= 25}
+        shared_norm_quotes = set(q1_set.keys()) & set(q2_set.keys())
+        for nq in shared_norm_quotes:
+            if (len(norm1) >= 25 and norm1 in norm2) or (len(norm2) >= 25 and norm2 in norm1):
+                return ("duplicate_passage", 1.0, f"Document text embedded verbatim inside {d1.id}/{d2.id}.")
+            if len(norm1) > len(nq) + 15 and len(norm2) > len(nq) + 15:
+                return ("duplicate_passage", 1.0, f"Identical embedded passage copied across {d1.id} and {d2.id}.")
 
-        # Check overlapping long sentence passages inside raw text even without quote match
-        sents1 = {_normalize_for_comparison(s) for s in re.split(r"[.!?;\n]+", d1.raw_text or "") if len(s.strip()) >= 32}
-        sents2 = {_normalize_for_comparison(s) for s in re.split(r"[.!?;\n]+", d2.raw_text or "") if len(s.strip()) >= 32}
-        if sents1 & sents2:
+        # Check full normalized document embedded inside another document even without shared quote match
+        if (len(norm1) >= 30 and norm1 in norm2) or (len(norm2) >= 30 and norm2 in norm1):
+            return ("duplicate_passage", 0.98, f"Complete passage of one document embedded verbatim in {d1.id}/{d2.id}.")
+
+        # Check overlapping multi-clause sentence passages inside longer raw texts
+        sents1 = {_normalize_for_comparison(s) for s in re.split(r"[.!?;\n]+", d1.raw_text or "") if len(s.strip()) >= 40}
+        sents2 = {_normalize_for_comparison(s) for s in re.split(r"[.!?;\n]+", d2.raw_text or "") if len(s.strip()) >= 40}
+        if (sents1 & sents2) and (len(sents1) >= 2 or len(sents2) >= 2):
             return ("duplicate_passage", 0.95, f"Identical embedded sentence passage shared between {d1.id} and {d2.id}.")
 
-        # 5. Near-duplicate similarity over document text
-        sim = compute_char_ngram_jaccard(d1.raw_text or "", d2.raw_text or "", n=5)
-        if sim >= self.near_duplicate_threshold:
-            return ("near_duplicate", round(sim, 4), f"High character 5-gram Jaccard similarity ({round(sim, 3)}) between {d1.id} and {d2.id}.")
+        # 5. Near-duplicate similarity over substantive document text (must not differ on explicit years)
+        years1 = set(re.findall(r"\b\d{4}\b", norm1))
+        years2 = set(re.findall(r"\b\d{4}\b", norm2))
+        if not (years1 and years2 and years1 != years2):
+            sim = compute_char_ngram_jaccard(d1.raw_text or "", d2.raw_text or "", n=5)
+            if sim >= self.near_duplicate_threshold:
+                return ("near_duplicate", round(sim, 4), f"High character 5-gram Jaccard similarity ({round(sim, 3)}) between {d1.id} and {d2.id}.")
 
         return None
 

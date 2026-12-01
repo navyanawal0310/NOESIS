@@ -9,7 +9,6 @@ from pydantic import BaseModel, Field
 from backend.app.evidence.classification import EvidenceAssessment, classify_claim_evidence
 from backend.app.evidence.dependency import SourceDependencyAnalyzer, SourceDependencyGroup
 from backend.app.ontology.models import Claim, Document, Evidence, EvidenceClassification, Polarity
-from backend.app.reasoning.confidence import compute_claim_confidence
 
 
 class ClaimSupportProfile(BaseModel):
@@ -121,6 +120,8 @@ def build_claim_support_profile(
         temp_status = "unknown"
 
     # Use estimated independent source groups (not raw duplicate document count) for S in heuristic support score
+    from backend.app.reasoning.confidence import compute_claim_confidence
+
     all_quotes_valid = all(a.quotation_valid for a in assessments) if assessments else False
     eff_for_score = sup_ev if sup_ev else (opp_ev if claim.polarity == Polarity.NEGATED else [])
     eff_group_cnt = dep_summary.estimated_independent_source_groups if sup_ev else len({ev.document_id for ev in eff_for_score})
