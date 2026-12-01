@@ -306,8 +306,9 @@ class NLQueryPlanner:
 
         if pattern_plan is not None:
             plan = pattern_plan
-            if plan.intent is None:
-                plan.intent = intent
+            if len(plan.steps) >= 2 and intent in (QueryIntent.ENTITY_LOOKUP, QueryIntent.RELATIONSHIP_LOOKUP):
+                intent = QueryIntent.MULTI_HOP_REASONING
+            plan.intent = intent
         else:
             # Stage 4: Compact Hybrid/LLM Plan Compilation
             if not self.llm_provider:
@@ -477,7 +478,16 @@ class NLQueryPlanner:
         # Do not short-circuit compound or boolean 2-entity verification questions into legacy single-entity patterns
         if len(anchor_res.all_matched_entities) < 2:
             q_clean = question.strip()
-            if not re.search(r"\b(?:and\s+(?:who\s+|also\s+)?(?:worked|founded|developed|employed|collaborated)|contradict|dispute|how\s+many)\b", q_clean, re.I):
+            has_nested_clauses = bool(
+                re.search(
+                    r"\b(?:and\s+(?:who\s+|also\s+)?(?:worked|founded|developed|employed|collaborated)|contradict|dispute|how\s+many)\b|"
+                    r"\b(?:organization|org|lab|foundry|company|researcher|scientist|person|project)\s+(?:who|that|which|founded|funded|employed)\b|"
+                    r"\b(?:where\s+is\s+the\s+organization|by\s+the\s+organization)\b",
+                    q_clean,
+                    re.I,
+                )
+            )
+            if not has_nested_clauses:
                 ent = anchor_res.matched_entity
 
                 if _LEGACY_THREE_HOP_RE.search(q_clean):
@@ -559,12 +569,12 @@ class NLQueryPlanner:
                 EntityType.ORGANIZATION,
             )
 
-        if re.search(r"\b(?:employer|employed\s+by|works?\s+for|worked\s+for|company\s+(?:that\s+)?employ)\b", cl):
+        if re.search(r"\b(?:employer|employ(?:ed|s|ing)?|works?\s+for|worked\s+for|company\s+(?:that\s+)?employ)\b", cl):
             if EntityType.PERSON in current_types:
                 return TraversalStep(predicate="EMPLOYED_BY", direction="outgoing", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
             return TraversalStep(predicate="EMPLOYED_BY", direction="incoming", target_type=EntityType.PERSON), (EntityType.PERSON,)
 
-        if re.search(r"\b(?:founded|established|started|set\s+up|launched|founder)\b", cl):
+        if re.search(r"\b(?:founded|not\s+found|never\s+found|established|started|set\s+up|launched|founder)\b|\bdid\b.*\bfound\b", cl):
             if EntityType.PERSON in current_types and "who founded" not in cl:
                 return TraversalStep(predicate="FOUNDED", direction="outgoing", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
             if EntityType.ORGANIZATION in current_types or EntityType.PROJECT in current_types:
@@ -576,22 +586,24 @@ class NLQueryPlanner:
                 return TraversalStep(predicate="WORKED_ON", direction="incoming", target_type=EntityType.PERSON), (EntityType.PERSON,)
             return TraversalStep(predicate="WORKED_ON", direction="outgoing", target_type=EntityType.PROJECT), (EntityType.PROJECT,)
 
-        if re.search(r"\b(?:funded|financed|sponsored|backer|funder|funded\s+by)\b", cl):
-            if "funded by" in cl or "funder" in cl or "backer" in cl:
+        if re.search(r"\b(?:fund(?:ed|s|ing)?|financ(?:e|ed|ing)|sponsored|backer|funder|funded\s+by)\b", cl):
+            if EntityType.PROJECT in current_types and "what project" not in cl:
                 return TraversalStep(predicate="FUNDED", direction="incoming", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
-            if EntityType.PROJECT in current_types and ("what project" not in cl):
+            if ("funded by" in cl or "financed by" in cl) and EntityType.ORGANIZATION in current_types and re.search(r"\b(?:lab|foundry|organization|org|company)\s+(?:funded|financed)\s+by\b", cl):
+                return TraversalStep(predicate="FUNDED", direction="outgoing", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
+            if "funded by" in cl or "financed by" in cl or "funder" in cl or "backer" in cl:
                 return TraversalStep(predicate="FUNDED", direction="incoming", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
             if "foundry" in cl or "organization" in cl:
                 return TraversalStep(predicate="FUNDED", direction="outgoing", target_type=EntityType.ORGANIZATION), (EntityType.ORGANIZATION,)
             return TraversalStep(predicate="FUNDED", direction="outgoing", target_type=EntityType.PROJECT), (EntityType.PROJECT,)
 
-        if re.search(r"\b(?:developed|engineered|built|created|technology|software|system|protocol|engine|architecture|runtime)\b", cl):
+        if re.search(r"\b(?:develop(?:ed|s)?|engineer(?:ed)?|built|build|creat(?:e|ed)|originat(?:e|ed)|technology|software|system|protocol|engine|architecture|runtime)\b", cl):
             if EntityType.TECHNOLOGY in current_types:
                 t = EntityType.ORGANIZATION if ("organization" in cl or "lab" in cl or "company" in cl or "foundry" in cl) else None
                 return TraversalStep(predicate="DEVELOPED", direction="incoming", target_type=t), (EntityType.ORGANIZATION, EntityType.PERSON)
             return TraversalStep(predicate="DEVELOPED", direction="outgoing", target_type=EntityType.TECHNOLOGY), (EntityType.TECHNOLOGY,)
 
-        if re.search(r"\b(?:uses|used|utilizes|adopted|relies\s+on)\b", cl):
+        if re.search(r"\b(?:uses?|used|utilizes?|adopted|rel(?:y|ies)\s+on)\b", cl):
             if EntityType.TECHNOLOGY in current_types:
                 return TraversalStep(predicate="USES", direction="incoming", target_type=EntityType.PROJECT), (EntityType.PROJECT, EntityType.ORGANIZATION)
             return TraversalStep(predicate="USES", direction="outgoing", target_type=EntityType.TECHNOLOGY), (EntityType.TECHNOLOGY,)
@@ -613,19 +625,21 @@ class NLQueryPlanner:
 
         return None
 
-    def _compile_conjunctive_query(
+    def _compile_compound_binary_query(
         self,
         question: str,
         anchor_res: EntityAnchorResult,
         constraints: ExtractedConstraints,
         intent: QueryIntent,
+        operation: CompoundOperation,
+        splitter: str,
     ) -> Optional[StructuredQueryPlan]:
-        """Compiles bounded 2-branch INTERSECTION queries (e.g. 'worked on P and collaborated with E')."""
+        """Compiles bounded 2-branch INTERSECTION or UNION queries."""
         matched = anchor_res.all_matched_entities
         if len(matched) < 2:
             return None
 
-        parts = re.split(r"\s+\band\b\s+", question.strip(), maxsplit=1, flags=re.IGNORECASE)
+        parts = re.split(splitter, question.strip(), maxsplit=1, flags=re.IGNORECASE)
         if len(parts) != 2:
             return None
 
@@ -669,7 +683,7 @@ class NLQueryPlanner:
             excluded_document_ids=constraints.excluded_document_ids,
             source_document_ids=constraints.source_document_ids,
             temporal_constraint=constraints.temporal_constraint,
-            compound=CompoundPlanSpec(operation=CompoundOperation.INTERSECTION, branches=[b1, b2]),
+            compound=CompoundPlanSpec(operation=operation, branches=[b1, b2]),
         )
 
     def _compile_deterministic_asqc(
@@ -685,11 +699,21 @@ class NLQueryPlanner:
 
         ql = norm_q.lower_clean
 
-        # 1. Conjunctive branching ('worked on X and collaborated with Y')
+        # 1a. Conjunctive INTERSECTION branching ('worked on X and collaborated with Y')
         if constraints.has_conjunction and len(anchor_res.all_matched_entities) >= 2:
-            conj = self._compile_conjunctive_query(norm_q.original, anchor_res, constraints, intent)
+            conj = self._compile_compound_binary_query(
+                norm_q.original, anchor_res, constraints, intent, CompoundOperation.INTERSECTION, r"\s+\band\b\s+"
+            )
             if conj is not None:
                 return conj
+
+        # 1b. Disjunctive UNION branching ('worked on X or worked on Y')
+        if constraints.has_disjunction and len(anchor_res.all_matched_entities) >= 2:
+            disj = self._compile_compound_binary_query(
+                norm_q.original, anchor_res, constraints, intent, CompoundOperation.UNION, r"\s+\bor\b\s+"
+            )
+            if disj is not None:
+                return disj
 
         # 2. Explicit 2-entity boolean claim verification ('Did Apex Robotics Systems develop QubitSync Protocol?')
         if norm_q.is_boolean_question and len(anchor_res.all_matched_entities) == 2:
@@ -746,29 +770,38 @@ class NLQueryPlanner:
                 )
             return sub
 
-        # Passive voice 1-hop ("QuantumBridge Labs was founded by whom?", "Who was X founded by?")
+        # Passive voice 1-hop ("QuantumBridge Labs was founded by whom?", "By whom was X developed?", "X was engineered by which organization?")
         if (
-            re.search(r"\b(?:was|were)\s+.*\b(?:founded|established|started|created|developed|funded|authored|acquired|built)\s+by\b", ql)
-            and not re.search(r"\b(?:who\s+|that\s+|which\s+|of\s+the)\b", ql)
+            (
+                re.search(r"\b(?:was|were)\s+.*\b(?:founded|established|started|created|developed|funded|authored|acquired|built|engineered|originated)\s+by\b", ql)
+                or re.search(r"^\s*by\s+whom\s+(?:was|were)\b", ql)
+            )
+            and not re.search(r"\b(?:who\s+|that\s+|which\s+(?:was|funded|founded|developed|worked|employed)|of\s+the)\b", ql)
             and len(re.findall(r"\bby\b", ql)) <= 1
         ):
             step_res = self._step_for_clause(ql, (ent.type,))
             if step_res:
                 st, _ = step_res
                 rtype = constraints.expected_return_type or st.target_type
+                if ent.type == EntityType.TECHNOLOGY and st.predicate == "DEVELOPED" and rtype is None:
+                    rtype = EntityType.ORGANIZATION
                 return _single(st.predicate, "incoming", rtype)
 
         # Simple 1-hop templates when no nested 'of the' or relative chain is present
-        has_nested = bool(re.search(r"\bof\s+the\b|\bwho\s+worked\b|\bthat\s+collaborated\b|\bthat\s+founded\b", ql)) and len(
-            re.findall(r"\b(?:of\s+the|who\s+\w+|that\s+\w+)\b", ql)
-        ) >= 2
+        has_nested = (
+            len(re.findall(r"\b(?:of\s+the|who\s+|that\s+|which\s+|by\s+the)\b", ql)) >= 2
+            or bool(re.search(r"\b(?:organization|org|lab|laboratory|foundry|company|researcher|scientist|person)\s+(?:who|that|which|founded|funded|employed)\b", ql))
+        )
 
         if not has_nested:
             # Location queries
             if re.search(r"\b(?:where\s+(?:is|was|are)|located\s+in|based\s+in|headquartered)\b", ql):
                 return _single("LOCATED_IN", "outgoing", EntityType.LOCATION)
             # Employer / employment
-            if ent.type == EntityType.PERSON and re.search(r"\b(?:employ|employer|employed\s+by|work(?:ed|s)?\s+(?:for|at)|organization\s+employed)\b", ql):
+            if ent.type == EntityType.PERSON and re.search(
+                r"\b(?:employ(?:ed|s)?|employer|employed\s+by|work(?:ed|s)?\s+(?:for|at)|organization\s+employed)\b|\bfor\s+which\s+(?:organization|company|firm|lab)\b",
+                ql,
+            ):
                 return _single("EMPLOYED_BY", "outgoing", EntityType.ORGANIZATION)
             if ent.type == EntityType.ORGANIZATION and re.search(r"\b(?:who|which\s+researchers?)\s+(?:was|were)?\s*(?:employed\s+by|worked\s+(?:for|at))\b", ql):
                 return _single("EMPLOYED_BY", "incoming", EntityType.PERSON)
@@ -785,24 +818,28 @@ class NLQueryPlanner:
             # Funding
             if ent.type in (EntityType.ORGANIZATION, EntityType.PROJECT) and re.search(r"\b(?:who|which\s+organizations?)\s+(?:funded|financed|sponsored)\b", ql):
                 return _single("FUNDED", "incoming", EntityType.ORGANIZATION)
-            if ent.type == EntityType.ORGANIZATION and re.search(r"\b(?:what\s+project|which\s+projects?)\b.*\b(?:funded|financed)\b", ql):
-                return _single("FUNDED", "outgoing", EntityType.PROJECT)
+            if ent.type == EntityType.ORGANIZATION and re.search(r"\b(?:what|which)\s+(?:organizations?|projects?)\b.*\b(?:fund(?:ed)?|financ(?:e|ed))\b", ql):
+                t = EntityType.ORGANIZATION if "organization" in ql else EntityType.PROJECT
+                return _single("FUNDED", "outgoing", t)
             # Worked on
             if re.search(r"\b(?:who|how\s+many\s+\w+|which\s+\w+)\s+(?:worked\s+on|researched|contributed\s+to)\b", ql):
                 return _single("WORKED_ON", "incoming", EntityType.PERSON)
             if ent.type == EntityType.PERSON and re.search(r"\bwhat\s+projects?\b.*\b(?:work\s+on|worked\s+on)\b", ql):
                 return _single("WORKED_ON", "outgoing", EntityType.PROJECT)
-            # Developed / Uses
-            if re.search(r"\b(?:uses|used\s+by|runtime|compiler|protocol|architecture|system|software|technology)\b", ql):
-                if re.search(r"\buses\b|\brelies\s+on\b", ql):
-                    return _single("USES", "outgoing", EntityType.TECHNOLOGY)
-                if ent.type in (EntityType.ORGANIZATION, EntityType.PERSON) and re.search(r"\b(?:develop|built|created|engineered|originated)\b", ql):
-                    return _single("DEVELOPED", "outgoing", EntityType.TECHNOLOGY)
-                if ent.type == EntityType.TECHNOLOGY and re.search(r"\b(?:who|what\s+organization|which\s+lab)\b.*\b(?:developed|built|created)\b", ql):
-                    return _single("DEVELOPED", "incoming", constraints.expected_return_type or EntityType.ORGANIZATION)
+            # Uses
+            if re.search(r"\b(?:uses?|used\s+by|rel(?:y|ies)\s+on|utilizes?)\b", ql) and "developed" not in ql:
+                return _single("USES", "outgoing", EntityType.TECHNOLOGY)
+            # Developed (organization/person outgoing OR technology incoming)
+            if ent.type == EntityType.TECHNOLOGY and re.search(r"\b(?:who|what\s+organization|which\s+(?:organization|lab|company|foundry))\b.*\b(?:developed|built|created|engineered|originated)\b", ql):
+                return _single("DEVELOPED", "incoming", constraints.expected_return_type or EntityType.ORGANIZATION)
+            if ent.type in (EntityType.ORGANIZATION, EntityType.PERSON) and re.search(r"\b(?:develop(?:ed)?|built|created|engineered|originated)\b", ql):
+                return _single("DEVELOPED", "outgoing", EntityType.TECHNOLOGY)
 
-        # 4. General Right-to-Left Multi-Hop Decomposition ("the A of the B of the C who D X", "A developed by B founded by X")
-        raw_segs = re.split(r"\b(?:of\s+the|who\s+|that\s+|which\s+|by\s+the)\b", ql)
+        # 4. General Right-to-Left Multi-Hop Decomposition ("the A of the B of the C who D X", "A developed by B that funded X")
+        raw_segs = re.split(
+            r"\b(?:of\s+the|who\s+|that\s+|which\s+|by\s+the\s+(?:organization|org|lab|laboratory|company|foundry|researcher|scientist|person|institution)\s+(?:that|who|which)\s+|by\s+the)\b",
+            ql,
+        )
         if len(raw_segs) >= 2:
             anchor_pos = -1
             m_text_l = (anchor_res.matched_text or "").lower()

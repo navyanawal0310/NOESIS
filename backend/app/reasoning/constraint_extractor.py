@@ -29,7 +29,7 @@ _TEMPORAL_PATTERNS = [
 ]
 
 _NEGATION_RE = re.compile(
-    r"\b(?:did not|didn't|does not|doesn't|was not|wasn't|were not|never|not\s+(?:founded|developed|employed|funded|worked|located))\b",
+    r"\b(?:did not|didn't|does not|doesn't|was not|wasn't|were not|never|not\s+(?:found|founded|develop|developed|employ|employed|fund|funded|work|worked|located))\b",
     re.IGNORECASE,
 )
 
@@ -84,7 +84,7 @@ def _infer_expected_return_type(question: str) -> Optional[EntityType]:
     ):
         return EntityType.PUBLICATION
     if re.match(r"^(?:who|whom)\b", ql) or re.search(
-        r"\b(?:which|how\s+many)\s+(?:researchers?|scientists?|people|persons?|investigators?|founders?|staff|employees?)\b|\bby\s+whom\b",
+        r"\b(?:which|how\s+many)\s+(?:researchers?|scientists?|people|persons?|investigators?|founders?|staff|employees?)\b",
         ql,
     ):
         return EntityType.PERSON

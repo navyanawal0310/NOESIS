@@ -539,6 +539,8 @@ class BoundedReasoningEngine:
         extra_meta: Dict[str, Any] = {"compound_operation": op.value}
         if op == CompoundOperation.COUNT:
             extra_meta["count"] = len(matching_list)
+        elif op == CompoundOperation.EXISTS:
+            extra_meta["exists"] = len(matching_list) > 0
 
         names_str = ", ".join(e.canonical_name for e in matching_list)
         if op == CompoundOperation.COUNT:

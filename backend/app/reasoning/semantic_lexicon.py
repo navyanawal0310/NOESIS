@@ -148,7 +148,7 @@ def normalize_question(question: str) -> NormalizedQuestion:
     lower_clean = clean_punct.lower()
 
     is_bool = bool(re.match(r"^(?:did|does|do|was|were|is|are|can|has|have)\b", lower_clean))
-    is_passive_whom = bool(re.search(r"\b(?:was|were)\s+\w+(?:\s+\w+)?\s+by\s+whom\b", lower_clean))
+    is_passive_whom = bool(re.search(r"\b(?:was|were)\s+.*\bby\s+whom\b|\bby\s+whom\s+(?:was|were)\b", lower_clean))
     is_count = bool(re.match(r"^how\s+many\b", lower_clean))
 
     return NormalizedQuestion(
@@ -242,7 +242,7 @@ def classify_query_intent(
     if hop_estimate >= 2:
         return QueryIntent.MULTI_HOP_REASONING
 
-    if re.match(r"^(?:who|what|which|where|whom)\b", ql):
+    if re.search(r"\b(?:who|what|which|where|whom)\b", ql):
         return QueryIntent.RELATIONSHIP_LOOKUP
 
     return QueryIntent.ENTITY_LOOKUP

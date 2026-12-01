@@ -331,7 +331,10 @@ class SemanticPlanValidator:
                 if (
                     not is_proj_dev_probe
                     and s_copy.direction == "outgoing"
-                    and not any(t in sem.domain_types for t in cur_types)
+                    and (
+                        not any(t in sem.domain_types for t in cur_types)
+                        or (s_copy.target_type and s_copy.target_type not in sem.range_types and not is_symmetric_predicate(pred_u))
+                    )
                 ):
                     if any(t in sem.range_types for t in cur_types) and (
                         not s_copy.target_type
@@ -340,7 +343,10 @@ class SemanticPlanValidator:
                     ):
                         s_copy.direction = "incoming"
                         det_applied = True
-                elif s_copy.direction == "incoming" and not any(t in sem.range_types for t in cur_types):
+                elif s_copy.direction == "incoming" and (
+                    not any(t in sem.range_types for t in cur_types)
+                    or (s_copy.target_type and s_copy.target_type not in sem.domain_types and not is_symmetric_predicate(pred_u))
+                ):
                     if any(t in sem.domain_types for t in cur_types) and (
                         not s_copy.target_type
                         or s_copy.target_type in sem.range_types

@@ -340,27 +340,32 @@ class EntityAnchorResolver:
     ) -> Optional[str]:
         """Detects explicit proper-noun entities in question absent from graph."""
         patterns = [
-            re.compile(r"\bProject\s+([A-Z][a-zA-Z0-9_-]+)\b"),
-            re.compile(r"\bDr\.?\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b"),
+            re.compile(r"\b(Project\s+[A-Z][a-zA-Z0-9_-]+)\b"),
+            re.compile(r"\b(Dr\.?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b"),
             re.compile(
                 r"\b([A-Z][a-zA-Z0-9]+(?:\s+[A-Z][a-zA-Z0-9]+)*\s+(?:Labs|Institute|Systems|Group|Corporation|Inc|Engine|Platform|Research|Foundry|Protocol|Reasoner))\b"
             ),
             re.compile(
-                r"\b(?:[Ww]orked\s+on|[Ff]ounded|[Dd]eveloped|[Cc]reated\s+by|[Cc]ollaborated\s+with)\s+(?:the\s+)?([A-Z][a-zA-Z0-9]+(?:\s+[A-Z][a-zA-Z0-9]+)*)\b"
+                r"\b(?:[Ww]orked\s+on|[Ff]ounded|[Dd]eveloped|[Cc]reated\s+by|[Cc]ollaborated\s+with)\s+(?:the\s+)?((?:Dr\.?\s+|Prof\.?\s+)?[A-Z][a-zA-Z0-9-]+(?:\s+[A-Z][a-zA-Z0-9-]+)*)\b"
             ),
-            re.compile(r"\b(?:nonexistent\s+(?:project|entity|organization|company|person))\b", re.IGNORECASE),
+            re.compile(r"\b(nonexistent\s+(?:project|entity|organization|company|person))\b", re.IGNORECASE),
         ]
         known_entities = self.repo.list_entities()
         spans = covered_spans or []
 
         for pat in patterns:
             for match in pat.finditer(question):
-                m_start, m_end = match.span()
-                if any(m_start >= cs and m_end <= ce for cs, ce in spans if ce > cs):
+                grp_idx = match.lastindex or 0
+                m_start, m_end = match.span(grp_idx)
+                if any(
+                    not (m_end <= cs or m_start >= ce)
+                    for cs, ce in spans
+                    if ce > cs
+                ):
                     continue
-                mention = match.group(0).strip()
-                # Ignore generic WH/stop phrases that aren't proper names
-                if mention.lower() in {"what project", "which project"}:
+                mention = match.group(grp_idx).strip()
+                # Ignore generic WH/stop phrases or single titles
+                if mention.lower() in {"what project", "which project", "dr", "dr.", "prof", "prof."}:
                     continue
                 if any(
                     ent.canonical_name.lower() in mention.lower() or mention.lower() in ent.canonical_name.lower()
