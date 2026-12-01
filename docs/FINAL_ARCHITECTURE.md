@@ -95,3 +95,5 @@ NOESIS intentionally fails closed (returning `UNSUPPORTED_CONSTRAINT` / `unsuppo
 3. Scanned image-only PDFs lacking OCR text layers (`is_scanned_ocr_required=True`).
 4. Elliptical multi-clause coordinated VP subjects lacking explicit entity names or anaphoric pronouns inside the validated quotation span (documented `NEI-038` limitation preserved to protect strict span integrity).
 5. Cross-document coreference for undisclosed syndication or heavily paraphrased reuse lacking textual/metadata cues (`independence_status="unknown"`).
+
+See [LIMITATIONS.md](file:///c:/Users/HP%20V/OneDrive/Documents/GitHub/NOESIS/docs/LIMITATIONS.md) for the complete analysis of architectural, scalability, and experimental boundaries, and [PERFORMANCE_EVALUATION.md](file:///c:/Users/HP%20V/OneDrive/Documents/GitHub/NOESIS/docs/PERFORMANCE_EVALUATION.md) for verified benchmark results.
