@@ -1,0 +1,3624 @@
+{
+  "annotation_id": "NOESIS-REAL-WORLD-REF-V1",
+  "corpus_id": "NOESIS-REAL-WORLD-R01",
+  "annotation_provenance": "agent_authored_reference",
+  "human_validated": false,
+  "provenance_disclosure": "All reference entities, claims, temporal scopes, and verbatim character spans were authored by the research agent directly from source documents BEFORE running NOESIS extraction on datasets/real_world/. Independent human review package is provided at docs/REVIEW_PACKAGE_NRW60.md for R-03 audit.",
+  "natural_contradictions_audit": {
+    "target_protocol_quota": 4,
+    "natural_contradictions_found": 0,
+    "shortfall": 4,
+    "explanation": "Systematic inspection of all 15 Wikipedia corpus extracts (scientific, corporate, technology) found 0 genuine inter-document or intra-document conflicting factual claims in NOESIS's predicate schema. Documented temporal discontinuations (RISpec support dropped 2016 in CORP_004) and funding rejections (UPenn grant rejections in SCI_005) do not form opposing AFFIRMED vs NEGATED claims on the same assertion. Zero synthetic contradictions were fabricated; the 4 contradiction slots in NRW-60 were honestly reallocated before benchmark execution."
+  },
+  "out_of_ontology_notes": [
+    {
+      "document_id": "SCI_001",
+      "fact": "DeepMind is a subsidiary of Alphabet",
+      "reason": "No SUBSIDIARY_OF / OWNED_BY predicate without explicit ACQUIRED event"
+    },
+    {
+      "document_id": "SCI_001",
+      "fact": "AlphaFold 1 won CASP13 (2018); AlphaFold 2 placed first in CASP14 (2020)",
+      "reason": "No WON_COMPETITION / BENCHMARK_RANK predicate in NOESIS ontology"
+    },
+    {
+      "document_id": "SCI_001",
+      "fact": "Nature paper published 15 July 2021",
+      "reason": "Passive sentence without named individual authors"
+    },
+    {
+      "document_id": "SCI_002",
+      "fact": "Demis Hassabis won 2024 Nobel Prize in Chemistry",
+      "reason": "No AWARDED_PRIZE predicate; mapped co-winners to COLLABORATED_WITH"
+    },
+    {
+      "document_id": "SCI_002",
+      "fact": "Demis Hassabis is CEO/chairman and UK Government AI Adviser",
+      "reason": "Role distinctions collapse to FOUNDED / EMPLOYED_BY"
+    },
+    {
+      "document_id": "SCI_003",
+      "fact": "Jennifer Doudna & Emmanuelle Charpentier won 2020 Nobel Prize in Chemistry",
+      "reason": "No AWARDED_PRIZE predicate"
+    },
+    {
+      "document_id": "SCI_004",
+      "fact": "Emmanuelle Charpentier studied at Pierre and Marie Curie University and Institut Pasteur (1992-1995)",
+      "reason": "No STUDIED_AT / ALUMNUS_OF predicate"
+    },
+    {
+      "document_id": "SCI_005",
+      "fact": "BioNTech and Moderna licensed Karikó-Weissman patents to develop COVID-19 vaccines",
+      "reason": "No LICENSED_FROM / DERIVED_FROM predicate"
+    },
+    {
+      "document_id": "CORP_002",
+      "fact": "Nvidia surpassed US$4T and US$5T market cap in 2025",
+      "reason": "Quantitative valuation milestone not in ontology"
+    },
+    {
+      "document_id": "CORP_003",
+      "fact": "Arm Holdings majority owned by SoftBank Group since 2016; Mali/Immortalis GPUs; competitors IBM/Intel/AMD/Imagination",
+      "reason": "No MAJORITY_OWNED_BY / COMPETES_WITH predicates"
+    },
+    {
+      "document_id": "CORP_004",
+      "fact": "Toy Story (1995) - Toy Story 5 (2026) box office earnings & Pixar originally Lucasfilm division",
+      "reason": "No SPUN_OFF_FROM or BOX_OFFICE predicates"
+    },
+    {
+      "document_id": "CORP_005",
+      "fact": "Genentech sold 6.5% stake to Corning in 1982 for Genencor joint venture; Roche acquired majority stake in 1990 before full $46.8B acquisition in 2009",
+      "reason": "No JOINT_VENTURE / PARTIAL_STAKE nuance"
+    },
+    {
+      "document_id": "TECH_001",
+      "fact": "Python is successor to ABC programming language; 3.x release/EOL policy",
+      "reason": "No SUCCESSOR_TO / SUPPORT_STATUS predicates"
+    },
+    {
+      "document_id": "TECH_002",
+      "fact": "PyTorch is successor to Torch; uses Autograd & tensors; TensorFlow/Keras alternatives",
+      "reason": "No ALTERNATIVE_TO or SUCCESSOR_TO predicates"
+    },
+    {
+      "document_id": "TECH_005",
+      "fact": "Kubernetes trademark held by CNCF; alternative runtimes",
+      "reason": "No TRADEMARK_HELD_BY / MAINTAINED_BY distinction"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ent_deepmind",
+      "canonical_name": "DeepMind",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "DeepMind Technologies Limited",
+        "Google DeepMind"
+      ]
+    },
+    {
+      "id": "ent_alphabet",
+      "canonical_name": "Alphabet Inc.",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Alphabet"
+      ]
+    },
+    {
+      "id": "ent_google",
+      "canonical_name": "Google",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Google AI"
+      ]
+    },
+    {
+      "id": "ent_alphafold",
+      "canonical_name": "AlphaFold",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "AlphaFold 1",
+        "AlphaFold 2"
+      ]
+    },
+    {
+      "id": "ent_bfd",
+      "canonical_name": "Big Fantastic Database",
+      "type": "PROJECT",
+      "aliases": [
+        "BFD"
+      ]
+    },
+    {
+      "id": "ent_demis_hassabis",
+      "canonical_name": "Demis Hassabis",
+      "type": "PERSON",
+      "aliases": [
+        "Sir Demis Hassabis"
+      ]
+    },
+    {
+      "id": "ent_isomorphic_labs",
+      "canonical_name": "Isomorphic Labs",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_john_jumper",
+      "canonical_name": "John M. Jumper",
+      "type": "PERSON",
+      "aliases": [
+        "John Jumper"
+      ]
+    },
+    {
+      "id": "ent_jennifer_doudna",
+      "canonical_name": "Jennifer Doudna",
+      "type": "PERSON",
+      "aliases": [
+        "Jennifer Anne Doudna",
+        "Doudna"
+      ]
+    },
+    {
+      "id": "ent_emmanuelle_charpentier",
+      "canonical_name": "Emmanuelle Charpentier",
+      "type": "PERSON",
+      "aliases": [
+        "Emmanuelle Marie Charpentier",
+        "Charpentier"
+      ]
+    },
+    {
+      "id": "ent_uc_berkeley",
+      "canonical_name": "University of California, Berkeley",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "UC Berkeley"
+      ]
+    },
+    {
+      "id": "ent_hhmi",
+      "canonical_name": "Howard Hughes Medical Institute",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "HHMI"
+      ]
+    },
+    {
+      "id": "ent_crispr_cas9",
+      "canonical_name": "CRISPR-Cas9",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "CRISPR"
+      ]
+    },
+    {
+      "id": "ent_mpi_infection_biology",
+      "canonical_name": "Max Planck Institute for Infection Biology",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_berlin",
+      "canonical_name": "Berlin",
+      "type": "LOCATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_max_planck_unit_pathogens",
+      "canonical_name": "Max Planck Unit for the Science of Pathogens",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_katalin_kariko",
+      "canonical_name": "Katalin Karikó",
+      "type": "PERSON",
+      "aliases": [
+        "Katalin Kariko",
+        "Karikó"
+      ]
+    },
+    {
+      "id": "ent_drew_weissman",
+      "canonical_name": "Drew Weissman",
+      "type": "PERSON",
+      "aliases": [
+        "Weissman"
+      ]
+    },
+    {
+      "id": "ent_upenn",
+      "canonical_name": "University of Pennsylvania",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "UPenn"
+      ]
+    },
+    {
+      "id": "ent_rnarx",
+      "canonical_name": "RNARx",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_biontech",
+      "canonical_name": "BioNTech",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "BioNTech RNA Pharmaceuticals"
+      ]
+    },
+    {
+      "id": "ent_moderna",
+      "canonical_name": "Moderna",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_university_of_szeged",
+      "canonical_name": "University of Szeged",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_mrna",
+      "canonical_name": "mRNA",
+      "type": "CONCEPT",
+      "aliases": [
+        "modified mRNA"
+      ]
+    },
+    {
+      "id": "ent_london",
+      "canonical_name": "London",
+      "type": "LOCATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_uk",
+      "canonical_name": "UK",
+      "type": "LOCATION",
+      "aliases": [
+        "United Kingdom"
+      ]
+    },
+    {
+      "id": "ent_alphago",
+      "canonical_name": "AlphaGo",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_alphazero",
+      "canonical_name": "AlphaZero",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_gemini",
+      "canonical_name": "Gemini",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_gemma",
+      "canonical_name": "Gemma",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_nvidia",
+      "canonical_name": "Nvidia",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Nvidia Corporation"
+      ]
+    },
+    {
+      "id": "ent_santa_clara",
+      "canonical_name": "Santa Clara, California",
+      "type": "LOCATION",
+      "aliases": [
+        "Santa Clara"
+      ]
+    },
+    {
+      "id": "ent_jensen_huang",
+      "canonical_name": "Jensen Huang",
+      "type": "PERSON",
+      "aliases": []
+    },
+    {
+      "id": "ent_chris_malachowsky",
+      "canonical_name": "Chris Malachowsky",
+      "type": "PERSON",
+      "aliases": []
+    },
+    {
+      "id": "ent_curtis_priem",
+      "canonical_name": "Curtis Priem",
+      "type": "PERSON",
+      "aliases": []
+    },
+    {
+      "id": "ent_arm_holdings",
+      "canonical_name": "Arm Holdings",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Arm",
+        "Arm Holdings plc",
+        "ARM"
+      ]
+    },
+    {
+      "id": "ent_cambridge",
+      "canonical_name": "Cambridge",
+      "type": "LOCATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_softbank",
+      "canonical_name": "SoftBank Group",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "SoftBank"
+      ]
+    },
+    {
+      "id": "ent_pixar",
+      "canonical_name": "Pixar",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Pixar Animation Studios",
+        "Graphics Group"
+      ]
+    },
+    {
+      "id": "ent_emeryville",
+      "canonical_name": "Emeryville, California",
+      "type": "LOCATION",
+      "aliases": [
+        "Emeryville"
+      ]
+    },
+    {
+      "id": "ent_walt_disney_company",
+      "canonical_name": "Walt Disney Company",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Disney",
+        "Walt Disney Studios"
+      ]
+    },
+    {
+      "id": "ent_steve_jobs",
+      "canonical_name": "Steve Jobs",
+      "type": "PERSON",
+      "aliases": []
+    },
+    {
+      "id": "ent_renderman",
+      "canonical_name": "RenderMan",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_rispec",
+      "canonical_name": "RenderMan Interface Specification",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "RISpec"
+      ]
+    },
+    {
+      "id": "ent_genentech",
+      "canonical_name": "Genentech",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Genentech, Inc."
+      ]
+    },
+    {
+      "id": "ent_south_sf",
+      "canonical_name": "South San Francisco, California",
+      "type": "LOCATION",
+      "aliases": [
+        "South San Francisco"
+      ]
+    },
+    {
+      "id": "ent_roche",
+      "canonical_name": "Roche",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "F. Hoffmann-La Roche AG"
+      ]
+    },
+    {
+      "id": "ent_robert_swanson",
+      "canonical_name": "Robert A. Swanson",
+      "type": "PERSON",
+      "aliases": [
+        "Swanson"
+      ]
+    },
+    {
+      "id": "ent_herbert_boyer",
+      "canonical_name": "Herbert Boyer",
+      "type": "PERSON",
+      "aliases": [
+        "Boyer"
+      ]
+    },
+    {
+      "id": "ent_stanley_cohen",
+      "canonical_name": "Stanley Norman Cohen",
+      "type": "PERSON",
+      "aliases": [
+        "Cohen"
+      ]
+    },
+    {
+      "id": "ent_tanox",
+      "canonical_name": "Tanox",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_novartis",
+      "canonical_name": "Novartis",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_xolair",
+      "canonical_name": "Xolair",
+      "type": "PROJECT",
+      "aliases": []
+    },
+    {
+      "id": "ent_python",
+      "canonical_name": "Python",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Python 3.0",
+        "Python 3.15"
+      ]
+    },
+    {
+      "id": "ent_guido_van_rossum",
+      "canonical_name": "Guido van Rossum",
+      "type": "PERSON",
+      "aliases": []
+    },
+    {
+      "id": "ent_pytorch",
+      "canonical_name": "PyTorch",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_meta_platforms",
+      "canonical_name": "Meta Platforms",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "Meta"
+      ]
+    },
+    {
+      "id": "ent_linux_foundation",
+      "canonical_name": "Linux Foundation",
+      "type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "id": "ent_cuda",
+      "canonical_name": "CUDA",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Compute Unified Device Architecture"
+      ]
+    },
+    {
+      "id": "ent_chatgpt",
+      "canonical_name": "ChatGPT",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_tesla_autopilot",
+      "canonical_name": "Tesla Autopilot",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_pyro",
+      "canonical_name": "Pyro",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Uber's Pyro"
+      ]
+    },
+    {
+      "id": "ent_hf_transformers",
+      "canonical_name": "Hugging Face's Transformers",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Transformers"
+      ]
+    },
+    {
+      "id": "ent_c_lang",
+      "canonical_name": "C",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "C programming language"
+      ]
+    },
+    {
+      "id": "ent_linux_kernel",
+      "canonical_name": "Linux kernel",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "Linux"
+      ]
+    },
+    {
+      "id": "ent_linus_torvalds",
+      "canonical_name": "Linus Torvalds",
+      "type": "PERSON",
+      "aliases": []
+    },
+    {
+      "id": "ent_android",
+      "canonical_name": "Android",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_kubernetes",
+      "canonical_name": "Kubernetes",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "K8s"
+      ]
+    },
+    {
+      "id": "ent_cncf",
+      "canonical_name": "Cloud Native Computing Foundation",
+      "type": "ORGANIZATION",
+      "aliases": [
+        "CNCF"
+      ]
+    },
+    {
+      "id": "ent_containerd",
+      "canonical_name": "containerd",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_cri_o",
+      "canonical_name": "CRI-O",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "id": "ent_tensorflow",
+      "canonical_name": "TensorFlow",
+      "type": "TECHNOLOGY",
+      "aliases": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "clm_8f3d93caa49db8d9",
+      "subject_id": "ent_deepmind",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_alphafold",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_001",
+        "ev_rw_002"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_ce44cba8bc3b783c",
+      "subject_id": "ent_alphafold",
+      "predicate": "USES",
+      "object_id": "ent_bfd",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_003"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "AlphaFold 2 subject established earlier in same paragraph 3"
+    },
+    {
+      "id": "clm_130ffce9ccf81847",
+      "subject_id": "ent_demis_hassabis",
+      "predicate": "FOUNDED",
+      "object_id": "ent_deepmind",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_004"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_2c5bbd60212c63ce",
+      "subject_id": "ent_demis_hassabis",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_alphabet",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_005"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_9f398fda7bb979d0",
+      "subject_id": "ent_demis_hassabis",
+      "predicate": "FOUNDED",
+      "object_id": "ent_isomorphic_labs",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_006"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_e585e43dd2da5897",
+      "subject_id": "ent_demis_hassabis",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_john_jumper",
+      "polarity": "affirmed",
+      "temporal_scope": "2024",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_007"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_f9cdbaba67e3f4dd",
+      "subject_id": "ent_jennifer_doudna",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_uc_berkeley",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_008",
+        "ev_rw_009"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_5369b179f8c769f5",
+      "subject_id": "ent_jennifer_doudna",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_hhmi",
+      "polarity": "affirmed",
+      "temporal_scope": "1997",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_010"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "text says 'since 1997'; mapped to '1997' start year in NOESIS temporal convention"
+    },
+    {
+      "id": "clm_4427db4672b885b3",
+      "subject_id": "ent_jennifer_doudna",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_emmanuelle_charpentier",
+      "polarity": "affirmed",
+      "temporal_scope": "2012",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_011"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_2c28b1b364d27f4c",
+      "subject_id": "ent_jennifer_doudna",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_emmanuelle_charpentier",
+      "polarity": "affirmed",
+      "temporal_scope": "2020",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_012",
+        "ev_rw_013"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_edb7024b6f1067b3",
+      "subject_id": "ent_jennifer_doudna",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_crispr_cas9",
+      "polarity": "affirmed",
+      "temporal_scope": "2012",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_014"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_fe76dfc34a75efaf",
+      "subject_id": "ent_emmanuelle_charpentier",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_mpi_infection_biology",
+      "polarity": "affirmed",
+      "temporal_scope": "2015",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_015"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "text says 'since 2015'"
+    },
+    {
+      "id": "clm_13cfd01f5e0d4520",
+      "subject_id": "ent_mpi_infection_biology",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_berlin",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_016"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_932c20b59191dbf9",
+      "subject_id": "ent_emmanuelle_charpentier",
+      "predicate": "FOUNDED",
+      "object_id": "ent_max_planck_unit_pathogens",
+      "polarity": "affirmed",
+      "temporal_scope": "2018",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_017"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "text states 'Three years later' referencing 2015"
+    },
+    {
+      "id": "clm_95296dae10a74dc2",
+      "subject_id": "ent_emmanuelle_charpentier",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_crispr_cas9",
+      "polarity": "affirmed",
+      "temporal_scope": "2020",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_018"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_f317ac5374c1136a",
+      "subject_id": "ent_katalin_kariko",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_drew_weissman",
+      "polarity": "affirmed",
+      "temporal_scope": "2023",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_019",
+        "ev_rw_020"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_3a9f192570d0f028",
+      "subject_id": "ent_katalin_kariko",
+      "predicate": "WORKED_ON",
+      "object_id": "ent_mrna",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_021"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_4f081acde9bdd7b9",
+      "subject_id": "ent_katalin_kariko",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_upenn",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_022"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_3d32dabb649d3a40",
+      "subject_id": "ent_katalin_kariko",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_university_of_szeged",
+      "polarity": "affirmed",
+      "temporal_scope": "2021",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_023"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "professor at University of Szeged after 2021 honorary doctorate"
+    },
+    {
+      "id": "clm_def144bfcabfb5e6",
+      "subject_id": "ent_upenn",
+      "predicate": "FUNDED",
+      "object_id": "ent_katalin_kariko",
+      "polarity": "negated",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_024"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "underfunded work on mRNA at UPenn"
+    },
+    {
+      "id": "clm_3b83da0afd224409",
+      "subject_id": "ent_katalin_kariko",
+      "predicate": "FOUNDED",
+      "object_id": "ent_rnarx",
+      "polarity": "affirmed",
+      "temporal_scope": "2006",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_025"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_56928613198330c4",
+      "subject_id": "ent_katalin_kariko",
+      "predicate": "EMPLOYED_BY",
+      "object_id": "ent_biontech",
+      "polarity": "affirmed",
+      "temporal_scope": "2013-2022",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_026"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_db66657fff0cf840",
+      "subject_id": "ent_google",
+      "predicate": "ACQUIRED",
+      "object_id": "ent_deepmind",
+      "polarity": "affirmed",
+      "temporal_scope": "2014",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_027"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_4178d285dc2b705f",
+      "subject_id": "ent_deepmind",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_london",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_028"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_3b8d45d9b1da66ce",
+      "subject_id": "ent_deepmind",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_alphago",
+      "polarity": "affirmed",
+      "temporal_scope": "2016",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_029"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_f9b52cbbf4a53130",
+      "subject_id": "ent_deepmind",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_alphazero",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_030"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_ff695efc5b43b088",
+      "subject_id": "ent_deepmind",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_gemini",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_031"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_8647329086f0b803",
+      "subject_id": "ent_deepmind",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_gemma",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_032"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_b02b74f0ebda290e",
+      "subject_id": "ent_nvidia",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_santa_clara",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_033"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_d2f01acaf28927da",
+      "subject_id": "ent_jensen_huang",
+      "predicate": "FOUNDED",
+      "object_id": "ent_nvidia",
+      "polarity": "affirmed",
+      "temporal_scope": "1993",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_034"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_1f73f3fc101258c2",
+      "subject_id": "ent_chris_malachowsky",
+      "predicate": "FOUNDED",
+      "object_id": "ent_nvidia",
+      "polarity": "affirmed",
+      "temporal_scope": "1993",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_035"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_b3ec3c3c2f31dafb",
+      "subject_id": "ent_curtis_priem",
+      "predicate": "FOUNDED",
+      "object_id": "ent_nvidia",
+      "polarity": "affirmed",
+      "temporal_scope": "1993",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_036"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_27a12b87d876628b",
+      "subject_id": "ent_arm_holdings",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_cambridge",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_037"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_2e5aec80e2bdedd4",
+      "subject_id": "ent_nvidia",
+      "predicate": "USES",
+      "object_id": "ent_arm_holdings",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_038"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "combined their GPUs with Arm-licensed CPUs"
+    },
+    {
+      "id": "clm_1b1a7a100fdc59b0",
+      "subject_id": "ent_pixar",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_emeryville",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_039"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_04bea50a639313e5",
+      "subject_id": "ent_steve_jobs",
+      "predicate": "FUNDED",
+      "object_id": "ent_pixar",
+      "polarity": "affirmed",
+      "temporal_scope": "1986",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_040"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_85008f23837d8222",
+      "subject_id": "ent_walt_disney_company",
+      "predicate": "ACQUIRED",
+      "object_id": "ent_pixar",
+      "polarity": "affirmed",
+      "temporal_scope": "2006",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_041"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_a497a6b807ac243e",
+      "subject_id": "ent_pixar",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_renderman",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_042"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_b6a2551c70a3579a",
+      "subject_id": "ent_renderman",
+      "predicate": "USES",
+      "object_id": "ent_rispec",
+      "polarity": "affirmed",
+      "temporal_scope": "1988",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_043"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "support dropped in 2016"
+    },
+    {
+      "id": "clm_4ee2babcac6fd347",
+      "subject_id": "ent_genentech",
+      "predicate": "LOCATED_IN",
+      "object_id": "ent_south_sf",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_044"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_f119c549f62dcef5",
+      "subject_id": "ent_robert_swanson",
+      "predicate": "FOUNDED",
+      "object_id": "ent_genentech",
+      "polarity": "affirmed",
+      "temporal_scope": "1976",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_045"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_8c6e26821aac0170",
+      "subject_id": "ent_herbert_boyer",
+      "predicate": "FOUNDED",
+      "object_id": "ent_genentech",
+      "polarity": "affirmed",
+      "temporal_scope": "1976",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_046"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_2270575b8ba041e3",
+      "subject_id": "ent_herbert_boyer",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_stanley_cohen",
+      "polarity": "affirmed",
+      "temporal_scope": "1973",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_047"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_074f657acb4a527a",
+      "subject_id": "ent_genentech",
+      "predicate": "ACQUIRED",
+      "object_id": "ent_tanox",
+      "polarity": "affirmed",
+      "temporal_scope": "2006",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_048"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_f692c68313d0de36",
+      "subject_id": "ent_tanox",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_xolair",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_049"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_acec57038b84d4e5",
+      "subject_id": "ent_genentech",
+      "predicate": "COLLABORATED_WITH",
+      "object_id": "ent_novartis",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_050"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_406164eb5739b07c",
+      "subject_id": "ent_roche",
+      "predicate": "ACQUIRED",
+      "object_id": "ent_genentech",
+      "polarity": "affirmed",
+      "temporal_scope": "2009",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_051"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "majority stake 1990; full acquisition March 2009"
+    },
+    {
+      "id": "clm_6be3336c703472a2",
+      "subject_id": "ent_guido_van_rossum",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_python",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_052"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "late 1980s"
+    },
+    {
+      "id": "clm_0a683c63b1f2831a",
+      "subject_id": "ent_meta_platforms",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_pytorch",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_053"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_3735598690a0cba8",
+      "subject_id": "ent_linux_foundation",
+      "predicate": "FUNDED",
+      "object_id": "ent_pytorch",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_054"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "text states 'developed with support from the Linux Foundation'"
+    },
+    {
+      "id": "clm_eaa5f95391d0434e",
+      "subject_id": "ent_pytorch",
+      "predicate": "USES",
+      "object_id": "ent_cuda",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_055"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_534613482b48704d",
+      "subject_id": "ent_chatgpt",
+      "predicate": "USES",
+      "object_id": "ent_pytorch",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_056"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_d6cc3df0d1ac1790",
+      "subject_id": "ent_tesla_autopilot",
+      "predicate": "USES",
+      "object_id": "ent_pytorch",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_057"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_e3f847f5a0479f8a",
+      "subject_id": "ent_pyro",
+      "predicate": "USES",
+      "object_id": "ent_pytorch",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_058"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_57796306fbe5ae54",
+      "subject_id": "ent_hf_transformers",
+      "predicate": "USES",
+      "object_id": "ent_pytorch",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_059"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_8943eb443ee5794d",
+      "subject_id": "ent_nvidia",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_cuda",
+      "polarity": "affirmed",
+      "temporal_scope": "2004",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_060"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": "created 2004, released 2007"
+    },
+    {
+      "id": "clm_9d0f401665b1cb3a",
+      "subject_id": "ent_cuda",
+      "predicate": "USES",
+      "object_id": "ent_c_lang",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_061"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_ca99b731ef1ab521",
+      "subject_id": "ent_linus_torvalds",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_linux_kernel",
+      "polarity": "affirmed",
+      "temporal_scope": "1991",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_062"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_da6a693811bad450",
+      "subject_id": "ent_linux_kernel",
+      "predicate": "USES",
+      "object_id": "ent_c_lang",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_063"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_6ae4975e11b96dfc",
+      "subject_id": "ent_android",
+      "predicate": "USES",
+      "object_id": "ent_linux_kernel",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_064"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_3ec20a34a023b163",
+      "subject_id": "ent_google",
+      "predicate": "DEVELOPED",
+      "object_id": "ent_kubernetes",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_065"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_0ce6bc2bb686c40c",
+      "subject_id": "ent_kubernetes",
+      "predicate": "USES",
+      "object_id": "ent_containerd",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_066"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    },
+    {
+      "id": "clm_72bebe9d9770fb2d",
+      "subject_id": "ent_kubernetes",
+      "predicate": "USES",
+      "object_id": "ent_cri_o",
+      "polarity": "affirmed",
+      "temporal_scope": null,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ev_rw_067"
+      ],
+      "modality": "certain",
+      "annotation_uncertainty": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "id": "ev_rw_001",
+      "claim_id": "clm_8f3d93caa49db8d9",
+      "document_id": "SCI_001",
+      "quote": "AlphaFold is an artificial intelligence (AI) program developed by DeepMind, a subsidiary of Alphabet, which performs predictions of protein structure.",
+      "char_offset_start": 0,
+      "char_offset_end": 150,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_002",
+      "claim_id": "clm_8f3d93caa49db8d9",
+      "document_id": "CORP_001",
+      "quote": "In 2020, DeepMind made significant advances in the problem of protein folding with AlphaFold, which achieved state of the art records on benchmark tests for protein folding prediction.",
+      "char_offset_start": 1306,
+      "char_offset_end": 1490,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_003",
+      "claim_id": "clm_ce44cba8bc3b783c",
+      "document_id": "SCI_001",
+      "quote": "One of the biggest sources of the training data was the custom-built Big Fantastic Database of 65,983,866 protein families, represented as multiple sequence alignments and Hidden Markov models, covering 2,204,359,010 protein sequences from reference databases, metagenomes, and metatranscriptomes.",
+      "char_offset_start": 1104,
+      "char_offset_end": 1401,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_004",
+      "claim_id": "clm_130ffce9ccf81847",
+      "document_id": "SCI_002",
+      "quote": "He is the chairman and co-founder of Google DeepMind and the chief scientist of Alphabet, as well as the chief executive officer and co-founder of Isomorphic Labs.",
+      "char_offset_start": 110,
+      "char_offset_end": 273,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_005",
+      "claim_id": "clm_2c5bbd60212c63ce",
+      "document_id": "SCI_002",
+      "quote": "He is the chairman and co-founder of Google DeepMind and the chief scientist of Alphabet, as well as the chief executive officer and co-founder of Isomorphic Labs.",
+      "char_offset_start": 110,
+      "char_offset_end": 273,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_006",
+      "claim_id": "clm_9f398fda7bb979d0",
+      "document_id": "SCI_002",
+      "quote": "He is the chairman and co-founder of Google DeepMind and the chief scientist of Alphabet, as well as the chief executive officer and co-founder of Isomorphic Labs.",
+      "char_offset_start": 110,
+      "char_offset_end": 273,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_007",
+      "claim_id": "clm_e585e43dd2da5897",
+      "document_id": "SCI_002",
+      "quote": "In 2024, Hassabis and John M. Jumper were jointly awarded the Nobel Prize in Chemistry for their AI research contributions to protein structure prediction.",
+      "char_offset_start": 319,
+      "char_offset_end": 474,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_008",
+      "claim_id": "clm_f9cdbaba67e3f4dd",
+      "document_id": "SCI_003",
+      "quote": "She is the Li Ka Shing Chancellor's Chair Professor at the University of California, Berkeley.",
+      "char_offset_start": 325,
+      "char_offset_end": 419,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_009",
+      "claim_id": "clm_f9cdbaba67e3f4dd",
+      "document_id": "SCI_004",
+      "quote": "In 2020, Charpentier and American biochemist Jennifer Doudna of the University of California, Berkeley, were awarded the Nobel Prize in Chemistry \"for the development of a method for genome editing\" (through CRISPR).",
+      "char_offset_start": 384,
+      "char_offset_end": 600,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_010",
+      "claim_id": "clm_5369b179f8c769f5",
+      "document_id": "SCI_003",
+      "quote": "She has been an investigator with the Howard Hughes Medical Institute since 1997.",
+      "char_offset_start": 420,
+      "char_offset_end": 501,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_011",
+      "claim_id": "clm_4427db4672b885b3",
+      "document_id": "SCI_003",
+      "quote": "In 2012, Doudna and Emmanuelle Charpentier were the first to propose that CRISPR-Cas9 (enzymes from bacteria that control microbial immunity) could be used for programmable editing of genomes, which has been called one of the most significant discoveries in the history of biology.",
+      "char_offset_start": 502,
+      "char_offset_end": 783,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_012",
+      "claim_id": "clm_2c28b1b364d27f4c",
+      "document_id": "SCI_003",
+      "quote": "She received the 2020 Nobel Prize in Chemistry, with Emmanuelle Charpentier, \"for the development of a method for genome editing.\"",
+      "char_offset_start": 194,
+      "char_offset_end": 324,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_013",
+      "claim_id": "clm_2c28b1b364d27f4c",
+      "document_id": "SCI_004",
+      "quote": "In 2020, Charpentier and American biochemist Jennifer Doudna of the University of California, Berkeley, were awarded the Nobel Prize in Chemistry \"for the development of a method for genome editing\" (through CRISPR).",
+      "char_offset_start": 384,
+      "char_offset_end": 600,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_014",
+      "claim_id": "clm_edb7024b6f1067b3",
+      "document_id": "SCI_003",
+      "quote": "In 2012, Doudna and Emmanuelle Charpentier were the first to propose that CRISPR-Cas9 (enzymes from bacteria that control microbial immunity) could be used for programmable editing of genomes, which has been called one of the most significant discoveries in the history of biology.",
+      "char_offset_start": 502,
+      "char_offset_end": 783,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_015",
+      "claim_id": "clm_fe76dfc34a75efaf",
+      "document_id": "SCI_004",
+      "quote": "She has served as a director at the Max Planck Institute for Infection Biology in Berlin since 2015.",
+      "char_offset_start": 167,
+      "char_offset_end": 267,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_016",
+      "claim_id": "clm_13cfd01f5e0d4520",
+      "document_id": "SCI_004",
+      "quote": "She has served as a director at the Max Planck Institute for Infection Biology in Berlin since 2015.",
+      "char_offset_start": 167,
+      "char_offset_end": 267,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_017",
+      "claim_id": "clm_932c20b59191dbf9",
+      "document_id": "SCI_004",
+      "quote": "Three years later, she founded an independent research institute, the Max Planck Unit for the Science of Pathogens.",
+      "char_offset_start": 268,
+      "char_offset_end": 383,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_018",
+      "claim_id": "clm_95296dae10a74dc2",
+      "document_id": "SCI_004",
+      "quote": "In 2020, Charpentier and American biochemist Jennifer Doudna of the University of California, Berkeley, were awarded the Nobel Prize in Chemistry \"for the development of a method for genome editing\" (through CRISPR).",
+      "char_offset_start": 384,
+      "char_offset_end": 600,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_019",
+      "claim_id": "clm_f317ac5374c1136a",
+      "document_id": "SCI_005",
+      "quote": "Karikó received the Nobel Prize in Physiology or Medicine in 2023 for her work, along with American immunologist Drew Weissman.",
+      "char_offset_start": 364,
+      "char_offset_end": 491,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_020",
+      "claim_id": "clm_f317ac5374c1136a",
+      "document_id": "SCI_005",
+      "quote": "Together with Weissman, she holds United States patents for the application of non-immunogenic, nucleoside-modified RNA.",
+      "char_offset_start": 1580,
+      "char_offset_end": 1700,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_021",
+      "claim_id": "clm_3a9f192570d0f028",
+      "document_id": "SCI_005",
+      "quote": "Katalin \"Kati\" Karikó (born 17 January 1955) is a Hungarian and American biochemist who specializes in ribonucleic acid (RNA)-mediated mechanisms, particularly in vitro-transcribed messenger RNA (mRNA) for protein replacement therapy.",
+      "char_offset_start": 0,
+      "char_offset_end": 234,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_022",
+      "claim_id": "clm_4f081acde9bdd7b9",
+      "document_id": "SCI_005",
+      "quote": "While Karikó has also been associated with the University of Pennsylvania, which would benefit financially from her eventual discovery, the university had actively discouraged her from pursuing research by underfunding and deprioritizing work on mRNA.",
+      "char_offset_start": 882,
+      "char_offset_end": 1133,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_023",
+      "claim_id": "clm_3d32dabb649d3a40",
+      "document_id": "SCI_005",
+      "quote": "In 2021, she received an honorary doctorate from the University of Szeged in Hungary, where she has since become a professor.",
+      "char_offset_start": 756,
+      "char_offset_end": 881,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_024",
+      "claim_id": "clm_def144bfcabfb5e6",
+      "document_id": "SCI_005",
+      "quote": "While Karikó has also been associated with the University of Pennsylvania, which would benefit financially from her eventual discovery, the university had actively discouraged her from pursuing research by underfunding and deprioritizing work on mRNA.",
+      "char_offset_start": 882,
+      "char_offset_end": 1133,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_025",
+      "claim_id": "clm_3b83da0afd224409",
+      "document_id": "SCI_005",
+      "quote": "Karikó co-founded and was CEO of RNARx from 2006 to 2013.",
+      "char_offset_start": 492,
+      "char_offset_end": 549,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_026",
+      "claim_id": "clm_56928613198330c4",
+      "document_id": "SCI_005",
+      "quote": "From 2013 to 2022, she was associated with BioNTech RNA Pharmaceuticals, first as a vice president and promoted to senior vice president in 2019.",
+      "char_offset_start": 550,
+      "char_offset_end": 695,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_027",
+      "claim_id": "clm_db66657fff0cf840",
+      "document_id": "CORP_001",
+      "quote": "Founded in the UK on 15 November 2010, a few weeks after its incorporation, it was acquired by Google in 2014, and merged with Google AI's Google Brain division to become Google DeepMind in April 2023.",
+      "char_offset_start": 188,
+      "char_offset_end": 389,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_028",
+      "claim_id": "clm_4178d285dc2b705f",
+      "document_id": "CORP_001",
+      "quote": "The company is headquartered in London, with research centres in the United States, Canada, France, Germany, and Switzerland.",
+      "char_offset_start": 390,
+      "char_offset_end": 515,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_029",
+      "claim_id": "clm_3b8d45d9b1da66ce",
+      "document_id": "CORP_001",
+      "quote": "It made headlines in 2016 after its AlphaGo program beat Lee Sedol, a Go world champion, in a five-game match, which was later featured in the documentary AlphaGo.",
+      "char_offset_start": 778,
+      "char_offset_end": 941,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_030",
+      "claim_id": "clm_f9b52cbbf4a53130",
+      "document_id": "CORP_001",
+      "quote": "A more general program, AlphaZero, beat the most powerful programs playing go, chess and shogi (Japanese chess) after a few days of play against itself using reinforcement learning.",
+      "char_offset_start": 942,
+      "char_offset_end": 1123,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_031",
+      "claim_id": "clm_ff695efc5b43b088",
+      "document_id": "CORP_001",
+      "quote": "Google DeepMind has become responsible for the development of two large language model families: the proprietary Gemini and open-weight Gemma, as well as other generative AI models, such as Imagen (text-to-image), Veo (text-to-video), and Lyria (text-to-music).",
+      "char_offset_start": 1662,
+      "char_offset_end": 1923,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_032",
+      "claim_id": "clm_8647329086f0b803",
+      "document_id": "CORP_001",
+      "quote": "Google DeepMind has become responsible for the development of two large language model families: the proprietary Gemini and open-weight Gemma, as well as other generative AI models, such as Imagen (text-to-image), Veo (text-to-video), and Lyria (text-to-music).",
+      "char_offset_start": 1662,
+      "char_offset_end": 1923,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_033",
+      "claim_id": "clm_b02b74f0ebda290e",
+      "document_id": "CORP_002",
+      "quote": "Nvidia Corporation (, en-VID-ee-ə) is an American multinational technology company headquartered in Santa Clara, California.",
+      "char_offset_start": 0,
+      "char_offset_end": 124,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_034",
+      "claim_id": "clm_d2f01acaf28927da",
+      "document_id": "CORP_002",
+      "quote": "Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.",
+      "char_offset_start": 384,
+      "char_offset_end": 517,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_035",
+      "claim_id": "clm_1f73f3fc101258c2",
+      "document_id": "CORP_002",
+      "quote": "Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.",
+      "char_offset_start": 384,
+      "char_offset_end": 517,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_036",
+      "claim_id": "clm_b3ec3c3c2f31dafb",
+      "document_id": "CORP_002",
+      "quote": "Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.",
+      "char_offset_start": 384,
+      "char_offset_end": 517,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_037",
+      "claim_id": "clm_27a12b87d876628b",
+      "document_id": "CORP_003",
+      "quote": "Arm Holdings plc is a British semiconductor and software design company headquartered in Cambridge, whose primary business is the design of central processing unit (CPU) cores that implement the ARM architecture family of instruction sets.",
+      "char_offset_start": 0,
+      "char_offset_end": 239,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_038",
+      "claim_id": "clm_2e5aec80e2bdedd4",
+      "document_id": "CORP_003",
+      "quote": "While competing in GPUs, Qualcomm, Samsung and Nvidia all have combined their GPUs with Arm-licensed CPUs.",
+      "char_offset_start": 1614,
+      "char_offset_end": 1720,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_039",
+      "claim_id": "clm_1b1a7a100fdc59b0",
+      "document_id": "CORP_004",
+      "quote": "Pixar (), doing business as Pixar Animation Studios, is an American animation studio based in Emeryville, California, known for its critically and commercially successful computer-animated feature films.",
+      "char_offset_start": 0,
+      "char_offset_end": 203,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_040",
+      "claim_id": "clm_04bea50a639313e5",
+      "document_id": "CORP_004",
+      "quote": "It was known as the Graphics Group before its spin-off as a corporation in 1986, with funding from Apple co-founder Steve Jobs, who became its majority shareholder.",
+      "char_offset_start": 519,
+      "char_offset_end": 683,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_041",
+      "claim_id": "clm_85008f23837d8222",
+      "document_id": "CORP_004",
+      "quote": "Disney announced its acquisition of Pixar in January 2006, and completed it in May 2006.",
+      "char_offset_start": 781,
+      "char_offset_end": 869,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_042",
+      "claim_id": "clm_a497a6b807ac243e",
+      "document_id": "CORP_004",
+      "quote": "Pixar is best known for its feature films, technologically powered by its RenderMan software.",
+      "char_offset_start": 870,
+      "char_offset_end": 963,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_043",
+      "claim_id": "clm_b6a2551c70a3579a",
+      "document_id": "CORP_004",
+      "quote": "RenderMan began as Pixar's implementation of the industry-standard RenderMan Interface Specification (RISpec) image-rendering API, which came out in 1988; support for RISpec was dropped in 2016.",
+      "char_offset_start": 964,
+      "char_offset_end": 1158,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_044",
+      "claim_id": "clm_4ee2babcac6fd347",
+      "document_id": "CORP_005",
+      "quote": "Genentech, Inc. is an American biotechnology corporation headquartered in South San Francisco, California.",
+      "char_offset_start": 0,
+      "char_offset_end": 106,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_045",
+      "claim_id": "clm_f119c549f62dcef5",
+      "document_id": "CORP_005",
+      "quote": "The company was founded in 1976 by venture capitalist Robert A. Swanson and biochemist Herbert Boyer.",
+      "char_offset_start": 413,
+      "char_offset_end": 514,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_046",
+      "claim_id": "clm_8c6e26821aac0170",
+      "document_id": "CORP_005",
+      "quote": "The company was founded in 1976 by venture capitalist Robert A. Swanson and biochemist Herbert Boyer.",
+      "char_offset_start": 413,
+      "char_offset_end": 514,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_047",
+      "claim_id": "clm_2270575b8ba041e3",
+      "document_id": "CORP_005",
+      "quote": "In 1973, Boyer and his colleague Stanley Norman Cohen demonstrated that restriction enzymes could be used as \"scissors\" to cut DNA fragments of interest from one source, to be ligated into a similarly cut plasmid vector.",
+      "char_offset_start": 595,
+      "char_offset_end": 815,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_048",
+      "claim_id": "clm_074f657acb4a527a",
+      "document_id": "CORP_005",
+      "quote": "In 2006 Genentech acquired Tanox in its first acquisition deal.",
+      "char_offset_start": 1559,
+      "char_offset_end": 1622,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_049",
+      "claim_id": "clm_f692c68313d0de36",
+      "document_id": "CORP_005",
+      "quote": "Tanox had started developing Xolair and development was completed in collaboration with Novartis and Genentech; the acquisition allowed Genentech to keep more of the revenue.",
+      "char_offset_start": 1623,
+      "char_offset_end": 1797,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_050",
+      "claim_id": "clm_acec57038b84d4e5",
+      "document_id": "CORP_005",
+      "quote": "Tanox had started developing Xolair and development was completed in collaboration with Novartis and Genentech; the acquisition allowed Genentech to keep more of the revenue.",
+      "char_offset_start": 1623,
+      "char_offset_end": 1797,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_051",
+      "claim_id": "clm_406164eb5739b07c",
+      "document_id": "CORP_005",
+      "quote": "In March 2009, Roche fully acquired Genentech and made it a wholly owned subsidiary by buying all remaining shares it did not already control for approximately $46.8 billion.",
+      "char_offset_start": 1798,
+      "char_offset_end": 1972,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_052",
+      "claim_id": "clm_6be3336c703472a2",
+      "document_id": "TECH_001",
+      "quote": "Guido van Rossum began working on Python in the late 1980s as a successor to the ABC programming language.",
+      "char_offset_start": 365,
+      "char_offset_end": 471,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_053",
+      "claim_id": "clm_0a683c63b1f2831a",
+      "document_id": "TECH_002",
+      "quote": "PyTorch is an open-source deep learning library, originally developed by Meta Platforms and currently developed with support from the Linux Foundation.",
+      "char_offset_start": 0,
+      "char_offset_end": 151,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_054",
+      "claim_id": "clm_3735598690a0cba8",
+      "document_id": "TECH_002",
+      "quote": "PyTorch is an open-source deep learning library, originally developed by Meta Platforms and currently developed with support from the Linux Foundation.",
+      "char_offset_start": 0,
+      "char_offset_end": 151,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_055",
+      "claim_id": "clm_eaa5f95391d0434e",
+      "document_id": "TECH_002",
+      "quote": "PyTorch allows for automatic parallelization of training and, internally, implements CUDA bindings that speed training further by leveraging GPU resources.",
+      "char_offset_start": 426,
+      "char_offset_end": 581,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_056",
+      "claim_id": "clm_534613482b48704d",
+      "document_id": "TECH_002",
+      "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+      "char_offset_start": 1092,
+      "char_offset_end": 1247,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_057",
+      "claim_id": "clm_d6cc3df0d1ac1790",
+      "document_id": "TECH_002",
+      "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+      "char_offset_start": 1092,
+      "char_offset_end": 1247,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_058",
+      "claim_id": "clm_e3f847f5a0479f8a",
+      "document_id": "TECH_002",
+      "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+      "char_offset_start": 1092,
+      "char_offset_end": 1247,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_059",
+      "claim_id": "clm_57796306fbe5ae54",
+      "document_id": "TECH_002",
+      "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+      "char_offset_start": 1092,
+      "char_offset_end": 1247,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_060",
+      "claim_id": "clm_8943eb443ee5794d",
+      "document_id": "TECH_003",
+      "quote": "CUDA (originally an acronym for Compute Unified Device Architecture) is a proprietary parallel computing platform and application programming interface (API) developed by Nvidia that allows software to use certain types of graphics processing units (GPUs) for accelerated general-purpose processing, significantly broadening their utility in artificial intelligence, scientific and high-performance computing.",
+      "char_offset_start": 0,
+      "char_offset_end": 409,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_061",
+      "claim_id": "clm_9d0f401665b1cb3a",
+      "document_id": "TECH_003",
+      "quote": "CUDA is written in the C programming language, but is designed to work with other programming languages including C++, Fortran, Python and Julia.",
+      "char_offset_start": 765,
+      "char_offset_end": 910,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_062",
+      "claim_id": "clm_ca99b731ef1ab521",
+      "document_id": "TECH_004",
+      "quote": "The kernel was created by Linus Torvalds in 1991 and was soon adopted as the kernel for the GNU operating system (OS), which was created to be a free replacement for Unix.",
+      "char_offset_start": 109,
+      "char_offset_end": 280,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_063",
+      "claim_id": "clm_da6a693811bad450",
+      "document_id": "TECH_004",
+      "quote": "Most of the kernel code is written in C as supported by the GNU Compiler Collection (GCC), which has extensions beyond standard C.",
+      "char_offset_start": 498,
+      "char_offset_end": 628,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_064",
+      "claim_id": "clm_6ae4975e11b96dfc",
+      "document_id": "TECH_004",
+      "quote": "One such Linux kernel operating system is Android, which is used in many mobile and embedded devices.",
+      "char_offset_start": 396,
+      "char_offset_end": 497,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_065",
+      "claim_id": "clm_3ec20a34a023b163",
+      "document_id": "TECH_005",
+      "quote": "Originally designed by Google, the project is now maintained by a worldwide community of contributors, and the trademark is held by the Cloud Native Computing Foundation.",
+      "char_offset_start": 144,
+      "char_offset_end": 314,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_066",
+      "claim_id": "clm_0ce6bc2bb686c40c",
+      "document_id": "TECH_005",
+      "quote": "It works with various container runtimes, such as containerd and CRI-O.",
+      "char_offset_start": 762,
+      "char_offset_end": 833,
+      "confidence": 1.0,
+      "modality": "certain"
+    },
+    {
+      "id": "ev_rw_067",
+      "claim_id": "clm_72bebe9d9770fb2d",
+      "document_id": "TECH_005",
+      "quote": "It works with various container runtimes, such as containerd and CRI-O.",
+      "char_offset_start": 762,
+      "char_offset_end": 833,
+      "confidence": 1.0,
+      "modality": "certain"
+    }
+  ],
+  "per_document_reference": {
+    "SCI_001": {
+      "domain": "scientific",
+      "title": "AlphaFold",
+      "expected_entities": [
+        {
+          "id": "ent_alphafold",
+          "canonical_name": "AlphaFold",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "AlphaFold 1",
+            "AlphaFold 2"
+          ]
+        },
+        {
+          "id": "ent_bfd",
+          "canonical_name": "Big Fantastic Database",
+          "type": "PROJECT",
+          "aliases": [
+            "BFD"
+          ]
+        },
+        {
+          "id": "ent_deepmind",
+          "canonical_name": "DeepMind",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "DeepMind Technologies Limited",
+            "Google DeepMind"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "DeepMind",
+          "predicate": "DEVELOPED",
+          "object": "AlphaFold",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "AlphaFold is an artificial intelligence (AI) program developed by DeepMind, a subsidiary of Alphabet, which performs predictions of protein structure.",
+          "char_offset_start": 0,
+          "char_offset_end": 150
+        },
+        {
+          "subject": "AlphaFold",
+          "predicate": "USES",
+          "object": "Big Fantastic Database",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "One of the biggest sources of the training data was the custom-built Big Fantastic Database of 65,983,866 protein families, represented as multiple sequence alignments and Hidden Markov models, covering 2,204,359,010 protein sequences from reference databases, metagenomes, and metatranscriptomes.",
+          "char_offset_start": 1104,
+          "char_offset_end": 1401
+        }
+      ]
+    },
+    "SCI_002": {
+      "domain": "scientific",
+      "title": "Demis Hassabis",
+      "expected_entities": [
+        {
+          "id": "ent_alphabet",
+          "canonical_name": "Alphabet Inc.",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Alphabet"
+          ]
+        },
+        {
+          "id": "ent_deepmind",
+          "canonical_name": "DeepMind",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "DeepMind Technologies Limited",
+            "Google DeepMind"
+          ]
+        },
+        {
+          "id": "ent_demis_hassabis",
+          "canonical_name": "Demis Hassabis",
+          "type": "PERSON",
+          "aliases": [
+            "Sir Demis Hassabis"
+          ]
+        },
+        {
+          "id": "ent_isomorphic_labs",
+          "canonical_name": "Isomorphic Labs",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_john_jumper",
+          "canonical_name": "John M. Jumper",
+          "type": "PERSON",
+          "aliases": [
+            "John Jumper"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Demis Hassabis",
+          "predicate": "FOUNDED",
+          "object": "DeepMind",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "He is the chairman and co-founder of Google DeepMind and the chief scientist of Alphabet, as well as the chief executive officer and co-founder of Isomorphic Labs.",
+          "char_offset_start": 110,
+          "char_offset_end": 273
+        },
+        {
+          "subject": "Demis Hassabis",
+          "predicate": "EMPLOYED_BY",
+          "object": "Alphabet Inc.",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "He is the chairman and co-founder of Google DeepMind and the chief scientist of Alphabet, as well as the chief executive officer and co-founder of Isomorphic Labs.",
+          "char_offset_start": 110,
+          "char_offset_end": 273
+        },
+        {
+          "subject": "Demis Hassabis",
+          "predicate": "FOUNDED",
+          "object": "Isomorphic Labs",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "He is the chairman and co-founder of Google DeepMind and the chief scientist of Alphabet, as well as the chief executive officer and co-founder of Isomorphic Labs.",
+          "char_offset_start": 110,
+          "char_offset_end": 273
+        },
+        {
+          "subject": "Demis Hassabis",
+          "predicate": "COLLABORATED_WITH",
+          "object": "John M. Jumper",
+          "polarity": "affirmed",
+          "temporal_scope": "2024",
+          "modality": "certain",
+          "quote": "In 2024, Hassabis and John M. Jumper were jointly awarded the Nobel Prize in Chemistry for their AI research contributions to protein structure prediction.",
+          "char_offset_start": 319,
+          "char_offset_end": 474
+        }
+      ]
+    },
+    "SCI_003": {
+      "domain": "scientific",
+      "title": "Jennifer Doudna",
+      "expected_entities": [
+        {
+          "id": "ent_crispr_cas9",
+          "canonical_name": "CRISPR-Cas9",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "CRISPR"
+          ]
+        },
+        {
+          "id": "ent_emmanuelle_charpentier",
+          "canonical_name": "Emmanuelle Charpentier",
+          "type": "PERSON",
+          "aliases": [
+            "Emmanuelle Marie Charpentier",
+            "Charpentier"
+          ]
+        },
+        {
+          "id": "ent_hhmi",
+          "canonical_name": "Howard Hughes Medical Institute",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "HHMI"
+          ]
+        },
+        {
+          "id": "ent_jennifer_doudna",
+          "canonical_name": "Jennifer Doudna",
+          "type": "PERSON",
+          "aliases": [
+            "Jennifer Anne Doudna",
+            "Doudna"
+          ]
+        },
+        {
+          "id": "ent_uc_berkeley",
+          "canonical_name": "University of California, Berkeley",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "UC Berkeley"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Jennifer Doudna",
+          "predicate": "EMPLOYED_BY",
+          "object": "University of California, Berkeley",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "She is the Li Ka Shing Chancellor's Chair Professor at the University of California, Berkeley.",
+          "char_offset_start": 325,
+          "char_offset_end": 419
+        },
+        {
+          "subject": "Jennifer Doudna",
+          "predicate": "EMPLOYED_BY",
+          "object": "Howard Hughes Medical Institute",
+          "polarity": "affirmed",
+          "temporal_scope": "1997",
+          "modality": "certain",
+          "quote": "She has been an investigator with the Howard Hughes Medical Institute since 1997.",
+          "char_offset_start": 420,
+          "char_offset_end": 501
+        },
+        {
+          "subject": "Jennifer Doudna",
+          "predicate": "COLLABORATED_WITH",
+          "object": "Emmanuelle Charpentier",
+          "polarity": "affirmed",
+          "temporal_scope": "2012",
+          "modality": "certain",
+          "quote": "In 2012, Doudna and Emmanuelle Charpentier were the first to propose that CRISPR-Cas9 (enzymes from bacteria that control microbial immunity) could be used for programmable editing of genomes, which has been called one of the most significant discoveries in the history of biology.",
+          "char_offset_start": 502,
+          "char_offset_end": 783
+        },
+        {
+          "subject": "Jennifer Doudna",
+          "predicate": "COLLABORATED_WITH",
+          "object": "Emmanuelle Charpentier",
+          "polarity": "affirmed",
+          "temporal_scope": "2020",
+          "modality": "certain",
+          "quote": "She received the 2020 Nobel Prize in Chemistry, with Emmanuelle Charpentier, \"for the development of a method for genome editing.\"",
+          "char_offset_start": 194,
+          "char_offset_end": 324
+        },
+        {
+          "subject": "Jennifer Doudna",
+          "predicate": "WORKED_ON",
+          "object": "CRISPR-Cas9",
+          "polarity": "affirmed",
+          "temporal_scope": "2012",
+          "modality": "certain",
+          "quote": "In 2012, Doudna and Emmanuelle Charpentier were the first to propose that CRISPR-Cas9 (enzymes from bacteria that control microbial immunity) could be used for programmable editing of genomes, which has been called one of the most significant discoveries in the history of biology.",
+          "char_offset_start": 502,
+          "char_offset_end": 783
+        }
+      ]
+    },
+    "SCI_004": {
+      "domain": "scientific",
+      "title": "Emmanuelle Charpentier",
+      "expected_entities": [
+        {
+          "id": "ent_berlin",
+          "canonical_name": "Berlin",
+          "type": "LOCATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_crispr_cas9",
+          "canonical_name": "CRISPR-Cas9",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "CRISPR"
+          ]
+        },
+        {
+          "id": "ent_emmanuelle_charpentier",
+          "canonical_name": "Emmanuelle Charpentier",
+          "type": "PERSON",
+          "aliases": [
+            "Emmanuelle Marie Charpentier",
+            "Charpentier"
+          ]
+        },
+        {
+          "id": "ent_jennifer_doudna",
+          "canonical_name": "Jennifer Doudna",
+          "type": "PERSON",
+          "aliases": [
+            "Jennifer Anne Doudna",
+            "Doudna"
+          ]
+        },
+        {
+          "id": "ent_max_planck_unit_pathogens",
+          "canonical_name": "Max Planck Unit for the Science of Pathogens",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_mpi_infection_biology",
+          "canonical_name": "Max Planck Institute for Infection Biology",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_uc_berkeley",
+          "canonical_name": "University of California, Berkeley",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "UC Berkeley"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Jennifer Doudna",
+          "predicate": "EMPLOYED_BY",
+          "object": "University of California, Berkeley",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "In 2020, Charpentier and American biochemist Jennifer Doudna of the University of California, Berkeley, were awarded the Nobel Prize in Chemistry \"for the development of a method for genome editing\" (through CRISPR).",
+          "char_offset_start": 384,
+          "char_offset_end": 600
+        },
+        {
+          "subject": "Jennifer Doudna",
+          "predicate": "COLLABORATED_WITH",
+          "object": "Emmanuelle Charpentier",
+          "polarity": "affirmed",
+          "temporal_scope": "2020",
+          "modality": "certain",
+          "quote": "In 2020, Charpentier and American biochemist Jennifer Doudna of the University of California, Berkeley, were awarded the Nobel Prize in Chemistry \"for the development of a method for genome editing\" (through CRISPR).",
+          "char_offset_start": 384,
+          "char_offset_end": 600
+        },
+        {
+          "subject": "Emmanuelle Charpentier",
+          "predicate": "EMPLOYED_BY",
+          "object": "Max Planck Institute for Infection Biology",
+          "polarity": "affirmed",
+          "temporal_scope": "2015",
+          "modality": "certain",
+          "quote": "She has served as a director at the Max Planck Institute for Infection Biology in Berlin since 2015.",
+          "char_offset_start": 167,
+          "char_offset_end": 267
+        },
+        {
+          "subject": "Max Planck Institute for Infection Biology",
+          "predicate": "LOCATED_IN",
+          "object": "Berlin",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "She has served as a director at the Max Planck Institute for Infection Biology in Berlin since 2015.",
+          "char_offset_start": 167,
+          "char_offset_end": 267
+        },
+        {
+          "subject": "Emmanuelle Charpentier",
+          "predicate": "FOUNDED",
+          "object": "Max Planck Unit for the Science of Pathogens",
+          "polarity": "affirmed",
+          "temporal_scope": "2018",
+          "modality": "certain",
+          "quote": "Three years later, she founded an independent research institute, the Max Planck Unit for the Science of Pathogens.",
+          "char_offset_start": 268,
+          "char_offset_end": 383
+        },
+        {
+          "subject": "Emmanuelle Charpentier",
+          "predicate": "WORKED_ON",
+          "object": "CRISPR-Cas9",
+          "polarity": "affirmed",
+          "temporal_scope": "2020",
+          "modality": "certain",
+          "quote": "In 2020, Charpentier and American biochemist Jennifer Doudna of the University of California, Berkeley, were awarded the Nobel Prize in Chemistry \"for the development of a method for genome editing\" (through CRISPR).",
+          "char_offset_start": 384,
+          "char_offset_end": 600
+        }
+      ]
+    },
+    "SCI_005": {
+      "domain": "scientific",
+      "title": "Katalin Karikó",
+      "expected_entities": [
+        {
+          "id": "ent_biontech",
+          "canonical_name": "BioNTech",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "BioNTech RNA Pharmaceuticals"
+          ]
+        },
+        {
+          "id": "ent_drew_weissman",
+          "canonical_name": "Drew Weissman",
+          "type": "PERSON",
+          "aliases": [
+            "Weissman"
+          ]
+        },
+        {
+          "id": "ent_katalin_kariko",
+          "canonical_name": "Katalin Karikó",
+          "type": "PERSON",
+          "aliases": [
+            "Katalin Kariko",
+            "Karikó"
+          ]
+        },
+        {
+          "id": "ent_mrna",
+          "canonical_name": "mRNA",
+          "type": "CONCEPT",
+          "aliases": [
+            "modified mRNA"
+          ]
+        },
+        {
+          "id": "ent_rnarx",
+          "canonical_name": "RNARx",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_university_of_szeged",
+          "canonical_name": "University of Szeged",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_upenn",
+          "canonical_name": "University of Pennsylvania",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "UPenn"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Katalin Karikó",
+          "predicate": "COLLABORATED_WITH",
+          "object": "Drew Weissman",
+          "polarity": "affirmed",
+          "temporal_scope": "2023",
+          "modality": "certain",
+          "quote": "Karikó received the Nobel Prize in Physiology or Medicine in 2023 for her work, along with American immunologist Drew Weissman.",
+          "char_offset_start": 364,
+          "char_offset_end": 491
+        },
+        {
+          "subject": "Katalin Karikó",
+          "predicate": "COLLABORATED_WITH",
+          "object": "Drew Weissman",
+          "polarity": "affirmed",
+          "temporal_scope": "2023",
+          "modality": "certain",
+          "quote": "Together with Weissman, she holds United States patents for the application of non-immunogenic, nucleoside-modified RNA.",
+          "char_offset_start": 1580,
+          "char_offset_end": 1700
+        },
+        {
+          "subject": "Katalin Karikó",
+          "predicate": "WORKED_ON",
+          "object": "mRNA",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Katalin \"Kati\" Karikó (born 17 January 1955) is a Hungarian and American biochemist who specializes in ribonucleic acid (RNA)-mediated mechanisms, particularly in vitro-transcribed messenger RNA (mRNA) for protein replacement therapy.",
+          "char_offset_start": 0,
+          "char_offset_end": 234
+        },
+        {
+          "subject": "Katalin Karikó",
+          "predicate": "EMPLOYED_BY",
+          "object": "University of Pennsylvania",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "While Karikó has also been associated with the University of Pennsylvania, which would benefit financially from her eventual discovery, the university had actively discouraged her from pursuing research by underfunding and deprioritizing work on mRNA.",
+          "char_offset_start": 882,
+          "char_offset_end": 1133
+        },
+        {
+          "subject": "Katalin Karikó",
+          "predicate": "EMPLOYED_BY",
+          "object": "University of Szeged",
+          "polarity": "affirmed",
+          "temporal_scope": "2021",
+          "modality": "certain",
+          "quote": "In 2021, she received an honorary doctorate from the University of Szeged in Hungary, where she has since become a professor.",
+          "char_offset_start": 756,
+          "char_offset_end": 881
+        },
+        {
+          "subject": "University of Pennsylvania",
+          "predicate": "FUNDED",
+          "object": "Katalin Karikó",
+          "polarity": "negated",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "While Karikó has also been associated with the University of Pennsylvania, which would benefit financially from her eventual discovery, the university had actively discouraged her from pursuing research by underfunding and deprioritizing work on mRNA.",
+          "char_offset_start": 882,
+          "char_offset_end": 1133
+        },
+        {
+          "subject": "Katalin Karikó",
+          "predicate": "FOUNDED",
+          "object": "RNARx",
+          "polarity": "affirmed",
+          "temporal_scope": "2006",
+          "modality": "certain",
+          "quote": "Karikó co-founded and was CEO of RNARx from 2006 to 2013.",
+          "char_offset_start": 492,
+          "char_offset_end": 549
+        },
+        {
+          "subject": "Katalin Karikó",
+          "predicate": "EMPLOYED_BY",
+          "object": "BioNTech",
+          "polarity": "affirmed",
+          "temporal_scope": "2013-2022",
+          "modality": "certain",
+          "quote": "From 2013 to 2022, she was associated with BioNTech RNA Pharmaceuticals, first as a vice president and promoted to senior vice president in 2019.",
+          "char_offset_start": 550,
+          "char_offset_end": 695
+        }
+      ]
+    },
+    "CORP_001": {
+      "domain": "corporate",
+      "title": "Google DeepMind",
+      "expected_entities": [
+        {
+          "id": "ent_alphafold",
+          "canonical_name": "AlphaFold",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "AlphaFold 1",
+            "AlphaFold 2"
+          ]
+        },
+        {
+          "id": "ent_alphago",
+          "canonical_name": "AlphaGo",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_alphazero",
+          "canonical_name": "AlphaZero",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_deepmind",
+          "canonical_name": "DeepMind",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "DeepMind Technologies Limited",
+            "Google DeepMind"
+          ]
+        },
+        {
+          "id": "ent_gemini",
+          "canonical_name": "Gemini",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_gemma",
+          "canonical_name": "Gemma",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_google",
+          "canonical_name": "Google",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Google AI"
+          ]
+        },
+        {
+          "id": "ent_london",
+          "canonical_name": "London",
+          "type": "LOCATION",
+          "aliases": []
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "DeepMind",
+          "predicate": "DEVELOPED",
+          "object": "AlphaFold",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "In 2020, DeepMind made significant advances in the problem of protein folding with AlphaFold, which achieved state of the art records on benchmark tests for protein folding prediction.",
+          "char_offset_start": 1306,
+          "char_offset_end": 1490
+        },
+        {
+          "subject": "Google",
+          "predicate": "ACQUIRED",
+          "object": "DeepMind",
+          "polarity": "affirmed",
+          "temporal_scope": "2014",
+          "modality": "certain",
+          "quote": "Founded in the UK on 15 November 2010, a few weeks after its incorporation, it was acquired by Google in 2014, and merged with Google AI's Google Brain division to become Google DeepMind in April 2023.",
+          "char_offset_start": 188,
+          "char_offset_end": 389
+        },
+        {
+          "subject": "DeepMind",
+          "predicate": "LOCATED_IN",
+          "object": "London",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "The company is headquartered in London, with research centres in the United States, Canada, France, Germany, and Switzerland.",
+          "char_offset_start": 390,
+          "char_offset_end": 515
+        },
+        {
+          "subject": "DeepMind",
+          "predicate": "DEVELOPED",
+          "object": "AlphaGo",
+          "polarity": "affirmed",
+          "temporal_scope": "2016",
+          "modality": "certain",
+          "quote": "It made headlines in 2016 after its AlphaGo program beat Lee Sedol, a Go world champion, in a five-game match, which was later featured in the documentary AlphaGo.",
+          "char_offset_start": 778,
+          "char_offset_end": 941
+        },
+        {
+          "subject": "DeepMind",
+          "predicate": "DEVELOPED",
+          "object": "AlphaZero",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "A more general program, AlphaZero, beat the most powerful programs playing go, chess and shogi (Japanese chess) after a few days of play against itself using reinforcement learning.",
+          "char_offset_start": 942,
+          "char_offset_end": 1123
+        },
+        {
+          "subject": "DeepMind",
+          "predicate": "DEVELOPED",
+          "object": "Gemini",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Google DeepMind has become responsible for the development of two large language model families: the proprietary Gemini and open-weight Gemma, as well as other generative AI models, such as Imagen (text-to-image), Veo (text-to-video), and Lyria (text-to-music).",
+          "char_offset_start": 1662,
+          "char_offset_end": 1923
+        },
+        {
+          "subject": "DeepMind",
+          "predicate": "DEVELOPED",
+          "object": "Gemma",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Google DeepMind has become responsible for the development of two large language model families: the proprietary Gemini and open-weight Gemma, as well as other generative AI models, such as Imagen (text-to-image), Veo (text-to-video), and Lyria (text-to-music).",
+          "char_offset_start": 1662,
+          "char_offset_end": 1923
+        }
+      ]
+    },
+    "CORP_002": {
+      "domain": "corporate",
+      "title": "Nvidia",
+      "expected_entities": [
+        {
+          "id": "ent_chris_malachowsky",
+          "canonical_name": "Chris Malachowsky",
+          "type": "PERSON",
+          "aliases": []
+        },
+        {
+          "id": "ent_curtis_priem",
+          "canonical_name": "Curtis Priem",
+          "type": "PERSON",
+          "aliases": []
+        },
+        {
+          "id": "ent_jensen_huang",
+          "canonical_name": "Jensen Huang",
+          "type": "PERSON",
+          "aliases": []
+        },
+        {
+          "id": "ent_nvidia",
+          "canonical_name": "Nvidia",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Nvidia Corporation"
+          ]
+        },
+        {
+          "id": "ent_santa_clara",
+          "canonical_name": "Santa Clara, California",
+          "type": "LOCATION",
+          "aliases": [
+            "Santa Clara"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Nvidia",
+          "predicate": "LOCATED_IN",
+          "object": "Santa Clara, California",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Nvidia Corporation (, en-VID-ee-ə) is an American multinational technology company headquartered in Santa Clara, California.",
+          "char_offset_start": 0,
+          "char_offset_end": 124
+        },
+        {
+          "subject": "Jensen Huang",
+          "predicate": "FOUNDED",
+          "object": "Nvidia",
+          "polarity": "affirmed",
+          "temporal_scope": "1993",
+          "modality": "certain",
+          "quote": "Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.",
+          "char_offset_start": 384,
+          "char_offset_end": 517
+        },
+        {
+          "subject": "Chris Malachowsky",
+          "predicate": "FOUNDED",
+          "object": "Nvidia",
+          "polarity": "affirmed",
+          "temporal_scope": "1993",
+          "modality": "certain",
+          "quote": "Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.",
+          "char_offset_start": 384,
+          "char_offset_end": 517
+        },
+        {
+          "subject": "Curtis Priem",
+          "predicate": "FOUNDED",
+          "object": "Nvidia",
+          "polarity": "affirmed",
+          "temporal_scope": "1993",
+          "modality": "certain",
+          "quote": "Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.",
+          "char_offset_start": 384,
+          "char_offset_end": 517
+        }
+      ]
+    },
+    "CORP_003": {
+      "domain": "corporate",
+      "title": "Arm Holdings",
+      "expected_entities": [
+        {
+          "id": "ent_arm_holdings",
+          "canonical_name": "Arm Holdings",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Arm",
+            "Arm Holdings plc",
+            "ARM"
+          ]
+        },
+        {
+          "id": "ent_cambridge",
+          "canonical_name": "Cambridge",
+          "type": "LOCATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_nvidia",
+          "canonical_name": "Nvidia",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Nvidia Corporation"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Arm Holdings",
+          "predicate": "LOCATED_IN",
+          "object": "Cambridge",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Arm Holdings plc is a British semiconductor and software design company headquartered in Cambridge, whose primary business is the design of central processing unit (CPU) cores that implement the ARM architecture family of instruction sets.",
+          "char_offset_start": 0,
+          "char_offset_end": 239
+        },
+        {
+          "subject": "Nvidia",
+          "predicate": "USES",
+          "object": "Arm Holdings",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "While competing in GPUs, Qualcomm, Samsung and Nvidia all have combined their GPUs with Arm-licensed CPUs.",
+          "char_offset_start": 1614,
+          "char_offset_end": 1720
+        }
+      ]
+    },
+    "CORP_004": {
+      "domain": "corporate",
+      "title": "Pixar",
+      "expected_entities": [
+        {
+          "id": "ent_emeryville",
+          "canonical_name": "Emeryville, California",
+          "type": "LOCATION",
+          "aliases": [
+            "Emeryville"
+          ]
+        },
+        {
+          "id": "ent_pixar",
+          "canonical_name": "Pixar",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Pixar Animation Studios",
+            "Graphics Group"
+          ]
+        },
+        {
+          "id": "ent_renderman",
+          "canonical_name": "RenderMan",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_rispec",
+          "canonical_name": "RenderMan Interface Specification",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "RISpec"
+          ]
+        },
+        {
+          "id": "ent_steve_jobs",
+          "canonical_name": "Steve Jobs",
+          "type": "PERSON",
+          "aliases": []
+        },
+        {
+          "id": "ent_walt_disney_company",
+          "canonical_name": "Walt Disney Company",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Disney",
+            "Walt Disney Studios"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Pixar",
+          "predicate": "LOCATED_IN",
+          "object": "Emeryville, California",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Pixar (), doing business as Pixar Animation Studios, is an American animation studio based in Emeryville, California, known for its critically and commercially successful computer-animated feature films.",
+          "char_offset_start": 0,
+          "char_offset_end": 203
+        },
+        {
+          "subject": "Steve Jobs",
+          "predicate": "FUNDED",
+          "object": "Pixar",
+          "polarity": "affirmed",
+          "temporal_scope": "1986",
+          "modality": "certain",
+          "quote": "It was known as the Graphics Group before its spin-off as a corporation in 1986, with funding from Apple co-founder Steve Jobs, who became its majority shareholder.",
+          "char_offset_start": 519,
+          "char_offset_end": 683
+        },
+        {
+          "subject": "Walt Disney Company",
+          "predicate": "ACQUIRED",
+          "object": "Pixar",
+          "polarity": "affirmed",
+          "temporal_scope": "2006",
+          "modality": "certain",
+          "quote": "Disney announced its acquisition of Pixar in January 2006, and completed it in May 2006.",
+          "char_offset_start": 781,
+          "char_offset_end": 869
+        },
+        {
+          "subject": "Pixar",
+          "predicate": "DEVELOPED",
+          "object": "RenderMan",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Pixar is best known for its feature films, technologically powered by its RenderMan software.",
+          "char_offset_start": 870,
+          "char_offset_end": 963
+        },
+        {
+          "subject": "RenderMan",
+          "predicate": "USES",
+          "object": "RenderMan Interface Specification",
+          "polarity": "affirmed",
+          "temporal_scope": "1988",
+          "modality": "certain",
+          "quote": "RenderMan began as Pixar's implementation of the industry-standard RenderMan Interface Specification (RISpec) image-rendering API, which came out in 1988; support for RISpec was dropped in 2016.",
+          "char_offset_start": 964,
+          "char_offset_end": 1158
+        }
+      ]
+    },
+    "CORP_005": {
+      "domain": "corporate",
+      "title": "Genentech",
+      "expected_entities": [
+        {
+          "id": "ent_genentech",
+          "canonical_name": "Genentech",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Genentech, Inc."
+          ]
+        },
+        {
+          "id": "ent_herbert_boyer",
+          "canonical_name": "Herbert Boyer",
+          "type": "PERSON",
+          "aliases": [
+            "Boyer"
+          ]
+        },
+        {
+          "id": "ent_novartis",
+          "canonical_name": "Novartis",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_robert_swanson",
+          "canonical_name": "Robert A. Swanson",
+          "type": "PERSON",
+          "aliases": [
+            "Swanson"
+          ]
+        },
+        {
+          "id": "ent_roche",
+          "canonical_name": "Roche",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "F. Hoffmann-La Roche AG"
+          ]
+        },
+        {
+          "id": "ent_south_sf",
+          "canonical_name": "South San Francisco, California",
+          "type": "LOCATION",
+          "aliases": [
+            "South San Francisco"
+          ]
+        },
+        {
+          "id": "ent_stanley_cohen",
+          "canonical_name": "Stanley Norman Cohen",
+          "type": "PERSON",
+          "aliases": [
+            "Cohen"
+          ]
+        },
+        {
+          "id": "ent_tanox",
+          "canonical_name": "Tanox",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_xolair",
+          "canonical_name": "Xolair",
+          "type": "PROJECT",
+          "aliases": []
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Genentech",
+          "predicate": "LOCATED_IN",
+          "object": "South San Francisco, California",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Genentech, Inc. is an American biotechnology corporation headquartered in South San Francisco, California.",
+          "char_offset_start": 0,
+          "char_offset_end": 106
+        },
+        {
+          "subject": "Robert A. Swanson",
+          "predicate": "FOUNDED",
+          "object": "Genentech",
+          "polarity": "affirmed",
+          "temporal_scope": "1976",
+          "modality": "certain",
+          "quote": "The company was founded in 1976 by venture capitalist Robert A. Swanson and biochemist Herbert Boyer.",
+          "char_offset_start": 413,
+          "char_offset_end": 514
+        },
+        {
+          "subject": "Herbert Boyer",
+          "predicate": "FOUNDED",
+          "object": "Genentech",
+          "polarity": "affirmed",
+          "temporal_scope": "1976",
+          "modality": "certain",
+          "quote": "The company was founded in 1976 by venture capitalist Robert A. Swanson and biochemist Herbert Boyer.",
+          "char_offset_start": 413,
+          "char_offset_end": 514
+        },
+        {
+          "subject": "Herbert Boyer",
+          "predicate": "COLLABORATED_WITH",
+          "object": "Stanley Norman Cohen",
+          "polarity": "affirmed",
+          "temporal_scope": "1973",
+          "modality": "certain",
+          "quote": "In 1973, Boyer and his colleague Stanley Norman Cohen demonstrated that restriction enzymes could be used as \"scissors\" to cut DNA fragments of interest from one source, to be ligated into a similarly cut plasmid vector.",
+          "char_offset_start": 595,
+          "char_offset_end": 815
+        },
+        {
+          "subject": "Genentech",
+          "predicate": "ACQUIRED",
+          "object": "Tanox",
+          "polarity": "affirmed",
+          "temporal_scope": "2006",
+          "modality": "certain",
+          "quote": "In 2006 Genentech acquired Tanox in its first acquisition deal.",
+          "char_offset_start": 1559,
+          "char_offset_end": 1622
+        },
+        {
+          "subject": "Tanox",
+          "predicate": "DEVELOPED",
+          "object": "Xolair",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Tanox had started developing Xolair and development was completed in collaboration with Novartis and Genentech; the acquisition allowed Genentech to keep more of the revenue.",
+          "char_offset_start": 1623,
+          "char_offset_end": 1797
+        },
+        {
+          "subject": "Genentech",
+          "predicate": "COLLABORATED_WITH",
+          "object": "Novartis",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Tanox had started developing Xolair and development was completed in collaboration with Novartis and Genentech; the acquisition allowed Genentech to keep more of the revenue.",
+          "char_offset_start": 1623,
+          "char_offset_end": 1797
+        },
+        {
+          "subject": "Roche",
+          "predicate": "ACQUIRED",
+          "object": "Genentech",
+          "polarity": "affirmed",
+          "temporal_scope": "2009",
+          "modality": "certain",
+          "quote": "In March 2009, Roche fully acquired Genentech and made it a wholly owned subsidiary by buying all remaining shares it did not already control for approximately $46.8 billion.",
+          "char_offset_start": 1798,
+          "char_offset_end": 1972
+        }
+      ]
+    },
+    "TECH_001": {
+      "domain": "technology",
+      "title": "Python (programming language)",
+      "expected_entities": [
+        {
+          "id": "ent_guido_van_rossum",
+          "canonical_name": "Guido van Rossum",
+          "type": "PERSON",
+          "aliases": []
+        },
+        {
+          "id": "ent_python",
+          "canonical_name": "Python",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "Python 3.0",
+            "Python 3.15"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Guido van Rossum",
+          "predicate": "DEVELOPED",
+          "object": "Python",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Guido van Rossum began working on Python in the late 1980s as a successor to the ABC programming language.",
+          "char_offset_start": 365,
+          "char_offset_end": 471
+        }
+      ]
+    },
+    "TECH_002": {
+      "domain": "technology",
+      "title": "PyTorch",
+      "expected_entities": [
+        {
+          "id": "ent_chatgpt",
+          "canonical_name": "ChatGPT",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_cuda",
+          "canonical_name": "CUDA",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "Compute Unified Device Architecture"
+          ]
+        },
+        {
+          "id": "ent_hf_transformers",
+          "canonical_name": "Hugging Face's Transformers",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "Transformers"
+          ]
+        },
+        {
+          "id": "ent_linux_foundation",
+          "canonical_name": "Linux Foundation",
+          "type": "ORGANIZATION",
+          "aliases": []
+        },
+        {
+          "id": "ent_meta_platforms",
+          "canonical_name": "Meta Platforms",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Meta"
+          ]
+        },
+        {
+          "id": "ent_pyro",
+          "canonical_name": "Pyro",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "Uber's Pyro"
+          ]
+        },
+        {
+          "id": "ent_pytorch",
+          "canonical_name": "PyTorch",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_tesla_autopilot",
+          "canonical_name": "Tesla Autopilot",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Meta Platforms",
+          "predicate": "DEVELOPED",
+          "object": "PyTorch",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "PyTorch is an open-source deep learning library, originally developed by Meta Platforms and currently developed with support from the Linux Foundation.",
+          "char_offset_start": 0,
+          "char_offset_end": 151
+        },
+        {
+          "subject": "Linux Foundation",
+          "predicate": "FUNDED",
+          "object": "PyTorch",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "PyTorch is an open-source deep learning library, originally developed by Meta Platforms and currently developed with support from the Linux Foundation.",
+          "char_offset_start": 0,
+          "char_offset_end": 151
+        },
+        {
+          "subject": "PyTorch",
+          "predicate": "USES",
+          "object": "CUDA",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "PyTorch allows for automatic parallelization of training and, internally, implements CUDA bindings that speed training further by leveraging GPU resources.",
+          "char_offset_start": 426,
+          "char_offset_end": 581
+        },
+        {
+          "subject": "ChatGPT",
+          "predicate": "USES",
+          "object": "PyTorch",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+          "char_offset_start": 1092,
+          "char_offset_end": 1247
+        },
+        {
+          "subject": "Tesla Autopilot",
+          "predicate": "USES",
+          "object": "PyTorch",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+          "char_offset_start": 1092,
+          "char_offset_end": 1247
+        },
+        {
+          "subject": "Pyro",
+          "predicate": "USES",
+          "object": "PyTorch",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+          "char_offset_start": 1092,
+          "char_offset_end": 1247
+        },
+        {
+          "subject": "Hugging Face's Transformers",
+          "predicate": "USES",
+          "object": "PyTorch",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+          "char_offset_start": 1092,
+          "char_offset_end": 1247
+        }
+      ]
+    },
+    "TECH_003": {
+      "domain": "technology",
+      "title": "CUDA",
+      "expected_entities": [
+        {
+          "id": "ent_c_lang",
+          "canonical_name": "C",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "C programming language"
+          ]
+        },
+        {
+          "id": "ent_cuda",
+          "canonical_name": "CUDA",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "Compute Unified Device Architecture"
+          ]
+        },
+        {
+          "id": "ent_nvidia",
+          "canonical_name": "Nvidia",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Nvidia Corporation"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Nvidia",
+          "predicate": "DEVELOPED",
+          "object": "CUDA",
+          "polarity": "affirmed",
+          "temporal_scope": "2004",
+          "modality": "certain",
+          "quote": "CUDA (originally an acronym for Compute Unified Device Architecture) is a proprietary parallel computing platform and application programming interface (API) developed by Nvidia that allows software to use certain types of graphics processing units (GPUs) for accelerated general-purpose processing, significantly broadening their utility in artificial intelligence, scientific and high-performance computing.",
+          "char_offset_start": 0,
+          "char_offset_end": 409
+        },
+        {
+          "subject": "CUDA",
+          "predicate": "USES",
+          "object": "C",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "CUDA is written in the C programming language, but is designed to work with other programming languages including C++, Fortran, Python and Julia.",
+          "char_offset_start": 765,
+          "char_offset_end": 910
+        }
+      ]
+    },
+    "TECH_004": {
+      "domain": "technology",
+      "title": "Linux kernel",
+      "expected_entities": [
+        {
+          "id": "ent_android",
+          "canonical_name": "Android",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_c_lang",
+          "canonical_name": "C",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "C programming language"
+          ]
+        },
+        {
+          "id": "ent_linus_torvalds",
+          "canonical_name": "Linus Torvalds",
+          "type": "PERSON",
+          "aliases": []
+        },
+        {
+          "id": "ent_linux_kernel",
+          "canonical_name": "Linux kernel",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "Linux"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Linus Torvalds",
+          "predicate": "DEVELOPED",
+          "object": "Linux kernel",
+          "polarity": "affirmed",
+          "temporal_scope": "1991",
+          "modality": "certain",
+          "quote": "The kernel was created by Linus Torvalds in 1991 and was soon adopted as the kernel for the GNU operating system (OS), which was created to be a free replacement for Unix.",
+          "char_offset_start": 109,
+          "char_offset_end": 280
+        },
+        {
+          "subject": "Linux kernel",
+          "predicate": "USES",
+          "object": "C",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Most of the kernel code is written in C as supported by the GNU Compiler Collection (GCC), which has extensions beyond standard C.",
+          "char_offset_start": 498,
+          "char_offset_end": 628
+        },
+        {
+          "subject": "Android",
+          "predicate": "USES",
+          "object": "Linux kernel",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "One such Linux kernel operating system is Android, which is used in many mobile and embedded devices.",
+          "char_offset_start": 396,
+          "char_offset_end": 497
+        }
+      ]
+    },
+    "TECH_005": {
+      "domain": "technology",
+      "title": "Kubernetes",
+      "expected_entities": [
+        {
+          "id": "ent_containerd",
+          "canonical_name": "containerd",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_cri_o",
+          "canonical_name": "CRI-O",
+          "type": "TECHNOLOGY",
+          "aliases": []
+        },
+        {
+          "id": "ent_google",
+          "canonical_name": "Google",
+          "type": "ORGANIZATION",
+          "aliases": [
+            "Google AI"
+          ]
+        },
+        {
+          "id": "ent_kubernetes",
+          "canonical_name": "Kubernetes",
+          "type": "TECHNOLOGY",
+          "aliases": [
+            "K8s"
+          ]
+        }
+      ],
+      "expected_claims": [
+        {
+          "subject": "Google",
+          "predicate": "DEVELOPED",
+          "object": "Kubernetes",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "Originally designed by Google, the project is now maintained by a worldwide community of contributors, and the trademark is held by the Cloud Native Computing Foundation.",
+          "char_offset_start": 144,
+          "char_offset_end": 314
+        },
+        {
+          "subject": "Kubernetes",
+          "predicate": "USES",
+          "object": "containerd",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "It works with various container runtimes, such as containerd and CRI-O.",
+          "char_offset_start": 762,
+          "char_offset_end": 833
+        },
+        {
+          "subject": "Kubernetes",
+          "predicate": "USES",
+          "object": "CRI-O",
+          "polarity": "affirmed",
+          "temporal_scope": null,
+          "modality": "certain",
+          "quote": "It works with various container runtimes, such as containerd and CRI-O.",
+          "char_offset_start": 762,
+          "char_offset_end": 833
+        }
+      ]
+    }
+  }
+}
