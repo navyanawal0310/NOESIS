@@ -1,0 +1,2274 @@
+{
+  "benchmark_id": "NAP-60",
+  "version": "1.0",
+  "description": "NOESIS Amortization and Performance Workload (60 distinct cases over shared corpus).",
+  "corpus_source": "datasets/synthetic/builder.py",
+  "total_cases": 60,
+  "cases": [
+    {
+      "case_id": "NAP-001",
+      "category": "direct",
+      "split": "dev",
+      "question": "Who founded Synapse Bio?",
+      "expected_answers": [
+        "Dr. Marcus Chen"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_synapse_bio",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-002",
+      "category": "direct",
+      "split": "dev",
+      "question": "What technology did Helix Compute Foundry develop?",
+      "expected_answers": [
+        "QuantumMesh Engine"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_helix_foundry",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-003",
+      "category": "direct",
+      "split": "dev",
+      "question": "Who worked on Project Aegis?",
+      "expected_answers": [
+        "Dr. Elena Rostova"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_proj_aegis",
+        "steps": [
+          {
+            "predicate": "WORKED_ON",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-004",
+      "category": "direct",
+      "split": "dev",
+      "question": "Where is Qubit Dynamics located?",
+      "expected_answers": [
+        "Zurich Innovation Center"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_qubit_dynamics",
+        "steps": [
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-005",
+      "category": "direct",
+      "split": "dev",
+      "question": "Who funded Project Chronos?",
+      "expected_answers": [
+        "DeepLogic Labs"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_proj_chronos",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "incoming",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-006",
+      "category": "direct",
+      "split": "test",
+      "question": "Who worked on Project Hyperion?",
+      "expected_answers": [
+        "Dr. Daniel Kim"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_proj_hyperion",
+        "steps": [
+          {
+            "predicate": "WORKED_ON",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-007",
+      "category": "direct",
+      "split": "test",
+      "question": "What technology does Qubit Dynamics use?",
+      "expected_answers": [
+        "QubitSync Protocol"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_qubit_dynamics",
+        "steps": [
+          {
+            "predicate": "USES",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-008",
+      "category": "direct",
+      "split": "test",
+      "question": "Who worked on Project Orion?",
+      "expected_answers": [
+        "Dr. Valeria Moretti"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_proj_orion",
+        "steps": [
+          {
+            "predicate": "WORKED_ON",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-009",
+      "category": "direct",
+      "split": "test",
+      "question": "What organization employed Dr. Tariq Al-Mansoor?",
+      "expected_answers": [
+        "Qubit Dynamics Group"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_tariq_al_mansoor",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-010",
+      "category": "direct",
+      "split": "test",
+      "question": "What organization was founded by Dr. Marcus Chen?",
+      "expected_answers": [
+        "Nexus Bio Innovations",
+        "Synapse Bio"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-011",
+      "category": "direct",
+      "split": "test",
+      "question": "Where is Helix Compute Foundry located?",
+      "expected_answers": [
+        "Zurich Innovation Center"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_helix_foundry",
+        "steps": [
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-012",
+      "category": "direct",
+      "split": "test",
+      "question": "What organization employed Dr. Vikram Patel?",
+      "expected_answers": [
+        "Turing Institute of Bengaluru"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_vikram_patel",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-013",
+      "category": "direct",
+      "split": "test",
+      "question": "What technology did Turing Bengaluru develop?",
+      "expected_answers": [
+        "Synaptic Core Engine"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_turing_bengaluru",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-014",
+      "category": "direct",
+      "split": "test",
+      "question": "Who did Dr. Valeria Moretti collaborate with?",
+      "expected_answers": [
+        "Dr. Sarah Jenkins"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_valeria_moretti",
+        "steps": [
+          {
+            "predicate": "COLLABORATED_WITH",
+            "direction": "outgoing",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-015",
+      "category": "direct",
+      "split": "test",
+      "question": "What technology does Project Aegis use?",
+      "expected_answers": [
+        "Neural Mesh v2"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_proj_aegis",
+        "steps": [
+          {
+            "predicate": "USES",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-016",
+      "category": "multi_hop",
+      "split": "dev",
+      "question": "What technology was developed by the organization founded by Dr. Marcus Chen?",
+      "expected_answers": [
+        "Synaptic Core Engine"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-017",
+      "category": "multi_hop",
+      "split": "dev",
+      "question": "Where is the organization that employed Dr. Daniel Kim located?",
+      "expected_answers": [
+        "Bengaluru Tech Corridor"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_daniel_kim",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-018",
+      "category": "multi_hop",
+      "split": "dev",
+      "question": "What technology was developed by the organization that employed Dr. Valeria Moretti?",
+      "expected_answers": [
+        "QuantumMesh Engine"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_valeria_moretti",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-019",
+      "category": "multi_hop",
+      "split": "dev",
+      "question": "What technology was developed by the organization that funded Project Chronos?",
+      "expected_answers": [
+        "TensorStream Runtime"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_proj_chronos",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "incoming",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-020",
+      "category": "multi_hop",
+      "split": "dev",
+      "question": "What technology is used by the organization that employed Dr. Sarah Jenkins?",
+      "expected_answers": [
+        "TensorStream Runtime"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_sarah_jenkins",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-021",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "Where is the organization that developed Synaptic Core Engine located?",
+      "expected_answers": [
+        "Bengaluru Tech Corridor"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_tech_synaptic_core",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "incoming",
+            "target_type": null
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-022",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "Where is the organization that developed QuantumMesh Engine located?",
+      "expected_answers": [
+        "Zurich Innovation Center"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_tech_quantum_mesh",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "incoming",
+            "target_type": null
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-023",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "Where is the organization that developed HoloVector Architecture located?",
+      "expected_answers": [
+        "Bengaluru Tech Corridor"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_tech_holo_vector",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "incoming",
+            "target_type": null
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-024",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "What technology was developed by the organization funded by Cygnus Systems?",
+      "expected_answers": [
+        "QuantumMesh Engine"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_cygnus_systems",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-025",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "Where is the organization that employed Dr. Tariq Al-Mansoor located?",
+      "expected_answers": [
+        "Zurich Innovation Center"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_tariq_al_mansoor",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-026",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "Where is the organization that employed Dr. Vikram Patel located?",
+      "expected_answers": [
+        "Bengaluru Tech Corridor"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_vikram_patel",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-027",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "Where is the organization that funded Project Chronos located?",
+      "expected_answers": [],
+      "expected_status": "insufficient_evidence",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_proj_chronos",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "incoming",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-028",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "What technology was developed by the organization that funded Project Prometheus?",
+      "expected_answers": [],
+      "expected_status": "insufficient_evidence",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_proj_prometheus",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "incoming",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-029",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "What technology was developed by the organization founded by the researcher who worked on Project Prometheus?",
+      "expected_answers": [
+        "Axiom Semantic Reasoner",
+        "Synaptic Core Engine"
+      ],
+      "expected_status": "contradiction_detected",
+      "expected_contradiction": true,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_proj_prometheus",
+        "steps": [
+          {
+            "predicate": "WORKED_ON",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          },
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 3,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-030",
+      "category": "multi_hop",
+      "split": "test",
+      "question": "Where is the organization that funded Helix Compute Foundry located?",
+      "expected_answers": [],
+      "expected_status": "insufficient_evidence",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_helix_foundry",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-031",
+      "category": "paraphrased_template",
+      "split": "dev",
+      "question": "Which enterprise was founded by Dr. Marcus Chen?",
+      "expected_answers": [
+        "Nexus Bio Innovations",
+        "Synapse Bio"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-032",
+      "category": "paraphrased_template",
+      "split": "test",
+      "question": "Which enterprise was founded by Dr. Alyssa Vance?",
+      "expected_answers": [
+        "Cognitive Dynamics"
+      ],
+      "expected_status": "contradiction_detected",
+      "expected_contradiction": true,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_alyssa_vance",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-033",
+      "category": "paraphrased_template",
+      "split": "dev",
+      "question": "Which technology was created by Helix Compute Foundry?",
+      "expected_answers": [
+        "QuantumMesh Engine"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_helix_foundry",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-034",
+      "category": "paraphrased_template",
+      "split": "test",
+      "question": "Which technology was created by Synapse Bio?",
+      "expected_answers": [
+        "Synaptic Core Engine"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_synapse_bio",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-035",
+      "category": "paraphrased_template",
+      "split": "test",
+      "question": "Which technology was created by Apex Robotics Systems?",
+      "expected_answers": [
+        "HoloVector Architecture"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_apex_robotics",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-036",
+      "category": "paraphrased_template",
+      "split": "dev",
+      "question": "Which organization funded Project Aegis?",
+      "expected_answers": [
+        "Nexus Advanced Research Institute"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_proj_aegis",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "incoming",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-037",
+      "category": "paraphrased_template",
+      "split": "test",
+      "question": "Which organization funded Project Prometheus?",
+      "expected_answers": [
+        "Nexus Advanced Research Institute"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_proj_prometheus",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "incoming",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-038",
+      "category": "paraphrased_template",
+      "split": "dev",
+      "question": "Which researchers were involved in Project Aegis?",
+      "expected_answers": [
+        "Dr. Elena Rostova"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": null
+    },
+    {
+      "case_id": "NAP-039",
+      "category": "paraphrased_template",
+      "split": "test",
+      "question": "Which researchers were involved in Project Orion?",
+      "expected_answers": [
+        "Dr. Valeria Moretti"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": null
+    },
+    {
+      "case_id": "NAP-040",
+      "category": "paraphrased_template",
+      "split": "test",
+      "question": "Who started Synapse Bio?",
+      "expected_answers": [
+        "Dr. Marcus Chen"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_synapse_bio",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-041",
+      "category": "temporal",
+      "split": "dev",
+      "question": "Who worked on Project Prometheus in 2021?",
+      "expected_answers": [
+        "Dr. Alyssa Vance",
+        "Dr. Marcus Chen"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "TEMPORAL_QUERY",
+        "start_entity": "ent_proj_prometheus",
+        "steps": [
+          {
+            "predicate": "WORKED_ON",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": "2021",
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-042",
+      "category": "temporal",
+      "split": "test",
+      "question": "What organization was founded by Dr. Marcus Chen in 2022?",
+      "expected_answers": [
+        "Synapse Bio"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "TEMPORAL_QUERY",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": "2022",
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-043",
+      "category": "temporal",
+      "split": "test",
+      "question": "What organization was founded by Dr. Marcus Chen in 2024?",
+      "expected_answers": [
+        "Nexus Bio Innovations"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "TEMPORAL_QUERY",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": "2024",
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-044",
+      "category": "temporal",
+      "split": "test",
+      "question": "Who worked on Project Chronos in 2022?",
+      "expected_answers": [
+        "Dr. Sarah Jenkins"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "TEMPORAL_QUERY",
+        "start_entity": "ent_proj_chronos",
+        "steps": [
+          {
+            "predicate": "WORKED_ON",
+            "direction": "incoming",
+            "target_type": "PERSON"
+          }
+        ],
+        "return_type": "PERSON",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": "2022",
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-045",
+      "category": "temporal",
+      "split": "test",
+      "question": "What organization employed Dr. Elena Rostova in 2022?",
+      "expected_answers": [
+        "Nexus Advanced Research Institute"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "TEMPORAL_QUERY",
+        "start_entity": "ent_elena_rostova",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": "2022",
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-046",
+      "category": "contradiction",
+      "split": "dev",
+      "question": "What organization was founded by Dr. Alyssa Vance?",
+      "expected_answers": [
+        "Cognitive Dynamics"
+      ],
+      "expected_status": "contradiction_detected",
+      "expected_contradiction": true,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_alyssa_vance",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-047",
+      "category": "contradiction",
+      "split": "test",
+      "question": "Where is Cognitive Dynamics located?",
+      "expected_answers": [
+        "Bengaluru Tech Corridor",
+        "Zurich Innovation Center"
+      ],
+      "expected_status": "contradiction_detected",
+      "expected_contradiction": true,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_cognitive_dyn",
+        "steps": [
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-048",
+      "category": "contradiction",
+      "split": "test",
+      "question": "What organization employed Dr. Marcus Chen in 2021?",
+      "expected_answers": [
+        "Nexus Advanced Research Institute"
+      ],
+      "expected_status": "contradiction_detected",
+      "expected_contradiction": true,
+      "structured_query_plan": {
+        "intent": "TEMPORAL_QUERY",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": "2021",
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-049",
+      "category": "contradiction",
+      "split": "test",
+      "question": "What company employed Dr. Sarah Jenkins?",
+      "expected_answers": [
+        "DeepLogic Labs"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_sarah_jenkins",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-050",
+      "category": "contradiction",
+      "split": "test",
+      "question": "Where is the organization that developed Axiom Semantic Reasoner located?",
+      "expected_answers": [
+        "Bengaluru Tech Corridor",
+        "Zurich Innovation Center"
+      ],
+      "expected_status": "contradiction_detected",
+      "expected_contradiction": true,
+      "structured_query_plan": {
+        "intent": "MULTI_HOP_REASONING",
+        "start_entity": "ent_tech_axiom_reasoner",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "incoming",
+            "target_type": null
+          },
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 2,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-051",
+      "category": "source_restricted",
+      "split": "dev",
+      "question": "Where is Cognitive Dynamics located excluding DOC_008?",
+      "expected_answers": [
+        "Zurich Innovation Center"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "EVIDENCE_ABLATION",
+        "start_entity": "ent_cognitive_dyn",
+        "steps": [
+          {
+            "predicate": "LOCATED_IN",
+            "direction": "outgoing",
+            "target_type": "LOCATION"
+          }
+        ],
+        "return_type": "LOCATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [
+          "DOC_008"
+        ],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-052",
+      "category": "source_restricted",
+      "split": "test",
+      "question": "What organization was founded by Dr. Alyssa Vance excluding DOC_007 and DOC_015?",
+      "expected_answers": [
+        "Cognitive Dynamics"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "EVIDENCE_ABLATION",
+        "start_entity": "ent_alyssa_vance",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [
+          "DOC_007",
+          "DOC_015"
+        ],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-053",
+      "category": "source_restricted",
+      "split": "test",
+      "question": "What organization was founded by Dr. Marcus Chen in 2024 using only DOC_014?",
+      "expected_answers": [
+        "Nexus Bio Innovations"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "TEMPORAL_QUERY",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": "2024",
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-054",
+      "category": "source_restricted",
+      "split": "test",
+      "question": "What technology did Apex Robotics Systems develop using only DOC_010?",
+      "expected_answers": [
+        "HoloVector Architecture"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "RELATIONSHIP_LOOKUP",
+        "start_entity": "ent_apex_robotics",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "return_type": "TECHNOLOGY",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-055",
+      "category": "source_restricted",
+      "split": "test",
+      "question": "What organization employed Dr. Marcus Chen excluding DOC_013?",
+      "expected_answers": [
+        "Nexus Advanced Research Institute"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "intent": "EVIDENCE_ABLATION",
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "EMPLOYED_BY",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "return_type": "ORGANIZATION",
+        "target_entity_id": null,
+        "predicate_filter": null,
+        "max_hops": 1,
+        "max_paths": null,
+        "include_negated": false,
+        "polarity_constraint": null,
+        "excluded_document_ids": [
+          "DOC_013"
+        ],
+        "excluded_source_groups": [],
+        "source_document_ids": [],
+        "enforce_evidence_eligibility": false,
+        "use_source_dependency": true,
+        "use_predicate_temporal_contradiction": true,
+        "temporal_constraint": null,
+        "compound": null,
+        "unsupported_constraints": []
+      }
+    },
+    {
+      "case_id": "NAP-056",
+      "category": "counterfactual",
+      "split": "dev",
+      "question": "Can Dr. Marcus Chen still be verified as founder of Synapse Bio if DOC_003 is removed?",
+      "expected_answers": [],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "start_entity": "ent_marcus_chen",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "max_hops": 1
+      },
+      "target_entity_id": "ent_synapse_bio",
+      "expected_critical_sources": [
+        "DOC_003"
+      ],
+      "expected_robustness": 0.0,
+      "expected_group_robustness": 0.0
+    },
+    {
+      "case_id": "NAP-057",
+      "category": "counterfactual",
+      "split": "test",
+      "question": "Is Cognitive Dynamics still supported as founded by Dr. Alyssa Vance if DOC_001 is removed?",
+      "expected_answers": [
+        "Cognitive Dynamics"
+      ],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "start_entity": "ent_alyssa_vance",
+        "steps": [
+          {
+            "predicate": "FOUNDED",
+            "direction": "outgoing",
+            "target_type": "ORGANIZATION"
+          }
+        ],
+        "max_hops": 1
+      },
+      "target_entity_id": "ent_cognitive_dyn",
+      "expected_critical_sources": [],
+      "expected_robustness": 1.0,
+      "expected_group_robustness": 0.0
+    },
+    {
+      "case_id": "NAP-058",
+      "category": "counterfactual",
+      "split": "test",
+      "question": "Does Helix Compute Foundry remain verified as developer of QuantumMesh Engine if DOC_011 is removed?",
+      "expected_answers": [],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "start_entity": "ent_helix_foundry",
+        "steps": [
+          {
+            "predicate": "DEVELOPED",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "max_hops": 1
+      },
+      "target_entity_id": "ent_tech_quantum_mesh",
+      "expected_critical_sources": [
+        "DOC_011"
+      ],
+      "expected_robustness": 0.0,
+      "expected_group_robustness": 0.0
+    },
+    {
+      "case_id": "NAP-059",
+      "category": "counterfactual",
+      "split": "test",
+      "question": "Does Neural Mesh v2 remain linked to Dr. Elena Rostova if DOC_005 is removed?",
+      "expected_answers": [],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "start_entity": "ent_elena_rostova",
+        "steps": [
+          {
+            "predicate": "WORKED_ON",
+            "direction": "outgoing",
+            "target_type": "PROJECT"
+          },
+          {
+            "predicate": "USES",
+            "direction": "outgoing",
+            "target_type": "TECHNOLOGY"
+          }
+        ],
+        "max_hops": 2
+      },
+      "target_entity_id": "ent_tech_neural_mesh",
+      "expected_critical_sources": [
+        "DOC_005"
+      ],
+      "expected_robustness": 0.0,
+      "expected_group_robustness": 0.0
+    },
+    {
+      "case_id": "NAP-060",
+      "category": "counterfactual",
+      "split": "test",
+      "question": "What are the critical sources proving DeepLogic Labs funded Project Chronos?",
+      "expected_answers": [],
+      "expected_status": "success",
+      "expected_contradiction": false,
+      "structured_query_plan": {
+        "start_entity": "ent_deep_logic",
+        "steps": [
+          {
+            "predicate": "FUNDED",
+            "direction": "outgoing",
+            "target_type": "PROJECT"
+          }
+        ],
+        "max_hops": 1
+      },
+      "target_entity_id": "ent_proj_chronos",
+      "expected_critical_sources": [
+        "DOC_004"
+      ],
+      "expected_robustness": 0.0,
+      "expected_group_robustness": 0.0
+    }
+  ]
+}

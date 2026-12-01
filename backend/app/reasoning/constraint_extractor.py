@@ -9,8 +9,10 @@ from backend.app.ontology.models import EntityType, Polarity
 
 _DOC_ID_RE = r"(?:CH_)?DOC_\d+"
 
+_DOC_LIST_RE = rf"(?:sources?\s+|documents?\s+)?({_DOC_ID_RE}(?:\s*(?:,|and)\s*(?:sources?\s+|documents?\s+)?{_DOC_ID_RE})*)"
+
 _EXCLUDED_DOC_RE = re.compile(
-    rf"(?:without|excluding|exclude|ablat(?:e|ed|ing)|remov(?:e|ed|ing)|if\s+(?:the\s+)?|except)\s+(?:source\s+|document\s+)?({_DOC_ID_RE})",
+    rf"(?:without|excluding|exclude|ablat(?:e|ed|ing)|remov(?:e|ed|ing)|if\s+(?:the\s+)?|except)\s+{_DOC_LIST_RE}",
     re.IGNORECASE,
 )
 _EXCLUDED_PASSIVE_RE = re.compile(
@@ -18,7 +20,7 @@ _EXCLUDED_PASSIVE_RE = re.compile(
     re.IGNORECASE,
 )
 _SOURCE_ONLY_RE = re.compile(
-    rf"(?:according\s+to|based\s+(?:only\s+)?on|using\s+(?:only\s+)?|from\s+(?:only\s+)?|restricted\s+to|within)\s+(?:source\s+|document\s+)?({_DOC_ID_RE})",
+    rf"(?:according\s+to|based\s+(?:only\s+)?on|using\s+(?:only\s+)?|from\s+(?:only\s+)?|restricted\s+to|within)\s+{_DOC_LIST_RE}",
     re.IGNORECASE,
 )
 
@@ -99,15 +101,17 @@ def extract_query_constraints(question: str) -> ExtractedConstraints:
     excluded: List[str] = []
     for pat in (_EXCLUDED_DOC_RE, _EXCLUDED_PASSIVE_RE):
         for m in pat.finditer(q):
-            doc_id = m.group(1).upper()
-            if doc_id not in excluded:
-                excluded.append(doc_id)
+            for doc_tok in re.findall(_DOC_ID_RE, m.group(1), re.IGNORECASE):
+                doc_id = doc_tok.upper()
+                if doc_id not in excluded:
+                    excluded.append(doc_id)
 
     source_only: List[str] = []
     for m in _SOURCE_ONLY_RE.finditer(q):
-        doc_id = m.group(1).upper()
-        if doc_id not in excluded and doc_id not in source_only:
-            source_only.append(doc_id)
+        for doc_tok in re.findall(_DOC_ID_RE, m.group(1), re.IGNORECASE):
+            doc_id = doc_tok.upper()
+            if doc_id not in excluded and doc_id not in source_only:
+                source_only.append(doc_id)
 
     # 2. Temporal constraints (point years, intervals, nineteenth century)
     temporal: Optional[str] = None
