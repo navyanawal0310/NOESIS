@@ -376,3 +376,88 @@ def test_q05_08_nap60_dataset_integrity_and_distribution() -> None:
         "source_restricted": 5,
         "counterfactual": 5,
     }
+
+
+def test_q05_09_alias_and_dependency_group_mutations_invalidate_caches() -> None:
+    """New aliases and source-dependency mutations update resolution, revisions, and query outcomes cleanly."""
+    repo = InMemoryGraphRepository()
+    e1 = repo.add_entity(Entity(id="e_person", canonical_name="Dr. Grace Hopper", type=EntityType.PERSON))
+    e2 = repo.add_entity(Entity(id="e_org", canonical_name="Compiler Institute", type=EntityType.ORGANIZATION))
+    d1_text = "Dr. Grace Hopper founded Compiler Institute in 2021."
+    repo.add_document(_make_doc("D_ORIG", d1_text))
+    repo.add_claim(
+        Claim(
+            id="clm_gh",
+            subject_id="e_person",
+            predicate="FOUNDED",
+            object_id="e_org",
+            polarity=Polarity.AFFIRMED,
+            temporal_scope="2021",
+            evidence_ids=["ev_1"],
+        )
+    )
+    repo.add_evidence(
+        Evidence(
+            id="ev_1",
+            claim_id="clm_gh",
+            document_id="D_ORIG",
+            quote=d1_text,
+            char_offset_start=0,
+            char_offset_end=len(d1_text),
+        )
+    )
+
+    planner = NLQueryPlanner(repo, llm_provider=None)
+    engine = BoundedReasoningEngine(repo)
+
+    # 1. Alias mutation: resolve new alias, bump entity_revision, and run query with new alias
+    rev_before_alias = repo.get_revisions()
+    repo.add_entity(e1.model_copy(update={"aliases": ["Amazing Grace"]}))
+    rev_after_alias = repo.get_revisions()
+    assert rev_after_alias.entity_revision > rev_before_alias.entity_revision
+    assert repo.resolve_entity_fast("Amazing Grace") == Entity(
+        id="e_person", canonical_name="Dr. Grace Hopper", type=EntityType.PERSON, aliases=["Amazing Grace"]
+    )
+
+    plan_a, _, tel_a = planner.plan_query_with_telemetry("What organization was founded by Amazing Grace?", cache_policy="enabled")
+    assert plan_a.start_entity == "e_person"
+    res_a = engine.execute_query(plan_a)
+    assert [e.id for e in res_a.matching_entities] == ["e_org"]
+    assert res_a.source_dependency_summary["estimated_independent_source_groups"] == 1
+
+    # Cache hit on repeated identical ask before mutation
+    _, _, tel_a2 = planner.plan_query_with_telemetry("What organization was founded by Amazing Grace?", cache_policy="enabled")
+    assert tel_a2["cache_hit"] is True
+
+    # 2. Source dependency group mutation: adding exact copy doc bumps dependency_revision & invalidates plan cache
+    d_dup_text = "Dr. Grace Hopper founded Compiler Institute in 2021."
+    repo.add_document(_make_doc("D_COPY", d_dup_text))
+    repo.add_evidence(
+        Evidence(
+            id="ev_2",
+            claim_id="clm_gh",
+            document_id="D_COPY",
+            quote=d_dup_text,
+            char_offset_start=0,
+            char_offset_end=len(d_dup_text),
+        )
+    )
+    rev_after_dep = repo.get_revisions()
+    assert rev_after_dep.dependency_revision > rev_after_alias.dependency_revision
+
+    plan_b, _, tel_b = planner.plan_query_with_telemetry("What organization was founded by Amazing Grace?", cache_policy="enabled")
+    assert tel_b["cache_hit"] is False  # Stale cache prevented!
+    res_b = engine.execute_query(plan_b)
+    # 2 documents share identical text -> clustered into 1 estimated independent source group!
+    assert res_b.source_dependency_summary["total_supporting_documents"] == 2
+    assert res_b.source_dependency_summary["estimated_independent_source_groups"] == 1
+
+    # 3. Source exclusion & temporal constraint preservation
+    plan_excl, _, _ = planner.plan_query_with_telemetry(
+        "What organization was founded by Amazing Grace in 2021 excluding D_ORIG and D_COPY?",
+        cache_policy="enabled",
+    )
+    assert plan_excl.temporal_constraint == "2021"
+    assert set(plan_excl.excluded_document_ids) == {"D_ORIG", "D_COPY"}
+    res_excl = engine.execute_query(plan_excl)
+    assert res_excl.status == "insufficient_evidence"

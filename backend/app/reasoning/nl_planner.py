@@ -295,7 +295,7 @@ class NLQueryPlanner:
                 tel_collector.telemetry.compilation_duration_ms = 0.0
                 tel_collector.telemetry.validation_duration_ms = 0.0
             return (
-                cached_fast["plan"].model_copy(deep=True),
+                cached_fast["plan"].model_copy(),
                 "SUCCESS",
                 {
                     **latencies,
@@ -368,7 +368,7 @@ class NLQueryPlanner:
                 tel_collector.telemetry.plan_cache_hits += 1
                 tel_collector.telemetry.graph_revision = graph_rev
             return (
-                cached_entry["plan"].model_copy(deep=True),
+                cached_entry["plan"].model_copy(),
                 "SUCCESS",
                 {
                     **latencies,
@@ -461,6 +461,15 @@ class NLQueryPlanner:
                     )
                     latencies["validation_ms"] = round((time.perf_counter() - t_val_tmpl) * 1000, 2)
                     if tmpl_report.is_valid:
+                        if self.enable_plan_cache:
+                            cache_payload = {
+                                "plan": rebound_plan.model_copy(),
+                                "model_id": None,
+                                "route": tmpl_entry.get("route", CompilationRoute.DETERMINISTIC.value),
+                                "intent": intent.value,
+                            }
+                            self.plan_cache[cache_key] = cache_payload
+                            self.fast_question_cache[fast_key] = cache_payload
                         latencies["total_planning_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
                         if tel_collector is not None:
                             tel_collector.telemetry.cache_hits += 1

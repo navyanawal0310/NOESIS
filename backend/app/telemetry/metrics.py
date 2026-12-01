@@ -116,8 +116,15 @@ def _get_windows_process_memory_mb() -> Tuple[Optional[float], Optional[float]]:
 
         counters = _PROCESS_MEMORY_COUNTERS()
         counters.cb = ctypes.sizeof(_PROCESS_MEMORY_COUNTERS)
-        handle = ctypes.windll.kernel32.GetCurrentProcess()
-        ok = ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb)
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.GetCurrentProcess.restype = ctypes.c_void_p
+        handle = k32.GetCurrentProcess()
+        fn = getattr(k32, "K32GetProcessMemoryInfo", None)
+        if fn is None:
+            fn = ctypes.WinDLL("psapi", use_last_error=True).GetProcessMemoryInfo
+        fn.argtypes = [ctypes.c_void_p, ctypes.POINTER(_PROCESS_MEMORY_COUNTERS), ctypes.c_uint32]
+        fn.restype = ctypes.c_int
+        ok = fn(handle, ctypes.byref(counters), counters.cb)
         if ok:
             rss_mb = round(counters.WorkingSetSize / (1024 * 1024), 3)
             peak_mb = round(counters.PeakWorkingSetSize / (1024 * 1024), 3)

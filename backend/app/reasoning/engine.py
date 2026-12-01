@@ -41,6 +41,10 @@ class BoundedReasoningEngine:
         self._dep_analyzer = SourceDependencyAnalyzer()
         self._subset_dep_cache_rev: Optional[str] = None
         self._subset_dep_cache: Dict[Tuple[str, ...], Any] = {}
+        self._conflict_eval_cache_rev: Optional[str] = None
+        self._conflict_eval_cache: Dict[Tuple[Any, ...], Any] = {}
+        self._profile_build_cache_rev: Optional[str] = None
+        self._profile_build_cache: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
 
     def _current_rev_token(self) -> str:
         rev_fn = getattr(self.repo, "get_revisions", None)
@@ -406,14 +410,27 @@ class BoundedReasoningEngine:
                         continue
 
                     if plan.use_predicate_temporal_contradiction:
-                        conflict_verdict = evaluate_claim_pair_conflict(
-                            c1=claim,
-                            c2=c,
-                            ev1_list=active_evidence,
-                            ev2_list=active_c_ev,
-                            docs_by_id=corpus_docs_by_id,
-                            entity_names_map=entity_names_map,
+                        rev_tok = self._current_rev_token()
+                        if self._conflict_eval_cache_rev != rev_tok:
+                            self._conflict_eval_cache.clear()
+                            self._conflict_eval_cache_rev = rev_tok
+                        c_key = (
+                            claim.id,
+                            c.id,
+                            tuple(ev.id for ev in active_evidence),
+                            tuple(ev.id for ev in active_c_ev),
                         )
+                        conflict_verdict = self._conflict_eval_cache.get(c_key)
+                        if conflict_verdict is None:
+                            conflict_verdict = evaluate_claim_pair_conflict(
+                                c1=claim,
+                                c2=c,
+                                ev1_list=active_evidence,
+                                ev2_list=active_c_ev,
+                                docs_by_id=corpus_docs_by_id,
+                                entity_names_map=entity_names_map,
+                            )
+                            self._conflict_eval_cache[c_key] = conflict_verdict
                         if conflict_verdict.is_active_conflict:
                             contra_claims.append(c)
                             opposing_ev_by_claim[c.id] = active_c_ev
@@ -618,19 +635,35 @@ class BoundedReasoningEngine:
                         if (plan.temporal_constraint and temporal_scope_satisfies(seg.claim.temporal_scope, plan.temporal_constraint))
                         else ("conflicting" if seg.is_disputed and seg.claim.temporal_scope else ("compatible" if seg.claim.temporal_scope else "unknown"))
                     )
-                    prof = build_claim_support_profile(
-                        claim=seg.claim,
-                        evidence_list=seg.evidence + [
-                            oev for cc in seg.contradictions for oev in opposing_ev_by_claim.get(cc.id, [])
-                        ],
-                        docs_by_id=corpus_docs_by_id,
-                        entity_names_map=entity_names_map,
-                        has_active_conflict=seg.is_disputed,
-                        temporal_compatibility=claim_temp_status,
-                        opposing_claims_count=len(seg.contradictions),
-                        analyzer=dep_analyzer,
+                    combined_prof_ev = seg.evidence + [
+                        oev for cc in seg.contradictions for oev in opposing_ev_by_claim.get(cc.id, [])
+                    ]
+                    rev_tok = self._current_rev_token()
+                    if self._profile_build_cache_rev != rev_tok:
+                        self._profile_build_cache.clear()
+                        self._profile_build_cache_rev = rev_tok
+                    prof_key = (
+                        seg.claim.id,
+                        tuple(ev.id for ev in combined_prof_ev),
+                        seg.is_disputed,
+                        claim_temp_status,
+                        len(seg.contradictions),
                     )
-                    claim_profiles[seg.claim.id] = prof.model_dump()
+                    prof_dump = self._profile_build_cache.get(prof_key)
+                    if prof_dump is None:
+                        prof = build_claim_support_profile(
+                            claim=seg.claim,
+                            evidence_list=combined_prof_ev,
+                            docs_by_id=corpus_docs_by_id,
+                            entity_names_map=entity_names_map,
+                            has_active_conflict=seg.is_disputed,
+                            temporal_compatibility=claim_temp_status,
+                            opposing_claims_count=len(seg.contradictions),
+                            analyzer=dep_analyzer,
+                        )
+                        prof_dump = prof.model_dump()
+                        self._profile_build_cache[prof_key] = prof_dump
+                    claim_profiles[seg.claim.id] = prof_dump
 
                 c_prof = claim_profiles[seg.claim.id]
                 if c_prof["estimated_independent_source_groups"] <= 1:
