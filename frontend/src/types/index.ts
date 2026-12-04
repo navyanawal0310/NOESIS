@@ -28,6 +28,9 @@ export interface Evidence {
   char_offset_start: number;
   char_offset_end: number;
   confidence: number;
+  classification?: string | null;
+  modality?: string | null;
+  attribution?: string | null;
 }
 
 export interface Claim {
@@ -40,6 +43,8 @@ export interface Claim {
   confidence: number;
   evidence_ids: string[];
   contradiction_ids: string[];
+  modality?: string | null;
+  attribution?: string | null;
 }
 
 export interface Document {
@@ -115,6 +120,10 @@ export interface HealthData {
   total_entities: number;
   total_claims: number;
   total_documents: number;
+  total_evidence?: number;
+  total_contradictions?: number;
+  graph_revision?: string;
+  is_seeded_demo?: boolean;
 }
 
 export interface GraphPayload {
@@ -395,11 +404,56 @@ export interface EvaluationSummaryData {
 }
 
 export type NavigationTab =
+  | 'home'
   | 'inside'
   | 'investigation'
   | 'atlas'
   | 'vault'
   | 'radar'
   | 'stress'
+  | 'system-intelligence'
+  | 'settings'
   | 'bench'
   | 'validation';
+
+export type WorkspaceId = 'demo-synthetic' | 'research-workspace';
+
+export interface InvestigationHistoryEntry {
+  id: string;
+  question: string;
+  timestamp: string;
+  machineStatus: string;
+  statusCode?: string;
+  statusLabel: string;
+  hasContradictions: boolean;
+  workspaceId: WorkspaceId;
+  graphRevisionAtRun: string;
+  terminalEntities: string[];
+  hopCount: number;
+  confidence: number;
+  supportingDocumentIds: string[];
+  executedPlan?: StructuredQueryPlan | null;
+  answerSummary?: string;
+}
+
+export type NotificationTone = 'success' | 'warning' | 'error' | 'info';
+
+export interface WorkspaceNotification {
+  id: string;
+  title: string;
+  message: string;
+  tone: NotificationTone;
+  timestamp: string;
+  read: boolean;
+  persistent?: boolean;
+  actionTab?: NavigationTab;
+  actionLabel?: string;
+}
+
+export interface UserPreferences {
+  sidebarCollapsed: boolean;
+  reducedMotion: 'system' | 'reduce' | 'no-preference';
+  onboardingCompleted: boolean;
+  onboardingDismissed: boolean;
+  enableDevFeatureFlags: boolean;
+}

@@ -11,12 +11,6 @@ import {
 import { Claim, Entity, EntityType, Evidence, Document } from '../types';
 import { api } from '../services/api';
 import {
-  SEEDED_ENTITIES,
-  SEEDED_CLAIMS,
-  SEEDED_EVIDENCE,
-  SEEDED_DOCUMENTS,
-} from '../services/seededData';
-import {
   AtlasHeader,
   AtlasViewMode,
 } from './atlas/AtlasHeader';
@@ -44,6 +38,8 @@ import {
 interface KnowledgeGraphExplorerProps {
   entities?: Entity[];
   claims?: Claim[];
+  evidence?: Evidence[];
+  documents?: Document[];
   onSelectEntity: (entity: Entity) => void;
   onSelectClaim: (claim: Claim) => void;
   onSelectDocument: (docId: string) => void;
@@ -54,6 +50,8 @@ interface KnowledgeGraphExplorerProps {
 export const KnowledgeGraphExplorer: React.FC<KnowledgeGraphExplorerProps> = ({
   entities: propEntities,
   claims: propClaims,
+  evidence: propEvidence,
+  documents: propDocuments,
   onSelectEntity,
   onSelectClaim,
   onSelectDocument,
@@ -64,11 +62,11 @@ export const KnowledgeGraphExplorer: React.FC<KnowledgeGraphExplorerProps> = ({
   const cyRef = useRef<cytoscape.Core | null>(null);
   const cameraRef = useRef<GraphCameraController>(new GraphCameraController());
 
-  // Data State
-  const [entitiesList, setEntitiesList] = useState<Entity[]>(propEntities || (SEEDED_ENTITIES as Entity[]));
-  const [claimsList, setClaimsList] = useState<Claim[]>(propClaims || (SEEDED_CLAIMS as Claim[]));
-  const [evidenceList, setEvidenceList] = useState<Evidence[]>(SEEDED_EVIDENCE as Evidence[]);
-  const [documentsList, setDocumentsList] = useState<Document[]>(SEEDED_DOCUMENTS as Document[]);
+  // Data State synced from real workspace context/props
+  const [entitiesList, setEntitiesList] = useState<Entity[]>(propEntities || []);
+  const [claimsList, setClaimsList] = useState<Claim[]>(propClaims || []);
+  const [evidenceList, setEvidenceList] = useState<Evidence[]>(propEvidence || []);
+  const [documentsList, setDocumentsList] = useState<Document[]>(propDocuments || []);
   const [cyInstance, setCyInstance] = useState<cytoscape.Core | null>(null);
 
   // View & Representation
@@ -150,22 +148,29 @@ export const KnowledgeGraphExplorer: React.FC<KnowledgeGraphExplorerProps> = ({
     }
   }, []);
 
-  // Fetch / Sync Backend Data
+  // Sync Atlas data directly from workspace context props or API without masking empty states
   useEffect(() => {
+    if (propEntities && propClaims && propEvidence && propDocuments) {
+      setEntitiesList(propEntities);
+      setClaimsList(propClaims);
+      setEvidenceList(propEvidence);
+      setDocumentsList(propDocuments);
+      return;
+    }
     let isMounted = true;
     const loadAtlasData = async () => {
       try {
         const [ents, clms, evs, docs] = await Promise.all([
-          api.getEntities().catch(() => SEEDED_ENTITIES as Entity[]),
-          api.getClaims().catch(() => SEEDED_CLAIMS as Claim[]),
-          api.getAllEvidence().catch(() => SEEDED_EVIDENCE as Evidence[]),
-          api.getDocuments().catch(() => SEEDED_DOCUMENTS as Document[]),
+          api.getEntities(),
+          api.getClaims(),
+          api.getAllEvidence(),
+          api.getDocuments(),
         ]);
         if (isMounted) {
-          setEntitiesList(ents.length > 0 ? ents : (SEEDED_ENTITIES as Entity[]));
-          setClaimsList(clms.length > 0 ? clms : (SEEDED_CLAIMS as Claim[]));
-          setEvidenceList(evs.length > 0 ? evs : (SEEDED_EVIDENCE as Evidence[]));
-          setDocumentsList(docs.length > 0 ? docs : (SEEDED_DOCUMENTS as Document[]));
+          setEntitiesList(ents);
+          setClaimsList(clms);
+          setEvidenceList(evs);
+          setDocumentsList(docs);
         }
       } catch (err) {
         console.error('Failed to load atlas data:', err);
@@ -175,7 +180,7 @@ export const KnowledgeGraphExplorer: React.FC<KnowledgeGraphExplorerProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [lastRefreshTimestamp]);
+  }, [propEntities, propClaims, propEvidence, propDocuments, lastRefreshTimestamp]);
 
   // Available unique predicates
   const availablePredicates = useMemo(() => {

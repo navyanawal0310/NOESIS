@@ -25,7 +25,7 @@ import {
   StructuredQueryPlan,
 } from '../types';
 import { api } from '../services/api';
-import { SEEDED_ENTITIES, SEEDED_CLAIMS } from '../services/seededData';
+import { useNoesis } from '../context/NoesisContext';
 import { GraphCameraController, ReasoningHopStep } from './investigation/GraphCameraController';
 import { GraphMinimap } from './investigation/GraphMinimap';
 import { ContextualInspector } from './investigation/ContextualInspector';
@@ -130,15 +130,25 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
     };
   }, []);
 
-  // Guarantee authentic backend entities & claims fallback
-  const effectiveEntities = useMemo(() => {
-    return entities && entities.length > 0 ? entities : (SEEDED_ENTITIES as Entity[]);
-  }, [entities]);
+  // Shared Workspace Context (for launched questions, history recording, staleness detection)
+  const {
+    pendingInvestigation,
+    clearPendingInvestigation,
+    recordInvestigation,
+    backendOnline,
+  } = useNoesis();
+  const [staleHistoryBanner, setStaleHistoryBanner] = useState<{
+    question: string;
+    timestamp: string;
+    summary?: string;
+  } | null>(null);
+
+  // Consume real backend entities & claims cleanly without masking empty workspaces
+  const effectiveEntities = useMemo(() => entities || [], [entities]);
 
   const effectiveClaims = useMemo(() => {
     if (claims && claims.length > 0) return claims;
-    if (fetchedClaims && fetchedClaims.length > 0) return fetchedClaims;
-    return SEEDED_CLAIMS as Claim[];
+    return fetchedClaims || [];
   }, [claims, fetchedClaims]);
 
   // Compute selected entity object
@@ -658,9 +668,23 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
     try {
       const ans = await api.executeNaturalQuery(q, naturalMaxHops, useLlmSynthesis);
       setNaturalAnswer(ans);
+      setStaleHistoryBanner(null);
       if (ans.executed_plan) {
         setActivePlan(ans.executed_plan);
       }
+
+      recordInvestigation({
+        question: q,
+        machineStatus: ans.status,
+        statusCode: ans.status_code,
+        hasContradictions: Boolean(ans.has_contradictions),
+        terminalEntities: ans.terminal_entities || [],
+        hopCount: ans.hop_count || 0,
+        confidence: ans.confidence || 0,
+        supportingDocumentIds: ans.supporting_document_ids || [],
+        executedPlan: ans.executed_plan,
+        answerSummary: ans.answer,
+      });
 
       // If reasoning plan returned, highlight reasoning path across Cytoscape canvas
       if (cyRef.current) {
@@ -760,6 +784,21 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
     try {
       const res = await onExecuteQuery(plan);
       setStructuredResult(res);
+      setStaleHistoryBanner(null);
+
+      recordInvestigation({
+        question: `Structured query from ${plan.start_entity}`,
+        machineStatus: res.status,
+        hasContradictions: Boolean(res.conflicting_claims && res.conflicting_claims.length > 0),
+        terminalEntities: (res.matching_entities || []).map((e) => e.canonical_name),
+        hopCount: res.hop_count || 0,
+        confidence: res.confidence || 0,
+        supportingDocumentIds: Array.from(
+          new Set((res.paths || []).flatMap((p) => p.supporting_document_ids || []))
+        ),
+        executedPlan: plan,
+        answerSummary: res.explanation,
+      });
 
       if (res.paths && res.paths.length > 0 && cyRef.current) {
         const cy = cyRef.current;
@@ -796,6 +835,30 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
       setLoading(false);
     }
   };
+
+  // Consume launched investigation from Home, History, Command Palette, or Entity menu
+  useEffect(() => {
+    if (!pendingInvestigation) return;
+    const launch = pendingInvestigation;
+    clearPendingInvestigation();
+    setQueryMode('natural');
+    setNaturalQuestion(launch.question);
+
+    if (launch.staleSinceRun && launch.reopenedFromHistory) {
+      setStaleHistoryBanner({
+        question: launch.reopenedFromHistory.question,
+        timestamp: launch.reopenedFromHistory.timestamp,
+        summary: launch.reopenedFromHistory.answerSummary,
+      });
+      setNaturalAnswer(null);
+      setStructuredResult(null);
+      return;
+    }
+
+    if (launch.autoExecute && launch.question.trim()) {
+      void handleRunNaturalQuery(launch.question);
+    }
+  }, [pendingInvestigation]);
 
   // Cinematic Walkthrough controls
   const handleStartCinematic = () => {
@@ -929,16 +992,66 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           </div>
 
           {/* Real Element Counts Badge */}
-          <div className="px-3 py-1.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] text-[11px] font-mono text-[#A6A59F] backdrop-blur-md hidden sm:flex items-center space-x-2">
+          <div className="px-3 py-1.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] text-[11px] text-[#A6A59F] backdrop-blur-md hidden sm:flex items-center space-x-2">
             <span>{effectiveEntities.length} Entities</span>
             <span className="text-[#343430]">·</span>
             <span>{effectiveClaims.length} Claims</span>
             <span className="text-[#343430]">·</span>
-            <span className="text-red-400 font-medium">4 Contradictions</span>
+            <span className="text-[#D96B57] font-medium">
+              {health?.total_contradictions ?? 0} Conflicts
+            </span>
             <span className="text-[#343430]">·</span>
             <span className="text-[#D97757] capitalize">{semanticDensity}</span>
           </div>
         </div>
+
+        {/* Stale Historical Result Warning Banner */}
+        {staleHistoryBanner && (
+          <div className="absolute top-16 left-4 right-4 max-w-2xl z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-[#242422]/95 border border-[#D99B43]/50 text-[12px] text-[#F0EEE6] shadow-xl backdrop-blur-md">
+            <div className="min-w-0">
+              <span className="text-[#E3B065] font-medium">Knowledge base changed since this run</span>
+              <span className="text-[#B0AEA6] ml-1.5">
+                (saved {new Date(staleHistoryBanner.timestamp).toLocaleString()}).
+              </span>
+              {staleHistoryBanner.summary && (
+                <p className="text-[#7E7C75] truncate mt-0.5">
+                  Previous snapshot: {staleHistoryBanner.summary}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleRunNaturalQuery(staleHistoryBanner.question)}
+                className="px-2.5 py-1 rounded bg-[#D97757] text-[#141413] font-medium text-[11.5px]"
+              >
+                Recompute now
+              </button>
+              <button
+                type="button"
+                onClick={() => setStaleHistoryBanner(null)}
+                className="text-[#7E7C75] hover:text-[#F0EEE6]"
+                aria-label="Dismiss stale warning"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Backend / Ollama Readiness Notice when Freeform AI is Offline */}
+        {!errorMessage && backendOnline && !llmStatus?.available && queryMode === 'natural' && (
+          <div className="absolute top-16 right-4 z-20 px-3 py-1.5 rounded-lg bg-[#242422]/95 border border-[#D99B43]/40 text-[11.5px] text-[#E3B065] backdrop-blur-md flex items-center gap-2">
+            <span>Ollama offline — use Structured Query Builder for deterministic paths</span>
+            <button
+              type="button"
+              onClick={() => setQueryMode('structured')}
+              className="underline text-[#F0EEE6] hover:text-[#D97757]"
+            >
+              Switch
+            </button>
+          </div>
+        )}
 
         {/* Global Error Banner */}
         {errorMessage && (

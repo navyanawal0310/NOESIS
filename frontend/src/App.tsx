@@ -1,159 +1,111 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Claim,
-  Entity,
-  HealthData,
-  IngestionJob,
-  LLMStatus,
-  NavigationTab,
-  ReasoningResult,
-  StructuredQueryPlan,
-} from './types';
+import React, { useRef } from 'react';
 import { api } from './services/api';
+import { NoesisProvider, useNoesis } from './context/NoesisContext';
 import { NavigationSidebar } from './components/NavigationSidebar';
 import { TopHeader } from './components/TopHeader';
+import { HomePage } from './components/HomePage';
 import { InvestigationWorkspace } from './components/InvestigationWorkspace';
 import { KnowledgeGraphExplorer } from './components/KnowledgeGraphExplorer';
 import { SourceVault } from './components/SourceVault';
 import { ConflictRadar } from './components/ConflictRadar';
 import { StressLab } from './components/StressLab';
-import { ResearchBench } from './components/ResearchBench';
-import { ValidationCenter } from './components/ValidationCenter';
+import { SystemIntelligence } from './components/SystemIntelligence';
+import { SettingsView } from './components/SettingsView';
 import { InsideNoesis } from './components/demo/InsideNoesis';
 import { EvidenceInspectorDrawer } from './components/EvidenceInspectorDrawer';
 import { EntityDetailModal } from './components/EntityDetailModal';
+import { CommandPalette } from './components/CommandPalette';
+import { OnboardingModal } from './components/OnboardingModal';
+import { DemoExplorerModal } from './components/DemoExplorerModal';
+import { IngestionJob, StructuredQueryPlan } from './types';
 
-export const App: React.FC = () => {
-  const getInitialTab = (): NavigationTab => {
-    if (typeof window !== 'undefined') {
-      const p = new URLSearchParams(window.location.search).get('tab');
-      if (p && ['inside', 'investigation', 'atlas', 'vault', 'radar', 'stress', 'bench', 'validation'].includes(p)) {
-        return p as NavigationTab;
-      }
-    }
-    return 'investigation';
-  };
+const NoesisShell: React.FC = () => {
+  const {
+    activeTab,
+    setActiveTab,
+    vaultDocId,
+    setVaultDocId,
+    health,
+    llmStatus,
+    entities,
+    claims,
+    evidence,
+    documents,
+    selectedEntity,
+    setSelectedEntity,
+    selectedClaim,
+    setSelectedClaim,
+    setActiveJob,
+    refreshAll,
+    lastRefreshTimestamp,
+    openDocumentInVault,
+    exploreInAtlas,
+    launchInvestigation,
+    pushNotification,
+  } = useNoesis();
 
-  const [activeTab, setActiveTab] = useState<NavigationTab>(getInitialTab);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
-  const [health, setHealth] = useState<HealthData | null>(null);
-  const [llmStatus, setLlmStatus] = useState<LLMStatus | null>(null);
-  const [entities, setEntities] = useState<Entity[]>([]);
-  const [claims, setClaims] = useState<Claim[]>([]);
-  const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
-  const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
-  const [vaultDocId, setVaultDocId] = useState<string | null>(null);
-  const [activeJob, setActiveJob] = useState<IngestionJob | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [lastRefreshTimestamp, setLastRefreshTimestamp] = useState<number>(Date.now());
+  const lastJobRef = useRef<IngestionJob | null>(null);
 
-  const refreshAll = async () => {
-    setIsRefreshing(true);
-    try {
-      const [h, ents, llm, clms] = await Promise.all([
-        api.getHealth(),
-        api.getEntities(),
-        api.getLLMStatus().catch(() => null),
-        api.getClaims().catch(() => []),
-      ]);
-      setHealth(h);
-      setEntities(ents);
-      if (llm) setLlmStatus(llm);
-      if (clms) setClaims(clms);
-      setLastRefreshTimestamp(Date.now());
-    } catch (err) {
-      console.error('Error refreshing telemetry:', err);
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    refreshAll();
-  }, []);
-
-  // Keyboard shortcut navigation (1-7) when not typing in an input
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' ||
-        target.isContentEditable
-      ) {
-        return;
-      }
-
-      const keyMap: Record<string, NavigationTab> = {
-        '0': 'inside',
-        '1': 'investigation',
-        '2': 'atlas',
-        '3': 'vault',
-        '4': 'radar',
-        '5': 'stress',
-        '6': 'bench',
-        '7': 'validation',
-      };
-
-      if (keyMap[e.key]) {
-        setActiveTab(keyMap[e.key]);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  const handleSelectDocument = (docId: string) => {
-    setVaultDocId(docId);
-    setActiveTab('vault');
-  };
-
-  const handleNavigateToAtlasFromVault = (opts: { entityId?: string; claimId?: string }) => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams();
-      params.set('tab', 'atlas');
-      if (opts.entityId) params.set('entity', opts.entityId);
-      if (opts.claimId) params.set('claim', opts.claimId);
-      window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
-    }
-    setActiveTab('atlas');
-  };
-
-  const handleExecuteQuery = async (plan: StructuredQueryPlan): Promise<ReasoningResult> => {
+  const handleExecuteQuery = async (plan: StructuredQueryPlan) => {
     return await api.executeQuery(plan);
   };
 
-  const handleIngestionComplete = (_docId?: string, _result?: any) => {
-    refreshAll();
+  const handleActiveJobChange = (job: IngestionJob | null) => {
+    setActiveJob(job);
+    const prev = lastJobRef.current;
+    if (prev && prev.job_id && job === null && prev.status.toUpperCase() === 'FAILED') {
+      pushNotification({
+        title: 'Document ingestion failed',
+        message: prev.error_message || `Extraction failed for ${prev.document_id}.`,
+        tone: 'error',
+        persistent: true,
+        actionTab: 'vault',
+        actionLabel: 'Inspect Source Vault',
+      });
+    }
+    lastJobRef.current = job;
   };
 
+  const handleIngestionComplete = (docId?: string, result?: any) => {
+    const accepted = Number(result?.claims_accepted ?? 0);
+    const rejected = Number(result?.claims_rejected ?? 0);
+    const isPartial = rejected > 0 && accepted > 0;
+    pushNotification({
+      title: isPartial ? 'Document partially ingested' : 'Document ingestion complete',
+      message: `${docId || 'Source'} indexed ${accepted} accepted claim${accepted === 1 ? '' : 's'}${
+        rejected > 0 ? ` (${rejected} unverified candidate${rejected === 1 ? '' : 's'} rejected)` : ''
+      }.`,
+      tone: isPartial ? 'warning' : 'success',
+      actionTab: 'vault',
+      actionLabel: 'View in Source Vault',
+    });
+    void refreshAll();
+  };
+
+  const fullBleedCanvas =
+    activeTab === 'inside' ||
+    activeTab === 'investigation' ||
+    activeTab === 'atlas' ||
+    activeTab === 'vault';
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#09090B] text-[#FAFAFA] font-sans antialiased">
-      {/* Collapsible Left Navigation Sidebar */}
-      <NavigationSidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        collapsed={sidebarCollapsed}
-        setCollapsed={setSidebarCollapsed}
-        health={health}
-        llmStatus={llmStatus}
-        activeJob={activeJob}
-      />
+    <div className="flex h-screen w-screen overflow-hidden bg-[#141413] text-[#F0EEE6] font-sans antialiased">
+      {/* Collapsible Editorial Sidebar */}
+      <NavigationSidebar />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#09090B]">
-        {/* Top Header */}
-        <TopHeader
-          activeTab={activeTab}
-          activeJob={activeJob}
-          onRefresh={refreshAll}
-          isRefreshing={isRefreshing}
-        />
+      {/* Main Content Shell */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#141413]">
+        <TopHeader />
 
-        {/* View Content */}
-        <main className={`flex-1 ${activeTab === 'inside' || activeTab === 'investigation' || activeTab === 'atlas' || activeTab === 'vault' ? 'p-0 overflow-hidden h-[calc(100vh-52px)]' : 'overflow-y-auto p-6'} bg-[#141413]`}>
+        <main
+          className={`flex-1 min-w-0 bg-[#141413] ${
+            fullBleedCanvas
+              ? 'p-0 overflow-hidden h-[calc(100vh-52px)]'
+              : 'overflow-y-auto'
+          }`}
+        >
+          {activeTab === 'home' && <HomePage />}
+
           {activeTab === 'inside' && (
             <InsideNoesis
               onNavigateToInvestigation={() => setActiveTab('investigation')}
@@ -169,7 +121,7 @@ export const App: React.FC = () => {
               llmStatus={llmStatus}
               onSelectEntity={(ent) => setSelectedEntity(ent)}
               onSelectClaim={(clm) => setSelectedClaim(clm)}
-              onSelectDocument={handleSelectDocument}
+              onSelectDocument={openDocumentInVault}
               onNavigateToGraph={() => setActiveTab('atlas')}
               onExecuteQuery={handleExecuteQuery}
             />
@@ -179,10 +131,14 @@ export const App: React.FC = () => {
             <KnowledgeGraphExplorer
               entities={entities}
               claims={claims}
+              evidence={evidence}
+              documents={documents}
               onSelectEntity={(ent) => setSelectedEntity(ent)}
               onSelectClaim={(clm) => setSelectedClaim(clm)}
-              onSelectDocument={handleSelectDocument}
-              onNavigateToInvestigation={() => setActiveTab('investigation')}
+              onSelectDocument={openDocumentInVault}
+              onNavigateToInvestigation={(q) =>
+                q ? launchInvestigation(q, { autoExecute: true }) : setActiveTab('investigation')
+              }
               lastRefreshTimestamp={lastRefreshTimestamp}
             />
           )}
@@ -192,53 +148,78 @@ export const App: React.FC = () => {
               initialDocumentId={vaultDocId}
               llmStatus={llmStatus}
               onIngestionComplete={handleIngestionComplete}
-              onActiveJobChange={setActiveJob}
+              onActiveJobChange={handleActiveJobChange}
               onSelectedDocumentChange={(docId) => setVaultDocId(docId)}
               onSelectClaim={(clm) => setSelectedClaim(clm)}
-              onNavigateToAtlas={handleNavigateToAtlasFromVault}
-              onNavigateToInvestigation={() => setActiveTab('investigation')}
+              onNavigateToAtlas={exploreInAtlas}
+              onNavigateToInvestigation={(opts) => {
+                if (opts?.entity) {
+                  launchInvestigation(`What is known about ${opts.entity.canonical_name}?`, {
+                    autoExecute: true,
+                  });
+                } else {
+                  setActiveTab('investigation');
+                }
+              }}
               onNavigateToStressLab={() => setActiveTab('stress')}
               onNavigateToRadar={() => setActiveTab('radar')}
             />
           )}
 
           {activeTab === 'radar' && (
-            <ConflictRadar
-              onSelectClaim={(clm) => setSelectedClaim(clm)}
-              onSelectDocument={handleSelectDocument}
-              onSelectEntity={(ent) => setSelectedEntity(ent)}
-              onNavigateToAtlas={() => setActiveTab('atlas')}
-            />
+            <div className="p-6">
+              <ConflictRadar
+                onSelectClaim={(clm) => setSelectedClaim(clm)}
+                onSelectDocument={openDocumentInVault}
+                onSelectEntity={(ent) => setSelectedEntity(ent)}
+                onNavigateToAtlas={() => setActiveTab('atlas')}
+              />
+            </div>
           )}
 
           {activeTab === 'stress' && (
-            <StressLab
-              onSelectEntity={(ent) => setSelectedEntity(ent)}
-              onSelectClaim={(clm) => setSelectedClaim(clm)}
-              onSelectDocument={handleSelectDocument}
-            />
+            <div className="p-6">
+              <StressLab
+                onSelectEntity={(ent) => setSelectedEntity(ent)}
+                onSelectClaim={(clm) => setSelectedClaim(clm)}
+                onSelectDocument={openDocumentInVault}
+              />
+            </div>
           )}
 
-          {activeTab === 'bench' && <ResearchBench />}
+          {(activeTab === 'system-intelligence' ||
+            activeTab === 'bench' ||
+            activeTab === 'validation') && <SystemIntelligence />}
 
-          {activeTab === 'validation' && <ValidationCenter />}
+          {activeTab === 'settings' && <SettingsView />}
         </main>
       </div>
 
-      {/* Reusable Evidence Inspector Drawer */}
+      {/* Global Overlays */}
+      <CommandPalette />
+      <OnboardingModal />
+      <DemoExplorerModal />
+
       <EvidenceInspectorDrawer
         claim={selectedClaim}
         onClose={() => setSelectedClaim(null)}
-        onSelectDocument={handleSelectDocument}
+        onSelectDocument={openDocumentInVault}
         onSelectEntity={(ent) => setSelectedEntity(ent)}
       />
 
-      {/* Entity Detail Modal */}
       <EntityDetailModal
         entity={selectedEntity}
         onClose={() => setSelectedEntity(null)}
       />
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <NoesisProvider>
+      <NoesisShell />
+    </NoesisProvider>
   );
 };
 

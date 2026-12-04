@@ -3,6 +3,9 @@ import {
   AlertTriangle,
   CheckCircle2,
   ChevronRight,
+  ExternalLink,
+  FlaskConical,
+  Network,
   Play,
   ShieldAlert,
   Sparkles,
@@ -16,7 +19,9 @@ import {
   ReasoningResult,
   StructuredQueryPlan,
 } from '../../types';
-import { SEEDED_EVIDENCE } from '../../services/seededData';
+import { useNoesis } from '../../context/NoesisContext';
+import { getFriendlyStatus } from '../../utils/statusLabels';
+import { EntityChip } from '../EntityChip';
 
 interface ContextualInspectorProps {
   selectedEntity: Entity | null;
@@ -61,21 +66,22 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
   onStartCinematic,
   onClose,
 }) => {
+  const { evidence: workspaceEvidence, challengeInStressLab, exploreInAtlas, entities } = useNoesis();
   const [activeTab, setActiveTab] = useState<'overview' | 'claims' | 'evidence'>('overview');
   const [showPlanJson, setShowPlanJson] = useState<boolean>(false);
 
-  // Evidence records for the selected claim
+  // Evidence records for the selected claim from real workspace evidence
   const claimEvidenceList = useMemo(() => {
     if (!selectedClaim) return [];
-    return SEEDED_EVIDENCE.filter((ev) => ev.claim_id === selectedClaim.id);
-  }, [selectedClaim]);
+    return workspaceEvidence.filter((ev) => ev.claim_id === selectedClaim.id);
+  }, [selectedClaim, workspaceEvidence]);
 
-  // Evidence records for the active entity
+  // Evidence records for the active entity from real workspace evidence
   const entityEvidenceList = useMemo(() => {
     if (!selectedEntity) return [];
     const claimIds = new Set(connectedEntities.map((c) => c.claim.id));
-    return SEEDED_EVIDENCE.filter((ev) => claimIds.has(ev.claim_id));
-  }, [selectedEntity, connectedEntities]);
+    return workspaceEvidence.filter((ev) => claimIds.has(ev.claim_id));
+  }, [selectedEntity, connectedEntities, workspaceEvidence]);
 
   // If a specific relationship claim is selected directly
   if (selectedClaim && !selectedEntity) {
@@ -403,10 +409,25 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
 
   // If Investigation Query Result is available
   if (groundedAnswer || structuredResult) {
-    const isSuccess =
-      groundedAnswer?.status_code === 'SUCCESS' ||
-      groundedAnswer?.status === 'success' ||
-      structuredResult?.status === 'success';
+    const friendly = getFriendlyStatus({
+      status: groundedAnswer?.status || structuredResult?.status,
+      statusCode: groundedAnswer?.status_code,
+      hasContradictions:
+        groundedAnswer?.has_contradictions ||
+        Boolean(structuredResult?.conflicting_claims?.length),
+    });
+    const isSuccess = friendly.key === 'supported' || friendly.key === 'conflicting';
+    const terminalNames =
+      groundedAnswer?.terminal_entities ||
+      structuredResult?.matching_entities?.map((e) => e.canonical_name) ||
+      [];
+    const firstTargetEntity =
+      structuredResult?.matching_entities?.[0] ||
+      entities.find((e) => e.canonical_name === terminalNames[0] || e.id === terminalNames[0]);
+    const docIds =
+      groundedAnswer?.supporting_document_ids ||
+      structuredResult?.paths?.flatMap((p) => p.supporting_document_ids) ||
+      [];
 
     return (
       <div className="h-full w-[380px] flex flex-col bg-[#242422] border-l border-[#343430] text-[#F0EEE6] select-none overflow-hidden animate-in slide-in-from-right duration-200">
@@ -414,7 +435,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
         <div className="p-4 border-b border-[#343430] flex items-center justify-between bg-[#1B1B19]">
           <div className="flex items-center space-x-2">
             <Sparkles className="w-4 h-4 text-[#D97757]" />
-            <h2 className="text-[15px] font-serif font-medium text-[#F0EEE6] tracking-tight">
+            <h2 className="text-[15px] font-medium text-[#F0EEE6] tracking-tight">
               Investigation Result
             </h2>
           </div>
@@ -422,11 +443,11 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
             {onStartCinematic && isSuccess && (
               <button
                 onClick={onStartCinematic}
-                className="flex items-center space-x-1 px-2.5 py-1 rounded bg-[#D97757]/15 text-[#D97757] border border-[#D97757]/30 hover:bg-[#D97757]/25 text-xs font-mono font-medium transition-colors"
-                title="Play cinematic walkthrough"
+                className="flex items-center space-x-1 px-2.5 py-1 rounded bg-[#D97757]/15 text-[#D97757] border border-[#D97757]/30 hover:bg-[#D97757]/25 text-xs font-medium transition-colors"
+                title="Play reasoning walkthrough"
               >
                 <Play className="w-3 h-3" />
-                <span>Cinematic</span>
+                <span>Walkthrough</span>
               </button>
             )}
             <button
@@ -442,48 +463,102 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
         {/* Result Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 font-sans text-xs">
           {/* Status Badge & Support Score */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-[#1B1B19] border border-[#343430]">
-            <span
-              className={`flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium uppercase ${
-                isSuccess
-                  ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-amber-950/40 text-amber-400 border border-amber-500/30'
-              }`}
-            >
-              {isSuccess ? <CheckCircle2 className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
-              <span>{groundedAnswer?.status || structuredResult?.status?.toUpperCase()}</span>
-            </span>
-            <span className="font-mono text-xs text-[#A6A59F]">
-              Support: {(((groundedAnswer?.confidence ?? structuredResult?.confidence) || 0) * 100).toFixed(0)}%
-            </span>
+          <div className="p-3 rounded-lg bg-[#1B1B19] border border-[#343430] space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`flex items-center space-x-1.5 px-2.5 py-0.5 rounded border text-[11px] font-medium ${friendly.toneClass}`}
+                title={`Machine status: ${friendly.machineCode}`}
+              >
+                {friendly.key === 'supported' ? (
+                  <CheckCircle2 className="w-3 h-3" />
+                ) : (
+                  <AlertTriangle className="w-3 h-3" />
+                )}
+                <span>{friendly.label}</span>
+              </span>
+              <span className="text-xs text-[#A6A59F]">
+                Support: {(((groundedAnswer?.confidence ?? structuredResult?.confidence) || 0) * 100).toFixed(0)}%
+              </span>
+            </div>
+            <p className="text-[11px] text-[#7E7C75] leading-snug">{friendly.summary}</p>
           </div>
 
-          {/* Synthesized Conclusion in Editorial Serif */}
+          {/* Synthesized Conclusion */}
           <div className="p-4 rounded-lg bg-[#1B1B19] border border-[#343430] space-y-2">
-            <span className="text-[10px] font-mono text-[#A6A59F] uppercase tracking-wider block">
-              Grounded Conclusion
+            <span className="text-[10.5px] text-[#7E7C75] uppercase tracking-wider block">
+              Conclusion
             </span>
-            <p className="text-[14px] font-serif text-[#F0EEE6] leading-relaxed">
+            <p className="text-[13.5px] text-[#F0EEE6] leading-relaxed">
               {groundedAnswer?.answer || structuredResult?.explanation || 'No synthesized answer.'}
             </p>
+            {firstTargetEntity && (
+              <div className="pt-2 border-t border-[#343430]/70 flex flex-wrap items-center gap-1.5">
+                <EntityChip entity={firstTargetEntity} compact />
+              </div>
+            )}
           </div>
+
+          {/* Cross-Module Handoff Actions */}
+          {(activePlan || firstTargetEntity) && (
+            <div className="flex flex-wrap gap-2">
+              {activePlan && firstTargetEntity && isSuccess && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    challengeInStressLab({
+                      id: `stress_${Date.now()}`,
+                      title: `Challenge: ${firstTargetEntity.canonical_name}`,
+                      question: groundedAnswer?.answer || firstTargetEntity.canonical_name,
+                      plan: activePlan,
+                      targetEntityId: firstTargetEntity.id,
+                      targetName: firstTargetEntity.canonical_name,
+                    })
+                  }
+                  className="px-2.5 py-1.5 rounded-md bg-[#1B1B19] border border-[#343430] hover:border-[#D97757] text-[12px] text-[#F0EEE6] flex items-center gap-1.5 transition-colors"
+                >
+                  <FlaskConical className="w-3.5 h-3.5 text-[#4B93A6]" />
+                  <span>Challenge in Stress Lab</span>
+                </button>
+              )}
+              {firstTargetEntity && (
+                <button
+                  type="button"
+                  onClick={() => exploreInAtlas({ entityId: firstTargetEntity.id })}
+                  className="px-2.5 py-1.5 rounded-md bg-[#1B1B19] border border-[#343430] hover:border-[#D97757] text-[12px] text-[#F0EEE6] flex items-center gap-1.5 transition-colors"
+                >
+                  <Network className="w-3.5 h-3.5 text-[#5E9E7C]" />
+                  <span>Explore in Atlas</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Supporting Evidence Citations */}
           {((groundedAnswer?.supporting_quotes && groundedAnswer.supporting_quotes.length > 0) ||
-            (groundedAnswer?.supporting_document_ids && groundedAnswer.supporting_document_ids.length > 0)) && (
+            docIds.length > 0) && (
             <div className="space-y-2.5">
-              <span className="text-[10px] font-mono text-[#A6A59F] uppercase tracking-wider block">
-                Supporting Evidence Provenance
+              <span className="text-[10.5px] text-[#7E7C75] uppercase tracking-wider block">
+                Supporting Evidence Quotations
               </span>
               <div className="space-y-2">
                 {groundedAnswer?.supporting_quotes?.map((quote, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-lg bg-[#1B1B19] border-l-2 border-l-[#D97757] border border-[#343430] space-y-1"
+                    className="p-3 rounded-lg bg-[#1B1B19] border-l-2 border-l-[#D97757] border border-[#343430] space-y-1.5"
                   >
-                    <blockquote className="text-[11.5px] font-serif text-[#F0EEE6] italic leading-relaxed">
+                    <blockquote className="text-[12px] text-[#F0EEE6] leading-relaxed">
                       "{quote}"
                     </blockquote>
+                    {docIds[idx] && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectDocument(docIds[idx])}
+                        className="text-[11px] text-[#D97757] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Open {docIds[idx]} in Source Vault</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

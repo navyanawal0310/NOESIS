@@ -17,6 +17,7 @@ import {
   StructuredQueryPlan,
 } from '../types';
 import { api } from '../services/api';
+import { useNoesis } from '../context/NoesisContext';
 
 interface StressLabProps {
   onSelectEntity: (entity: Entity) => void;
@@ -40,10 +41,10 @@ export const StressLab: React.FC<StressLabProps> = ({
   }> = [
     {
       id: 'SCENARIO-01',
-      title: 'Atlas Reasoning Engine Lineage',
-      question: 'What technology was developed by the organization founded by the researcher on Project Horizon?',
+      title: 'Synaptic Core Engine (3-Hop Prometheus)',
+      question: 'What technology was developed by the organization founded by the researcher on Project Prometheus?',
       plan: {
-        start_entity: 'ent_proj_horizon',
+        start_entity: 'ent_proj_prometheus',
         steps: [
           { predicate: 'WORKED_ON', direction: 'incoming', target_type: 'PERSON' },
           { predicate: 'FOUNDED', direction: 'outgoing', target_type: 'ORGANIZATION' },
@@ -51,8 +52,8 @@ export const StressLab: React.FC<StressLabProps> = ({
         ],
         max_hops: 3,
       },
-      targetId: 'ent_tech_atlas_engine',
-      targetName: 'Atlas Reasoning Engine',
+      targetId: 'ent_tech_synaptic_core',
+      targetName: 'Synaptic Core Engine',
     },
     {
       id: 'SCENARIO-02',
@@ -85,12 +86,16 @@ export const StressLab: React.FC<StressLabProps> = ({
     },
   ];
 
+  const { pendingStressScenario, clearPendingStressScenario } = useNoesis();
+  const [customScenario, setCustomScenario] = useState<(typeof testScenarios)[0] | null>(null);
   const [selectedScenario, setSelectedScenario] = useState(testScenarios[0]);
   const [baselineResult, setBaselineResult] = useState<ReasoningResult | null>(null);
   const [ablatedResult, setAblatedResult] = useState<ReasoningResult | null>(null);
   const [ablationReport, setAblationReport] = useState<AblationReport | null>(null);
   const [excludedDocs, setExcludedDocs] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+
+  const availableScenarios = customScenario ? [customScenario, ...testScenarios] : testScenarios;
 
   // Initialize scenario
   const initScenario = async (sc: typeof testScenarios[0]) => {
@@ -107,13 +112,34 @@ export const StressLab: React.FC<StressLabProps> = ({
       setAblationReport(report);
     } catch (err) {
       console.error('Error initializing stress lab scenario:', err);
+      setBaselineResult(null);
+      setAblatedResult(null);
+      setAblationReport(null);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    initScenario(testScenarios[0]);
+    if (pendingStressScenario) {
+      const custom = {
+        id: pendingStressScenario.id,
+        title: pendingStressScenario.title,
+        question: pendingStressScenario.question,
+        plan: pendingStressScenario.plan,
+        targetId: pendingStressScenario.targetEntityId,
+        targetName: pendingStressScenario.targetName,
+      };
+      setCustomScenario(custom);
+      clearPendingStressScenario();
+      void initScenario(custom);
+    }
+  }, [pendingStressScenario]);
+
+  useEffect(() => {
+    if (!pendingStressScenario) {
+      void initScenario(testScenarios[0]);
+    }
   }, []);
 
   // Handle document toggle exclusion
@@ -152,7 +178,12 @@ export const StressLab: React.FC<StressLabProps> = ({
   };
 
   const allSupportingDocs = Array.from(
-    new Set(baselineResult?.critical_documents || baselineResult?.paths.flatMap((p) => p.supporting_document_ids) || [])
+    new Set([
+      ...(baselineResult?.critical_documents || []),
+      ...(baselineResult?.paths?.flatMap((p) => p.supporting_document_ids) || []),
+      ...(ablationReport?.critical_sources || []),
+      ...(ablationReport?.redundant_sources || []),
+    ])
   );
 
   const conclusionSurvived =
@@ -179,12 +210,12 @@ export const StressLab: React.FC<StressLabProps> = ({
           <select
             value={selectedScenario.id}
             onChange={(e) => {
-              const sc = testScenarios.find((s) => s.id === e.target.value);
-              if (sc) initScenario(sc);
+              const sc = availableScenarios.find((s) => s.id === e.target.value);
+              if (sc) void initScenario(sc);
             }}
             className="bg-obsidian-950 border border-graphite-750 text-slate-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none w-full md:w-64"
           >
-            {testScenarios.map((sc) => (
+            {availableScenarios.map((sc) => (
               <option key={sc.id} value={sc.id}>
                 {sc.title}
               </option>
