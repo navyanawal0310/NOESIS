@@ -71,9 +71,9 @@ export const NavigationSidebar: React.FC = () => {
     {
       heading: 'INTELLIGENCE',
       items: [
+        { id: 'discoveries', label: 'Discoveries', icon: Sparkles },
         ...(preferences.enableDevFeatureFlags
           ? [
-              { id: 'atlas' as NavigationTab, label: 'Discoveries', icon: Sparkles, futureOnly: true, disabledNote: 'P-03' },
               { id: 'atlas' as NavigationTab, label: 'Timeline', icon: CalendarClock, futureOnly: true, disabledNote: 'P-03' },
             ]
           : []),

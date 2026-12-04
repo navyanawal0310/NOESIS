@@ -27,6 +27,10 @@ const PAGE_META: Record<NavigationTab, { title: string; subtitle: string }> = {
     title: 'Investigation',
     subtitle: 'Multi-hop inquiry grounded in verified source quotations',
   },
+  discoveries: {
+    title: 'Discoveries',
+    subtitle: 'Proactive connections, structural bridges, conflicts, and evidence fragility',
+  },
   atlas: {
     title: 'Knowledge Atlas',
     subtitle: 'Explore entities, relationships, paths, and temporal scopes',

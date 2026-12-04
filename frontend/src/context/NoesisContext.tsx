@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import {
   Claim,
+  DiscoveryRecord,
   Document,
   Entity,
   Evidence,
@@ -16,6 +17,8 @@ import {
   IngestionJob,
   LLMStatus,
   NavigationTab,
+  ReasoningPathDetail,
+  SavedDiscoverySnapshot,
   StructuredQueryPlan,
   UserPreferences,
   WorkspaceId,
@@ -33,6 +36,8 @@ import {
 const PREFS_STORAGE_KEY = 'noesis_prefs_v1';
 const HISTORY_STORAGE_KEY = 'noesis_history_v1';
 const NOTIFICATIONS_STORAGE_KEY = 'noesis_notifications_v1';
+const SAVED_DISCOVERIES_KEY = 'noesis_saved_discoveries_v1';
+const DISMISSED_DISCOVERIES_KEY = 'noesis_dismissed_discoveries_v1';
 
 const DEFAULT_PREFS: UserPreferences = {
   sidebarCollapsed: false,
@@ -42,12 +47,24 @@ const DEFAULT_PREFS: UserPreferences = {
   enableDevFeatureFlags: false,
 };
 
+export interface PendingDiscoveryLaunchContext {
+  discoveryId: string;
+  discoveryTitle: string;
+  structuredPlan?: StructuredQueryPlan | null;
+  claimIds?: string[];
+  sourceDocumentIds?: string[];
+  targetEntityId?: string;
+  targetEntityName?: string;
+  pathsDetail?: ReasoningPathDetail[];
+}
+
 export interface PendingInvestigationLaunch {
   id: string;
   question: string;
   autoExecute: boolean;
   reopenedFromHistory?: InvestigationHistoryEntry | null;
   staleSinceRun?: boolean;
+  discoveryContext?: PendingDiscoveryLaunchContext | null;
 }
 
 export interface PendingStressScenario {
@@ -115,12 +132,23 @@ interface NoesisContextValue {
   inspectClaimById: (claimId: string) => Promise<void>;
 
   // Cross-module actions
-  launchInvestigation: (question: string, opts?: { autoExecute?: boolean }) => void;
+  launchInvestigation: (
+    question: string,
+    opts?: { autoExecute?: boolean; discoveryContext?: PendingDiscoveryLaunchContext | null }
+  ) => void;
   reopenHistoryEntry: (entry: InvestigationHistoryEntry) => void;
   openDocumentInVault: (docId: string) => void;
   exploreInAtlas: (opts: { entityId?: string; claimId?: string; view?: 'graph' | 'table' | 'timeline' }) => void;
   challengeInStressLab: (scenario: PendingStressScenario) => void;
   runDemoPreset: (preset: DemoPresetQuestion) => Promise<void>;
+
+  // Saved & dismissed discoveries (local preferences)
+  savedDiscoveries: SavedDiscoverySnapshot[];
+  dismissedDiscoveryIds: string[];
+  saveDiscovery: (discovery: DiscoveryRecord) => void;
+  removeSavedDiscovery: (discoveryId: string) => void;
+  dismissDiscovery: (discoveryId: string) => void;
+  restoreAllDismissedDiscoveries: () => void;
 
   // History, Suggestions, Notifications & Preferences
   history: InvestigationHistoryEntry[];
@@ -168,7 +196,7 @@ function normalizeInitialTab(): { tab: NavigationTab; subTab: SystemIntelligence
   if (p === 'validation') return { tab: 'system-intelligence', subTab: 'validation' };
   if (
     p &&
-    ['home', 'inside', 'investigation', 'atlas', 'vault', 'radar', 'stress', 'system-intelligence', 'settings'].includes(p)
+    ['home', 'inside', 'investigation', 'discoveries', 'atlas', 'vault', 'radar', 'stress', 'system-intelligence', 'settings'].includes(p)
   ) {
     return { tab: p as NavigationTab, subTab: 'overview' };
   }
@@ -222,6 +250,12 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
   const [notifications, setNotifications] = useState<WorkspaceNotification[]>(() =>
     loadJsonStorage<WorkspaceNotification[]>(NOTIFICATIONS_STORAGE_KEY, [])
+  );
+  const [savedDiscoveriesAll, setSavedDiscoveriesAll] = useState<SavedDiscoverySnapshot[]>(() =>
+    loadJsonStorage<SavedDiscoverySnapshot[]>(SAVED_DISCOVERIES_KEY, [])
+  );
+  const [dismissedByWs, setDismissedByWs] = useState<Record<string, string[]>>(() =>
+    loadJsonStorage<Record<string, string[]>>(DISMISSED_DISCOVERIES_KEY, {})
   );
 
   const prevBackendRef = useRef<boolean | null>(null);
@@ -543,13 +577,14 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [pushNotification, refreshAll]);
 
   const launchInvestigation = useCallback(
-    (question: string, opts?: { autoExecute?: boolean }) => {
+    (question: string, opts?: { autoExecute?: boolean; discoveryContext?: PendingDiscoveryLaunchContext | null }) => {
       setPendingInvestigation({
         id: `inv_${Date.now()}`,
         question,
         autoExecute: opts?.autoExecute ?? true,
         reopenedFromHistory: null,
         staleSinceRun: false,
+        discoveryContext: opts?.discoveryContext ?? null,
       });
       setActiveTab('investigation');
     },
@@ -688,6 +723,71 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setHistory([]);
   }, []);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SAVED_DISCOVERIES_KEY, JSON.stringify(savedDiscoveriesAll.slice(0, 80)));
+    } catch {
+      // Ignore
+    }
+  }, [savedDiscoveriesAll]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DISMISSED_DISCOVERIES_KEY, JSON.stringify(dismissedByWs));
+    } catch {
+      // Ignore
+    }
+  }, [dismissedByWs]);
+
+  const savedDiscoveries = useMemo(
+    () => savedDiscoveriesAll.filter((s) => s.workspaceId === activeWorkspaceId),
+    [savedDiscoveriesAll, activeWorkspaceId]
+  );
+
+  const dismissedDiscoveryIds = useMemo(
+    () => dismissedByWs[activeWorkspaceId] || [],
+    [dismissedByWs, activeWorkspaceId]
+  );
+
+  const saveDiscovery = useCallback(
+    (discovery: DiscoveryRecord) => {
+      setSavedDiscoveriesAll((prev) => {
+        const filtered = prev.filter((item) => item.discovery.discovery_id !== discovery.discovery_id);
+        return [
+          {
+            discovery,
+            savedAt: new Date().toISOString(),
+            workspaceId: activeWorkspaceId,
+            graphRevisionAtSave: discovery.graph_revision || health?.graph_revision || '',
+          },
+          ...filtered,
+        ];
+      });
+    },
+    [activeWorkspaceId, health?.graph_revision]
+  );
+
+  const removeSavedDiscovery = useCallback((discoveryId: string) => {
+    setSavedDiscoveriesAll((prev) =>
+      prev.filter((item) => item.discovery.discovery_id !== discoveryId)
+    );
+  }, []);
+
+  const dismissDiscovery = useCallback(
+    (discoveryId: string) => {
+      setDismissedByWs((prev) => {
+        const current = prev[activeWorkspaceId] || [];
+        if (current.includes(discoveryId)) return prev;
+        return { ...prev, [activeWorkspaceId]: [...current, discoveryId] };
+      });
+    },
+    [activeWorkspaceId]
+  );
+
+  const restoreAllDismissedDiscoveries = useCallback(() => {
+    setDismissedByWs((prev) => ({ ...prev, [activeWorkspaceId]: [] }));
+  }, [activeWorkspaceId]);
+
   const contradictionsCount = useMemo(() => {
     if (typeof health?.total_contradictions === 'number') {
       return health.total_contradictions;
@@ -757,6 +857,12 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     exploreInAtlas,
     challengeInStressLab,
     runDemoPreset,
+    savedDiscoveries,
+    dismissedDiscoveryIds,
+    saveDiscovery,
+    removeSavedDiscovery,
+    dismissDiscovery,
+    restoreAllDismissedDiscoveries,
     history,
     recordInvestigation,
     clearHistory,

@@ -496,6 +496,7 @@ export type NavigationTab =
   | 'home'
   | 'inside'
   | 'investigation'
+  | 'discoveries'
   | 'atlas'
   | 'vault'
   | 'radar'
@@ -641,4 +642,130 @@ export interface SavedFinding {
   executedPlan?: StructuredQueryPlan | null;
   pathsDetail: ReasoningPathDetail[];
   evidenceIds: string[];
+}
+
+export type DiscoveryType =
+  | 'hidden_connection'
+  | 'bridge_entity'
+  | 'knowledge_community'
+  | 'conflict'
+  | 'critical_evidence'
+  | 'evidence_redundancy'
+  | 'knowledge_gap'
+  | 'emerging_connection'
+  | 'uncertain_intelligence';
+
+export type DiscoveryCategory =
+  | 'all'
+  | 'connections'
+  | 'important_entities'
+  | 'conflicts'
+  | 'evidence'
+  | 'knowledge_gaps'
+  | 'recent_changes'
+  | 'uncertain_intelligence'
+  | 'saved';
+
+export interface DiscoveryActionPayload {
+  action_id: string;
+  label: string;
+  target_tab: string;
+  discovery_id: string;
+  entity_id?: string | null;
+  claim_id?: string | null;
+  evidence_id?: string | null;
+  document_id?: string | null;
+  question?: string | null;
+  structured_plan?: StructuredQueryPlan | null;
+  target_entity_id?: string | null;
+  target_entity_name?: string | null;
+}
+
+export interface DiscoveryPreviewNode {
+  id: string;
+  label: string;
+  type: EntityType | string;
+  role?: 'source' | 'bridge' | 'target' | 'member' | string;
+}
+
+export interface DiscoveryPreviewEdge {
+  id: string;
+  source: string;
+  target: string;
+  label: string;
+  claim_id: string;
+  polarity?: string;
+  temporal_scope?: string | null;
+  is_disputed?: boolean;
+  evidence_ids?: string[];
+}
+
+export interface DiscoveryPreviewGraph {
+  nodes: DiscoveryPreviewNode[];
+  edges: DiscoveryPreviewEdge[];
+}
+
+export interface DiscoveryRecord {
+  discovery_id: string;
+  discovery_type: DiscoveryType;
+  category: Exclude<DiscoveryCategory, 'all' | 'saved'> | string;
+  title: string;
+  description: string;
+  why_it_matters: string;
+  entity_ids: string[];
+  entities_summary: Array<{ id: string; canonical_name: string; type: EntityType | string }>;
+  claim_ids: string[];
+  evidence_ids: string[];
+  source_document_ids: string[];
+  opposing_document_ids: string[];
+  reasoning_paths: ReasoningPathDetail[];
+  preview_graph: DiscoveryPreviewGraph;
+  importance_factors: string[];
+  priority_score: number;
+  limitations: string[];
+  graph_revision: string;
+  created_at: string;
+  is_demo_data: boolean;
+  supported_actions: DiscoveryActionPayload[];
+  metadata: Record<string, any>;
+}
+
+export interface KnowledgeCommunityRecord {
+  community_id: string;
+  label: string;
+  member_entities: Array<{ id: string; canonical_name: string; type: string }>;
+  internal_claims_count: number;
+  connecting_entities: Array<{
+    id: string;
+    canonical_name: string;
+    type: string;
+    external_links: string;
+  }>;
+  associated_documents: string[];
+  relationship_categories: string[];
+  representative_entities: Array<{ id: string; canonical_name: string; type: string }>;
+  is_truncated: boolean;
+}
+
+export interface DiscoveriesResponse {
+  discoveries: DiscoveryRecord[];
+  featured_discovery?: DiscoveryRecord | null;
+  communities: KnowledgeCommunityRecord[];
+  total_count: number;
+  returned_count: number;
+  category_counts: Record<string, number>;
+  graph_revision: string;
+  generated_at: string;
+  analysis_complete: boolean;
+  truncated_sections: string[];
+  is_demo_data: boolean;
+  limitations: string[];
+  diagnostics: Record<string, any>;
+}
+
+export interface SavedDiscoverySnapshot {
+  discovery: DiscoveryRecord;
+  savedAt: string;
+  workspaceId: WorkspaceId;
+  graphRevisionAtSave: string;
 }

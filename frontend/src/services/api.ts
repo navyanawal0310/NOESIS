@@ -4,6 +4,8 @@ import {
   Claim,
   ContradictionPair,
   ConversationContextInput,
+  DiscoveriesResponse,
+  DiscoveryRecord,
   Document,
   DocumentStatusResponse,
   DocumentUploadResponse,
@@ -17,6 +19,7 @@ import {
   HealthData,
   IngestionJob,
   IngestSubmitResponse,
+  KnowledgeCommunityRecord,
   LLMStatus,
   ReasoningResult,
   StructuredQueryPlan,
@@ -373,6 +376,94 @@ export const api = {
   async getEvaluationSummary(): Promise<EvaluationSummaryData> {
     const res = await fetch(`${API_BASE}/evaluation/summary`);
     if (!res.ok) throw new Error(`Fetch evaluation summary failed: ${res.statusText}`);
+    return res.json();
+  },
+
+  async getDiscoveries(params?: {
+    category?: string;
+    entity_id?: string;
+    sort_by?: 'relevance' | 'type' | 'recency';
+    limit?: number;
+    offset?: number;
+  }): Promise<DiscoveriesResponse> {
+    const sp = new URLSearchParams();
+    if (params?.category && params.category !== 'all') sp.set('category', params.category);
+    if (params?.entity_id) sp.set('entity_id', params.entity_id);
+    if (params?.sort_by) sp.set('sort_by', params.sort_by);
+    if (params?.limit !== undefined) sp.set('limit', String(params.limit));
+    if (params?.offset !== undefined) sp.set('offset', String(params.offset));
+    const qs = sp.toString();
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}/discoveries${qs ? `?${qs}` : ''}`);
+    } catch {
+      throw new ApiOfflineError('Unable to reach NOESIS backend API to compute discoveries.');
+    }
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to fetch discoveries'));
+    }
+    return res.json();
+  },
+
+  async refreshDiscoveries(params?: {
+    entity_id?: string;
+    sort_by?: 'relevance' | 'type' | 'recency';
+  }): Promise<DiscoveriesResponse> {
+    const sp = new URLSearchParams();
+    if (params?.entity_id) sp.set('entity_id', params.entity_id);
+    if (params?.sort_by) sp.set('sort_by', params.sort_by);
+    const qs = sp.toString();
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}/discoveries/refresh${qs ? `?${qs}` : ''}`, {
+        method: 'POST',
+      });
+    } catch {
+      throw new ApiOfflineError('Unable to refresh discoveries because the backend is offline.');
+    }
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to refresh discoveries'));
+    }
+    return res.json();
+  },
+
+  async getDiscoveryDetail(discoveryId: string): Promise<{
+    discovery: DiscoveryRecord;
+    claims: Claim[];
+    evidence: Evidence[];
+    graph_revision: string;
+  }> {
+    const res = await fetch(`${API_BASE}/discoveries/${encodeURIComponent(discoveryId)}`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Discovery detail unavailable'));
+    }
+    return res.json();
+  },
+
+  async getDiscoveryEvidence(discoveryId: string): Promise<{
+    discovery_id: string;
+    supporting_evidence: Evidence[];
+    opposing_evidence: Evidence[];
+    documents: Array<{ id: string; title: string; source_type: string; publication_date?: string }>;
+    graph_revision: string;
+  }> {
+    const res = await fetch(`${API_BASE}/discoveries/${encodeURIComponent(discoveryId)}/evidence`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Discovery evidence unavailable'));
+    }
+    return res.json();
+  },
+
+  async getDiscoveryCommunities(): Promise<{
+    communities: KnowledgeCommunityRecord[];
+    total_communities: number;
+    graph_revision: string;
+    is_demo_data: boolean;
+  }> {
+    const res = await fetch(`${API_BASE}/discoveries/communities`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Communities unavailable'));
+    }
     return res.json();
   },
 };

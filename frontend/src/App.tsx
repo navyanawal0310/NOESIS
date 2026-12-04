@@ -5,6 +5,7 @@ import { NavigationSidebar } from './components/NavigationSidebar';
 import { TopHeader } from './components/TopHeader';
 import { HomePage } from './components/HomePage';
 import { InvestigationWorkspace } from './components/InvestigationWorkspace';
+import { DiscoveriesPage } from './components/DiscoveriesPage';
 import { KnowledgeGraphExplorer } from './components/KnowledgeGraphExplorer';
 import { SourceVault } from './components/SourceVault';
 import { ConflictRadar } from './components/ConflictRadar';
@@ -85,6 +86,7 @@ const NoesisShell: React.FC = () => {
   const fullBleedCanvas =
     activeTab === 'inside' ||
     activeTab === 'investigation' ||
+    activeTab === 'discoveries' ||
     activeTab === 'atlas' ||
     activeTab === 'vault';
 
@@ -126,6 +128,8 @@ const NoesisShell: React.FC = () => {
               onExecuteQuery={handleExecuteQuery}
             />
           )}
+
+          {activeTab === 'discoveries' && <DiscoveriesPage />}
 
           {activeTab === 'atlas' && (
             <KnowledgeGraphExplorer
