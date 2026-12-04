@@ -39,6 +39,12 @@ from backend.app.llm.base import BaseLLMProvider, LLMInferenceError, LLMUnavaila
 from backend.app.ontology.models import Claim, Document, Entity, Evidence
 from backend.app.reasoning.ablation import evaluate_evidence_ablation
 from backend.app.reasoning.answer_generator import GroundedAnswer, GroundedAnswerGenerator
+from backend.app.reasoning.conversation import (
+    ConversationContextInput,
+    apply_conversation_constraints_to_plan,
+    resolve_conversational_question,
+    serialize_reasoning_details,
+)
 from backend.app.reasoning.engine import BoundedReasoningEngine
 from backend.app.reasoning.gap_detector import KnowledgeGapDetector
 from backend.app.reasoning.models import ReasoningResult, StructuredQueryPlan
@@ -82,6 +88,14 @@ class NaturalQueryRequest(BaseModel):
     use_llm_synthesis: Optional[bool] = Field(
         default=False,
         description="Whether to use local LLM to summarize verified results into prose",
+    )
+    context: Optional[ConversationContextInput] = Field(
+        default=None,
+        description="Optional conversational thread context and active constraints for follow-up resolution",
+    )
+    allow_deterministic_when_offline: bool = Field(
+        default=False,
+        description="Allow deterministic/cached compilation when Ollama is offline before requiring LLM fallback",
     )
 
 
@@ -577,7 +591,9 @@ def execute_natural_query(
     t_start = time.perf_counter()
     latencies: Dict[str, float] = {}
 
-    if not planner.llm_provider or not planner.llm_provider.is_available():
+    if not request.allow_deterministic_when_offline and (
+        not planner.llm_provider or not planner.llm_provider.is_available()
+    ):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
@@ -593,9 +609,46 @@ def execute_natural_query(
     model_id: Optional[str] = None
     plan_telemetry: Dict[str, Any] = {}
 
+    resolution = resolve_conversational_question(
+        question=request.question,
+        context=request.context,
+        repo=engine.repo,
+    )
+    if resolution.needs_clarification:
+        t_tot = round((time.perf_counter() - t_start) * 1000, 2)
+        latencies["total_ms"] = t_tot
+        return GroundedAnswer(
+            answer=(
+                f"{resolution.clarification_reason or 'Multiple entities from context match this reference.'} "
+                f"Candidates: {', '.join(resolution.clarification_candidates)}."
+            ),
+            status="insufficient_evidence",
+            status_code="AMBIGUOUS_ENTITY",
+            confidence=0.0,
+            hop_count=0,
+            terminal_entities=[],
+            supporting_document_ids=[],
+            supporting_quotes=[],
+            has_contradictions=False,
+            contradiction_notes=[],
+            gap_diagnostics=None,
+            synthesized_by_llm=False,
+            execution_time_ms=t_tot,
+            executed_plan=None,
+            latencies=latencies,
+            planning_route="CLARIFICATION_REQUIRED",
+            compilation_route="CLARIFICATION_REQUIRED",
+            clarification_candidates=resolution.clarification_candidates,
+            plan_validation_status="clarification_required",
+            resolved_question=resolution.resolved_question,
+            context_resolution=resolution.model_dump(),
+        )
+
+    effective_question = resolution.resolved_question
+
     with telemetry_scope(operation_type="nl_query", repo=engine.repo) as tel_ctx:
         try:
-            plan, plan_status, plan_telemetry = planner.plan_query_with_telemetry(request.question)
+            plan, plan_status, plan_telemetry = planner.plan_query_with_telemetry(effective_question)
             latencies.update({k: v for k, v in plan_telemetry.items() if isinstance(v, (int, float))})
             planning_route = plan_telemetry.get("compilation_route") or plan_telemetry.get("planning_route", "DETERMINISTIC")
             cache_hit = plan_telemetry.get("cache_hit", False)
@@ -683,6 +736,8 @@ def execute_natural_query(
         except ValueError as ve:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
 
+        plan = apply_conversation_constraints_to_plan(plan, resolution)
+
         if request.max_hops and 1 <= request.max_hops <= 5:
             plan.max_hops = request.max_hops
 
@@ -707,7 +762,7 @@ def execute_natural_query(
         grounded_ans = answer_gen.generate_answer(
             result=result,
             plan=plan,
-            question=request.question,
+            question=effective_question,
             use_llm=request.use_llm_synthesis or False,
             gap_detector=gap_detector,
             status_code=status_code,
@@ -718,6 +773,19 @@ def execute_natural_query(
             model_id=model_id,
             telemetry_extra=plan_telemetry,
         )
+        paths_detail, ev_recs, opp_ev_recs = serialize_reasoning_details(result)
+        grounded_ans.resolved_question = effective_question
+        grounded_ans.context_resolution = resolution.model_dump()
+        grounded_ans.paths_detail = paths_detail
+        grounded_ans.evidence_records = ev_recs
+        grounded_ans.opposing_evidence_records = opp_ev_recs
+        grounded_ans.paths_truncated_count = result.paths_truncated_count
+        if resolution.is_source_verification_followup and grounded_ans.supporting_document_ids:
+            docs_list = ", ".join(grounded_ans.supporting_document_ids)
+            grounded_ans.answer = (
+                f"Supporting sources [{docs_list}] back the finding for \"{effective_question}\": "
+                f"{grounded_ans.answer}"
+            )
         ser_ms = round((time.perf_counter() - t_ser_0) * 1000, 3)
         tel_ctx.telemetry.serialization_duration_ms = ser_ms
     latencies["serialization_ms"] = ser_ms

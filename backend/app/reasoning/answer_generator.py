@@ -57,6 +57,13 @@ class GroundedAnswer(BaseModel):
     # Q-05 Performance & Reuse Telemetry Fields (backwards-compatible defaults)
     template_reuse: bool = False
     request_telemetry: Optional[Dict[str, Any]] = None
+    # P-02 Conversational & Interactive Reasoning Fields (backwards-compatible defaults)
+    resolved_question: Optional[str] = None
+    context_resolution: Optional[Dict[str, Any]] = None
+    paths_detail: List[Dict[str, Any]] = Field(default_factory=list)
+    evidence_records: List[Dict[str, Any]] = Field(default_factory=list)
+    opposing_evidence_records: List[Dict[str, Any]] = Field(default_factory=list)
+    paths_truncated_count: int = 0
 
 
 class GroundedAnswerGenerator:
