@@ -62,6 +62,10 @@ class HealthResponse(BaseModel):
     total_entities: int
     total_claims: int
     total_documents: int
+    total_evidence: int = 0
+    total_contradictions: int = 0
+    graph_revision: str = ""
+    is_seeded_demo: bool = False
 
 
 class CounterfactualRequest(BaseModel):
@@ -86,6 +90,11 @@ class NaturalQueryRequest(BaseModel):
 def get_health(repo: BaseGraphRepository = Depends(get_repository)):
     """Returns application health, version, and the active graph storage mode."""
     stats = repo.get_full_graph().get("stats", {})
+    docs = repo.list_documents()
+    is_seeded_demo = bool(docs) and all(
+        d.source_type == "synthetic" or bool(d.metadata.get("benchmark"))
+        for d in docs
+    )
     return HealthResponse(
         status="healthy",
         app_name=settings.APP_NAME,
@@ -95,6 +104,10 @@ def get_health(repo: BaseGraphRepository = Depends(get_repository)):
         total_entities=stats.get("entities", 0),
         total_claims=stats.get("claims", 0),
         total_documents=stats.get("documents", 0),
+        total_evidence=stats.get("evidence", 0),
+        total_contradictions=stats.get("contradictions", 0),
+        graph_revision=repo.get_revisions().global_revision,
+        is_seeded_demo=is_seeded_demo,
     )
 
 
@@ -479,7 +492,23 @@ def get_entity(entity_id: str, repo: BaseGraphRepository = Depends(get_repositor
     return ent
 
 
-# 10. GET /api/v1/claims/{id}
+# 10. GET /api/v1/claims
+@router.get("/claims", response_model=List[Claim])
+def list_claims(
+    subject_id: Optional[str] = Query(default=None, description="Optional subject entity ID filter"),
+    predicate: Optional[str] = Query(default=None, description="Optional predicate filter"),
+    object_id: Optional[str] = Query(default=None, description="Optional object entity ID filter"),
+    repo: BaseGraphRepository = Depends(get_repository),
+):
+    """Lists all claims in the knowledge graph with optional filters."""
+    return repo.list_claims(
+        subject_id=subject_id if isinstance(subject_id, str) else None,
+        predicate=predicate if isinstance(predicate, str) else None,
+        object_id=object_id if isinstance(object_id, str) else None,
+    )
+
+
+# 10b. GET /api/v1/claims/{id}
 @router.get("/claims/{claim_id}", response_model=Claim)
 def get_claim(claim_id: str, repo: BaseGraphRepository = Depends(get_repository)):
     """Retrieves a claim node by its deterministic fingerprint ID."""
@@ -492,7 +521,20 @@ def get_claim(claim_id: str, repo: BaseGraphRepository = Depends(get_repository)
     return claim
 
 
-# 11. GET /api/v1/claims/{id}/evidence
+# 11. GET /api/v1/evidence
+@router.get("/evidence", response_model=List[Evidence])
+def list_evidence(repo: BaseGraphRepository = Depends(get_repository)):
+    """Lists all evidence records grounding claims in the active repository."""
+    if hasattr(repo, "evidence") and isinstance(getattr(repo, "evidence"), dict):
+        return list(getattr(repo, "evidence").values())
+    seen: Dict[str, Evidence] = {}
+    for clm in repo.list_claims():
+        for ev in repo.get_evidence_for_claim(clm.id):
+            seen[ev.id] = ev
+    return list(seen.values())
+
+
+# 11b. GET /api/v1/claims/{id}/evidence
 @router.get("/claims/{claim_id}/evidence", response_model=List[Evidence])
 def get_claim_evidence(claim_id: str, repo: BaseGraphRepository = Depends(get_repository)):
     """Retrieves all supporting evidence records for a given claim."""
@@ -932,4 +974,35 @@ def get_evaluation_summary():
         "summaries": system_summaries,
         "incomplete_experiments": incomplete_experiments,
         "infrastructure_failures": infrastructure_failures,
+    }
+
+
+# 17. Workspace Switching & Demo Management Endpoints
+@router.post("/workspace/load-demo")
+def load_demo_workspace(repo: BaseGraphRepository = Depends(get_repository)):
+    """Populates the active repository with the synthetic demonstration knowledge corpus."""
+    from scripts.seed_graph import seed_database
+
+    full_graph = seed_database(clear_existing=True, repo=repo)
+    stats = full_graph.get("stats", {})
+    return {
+        "status": "loaded",
+        "workspace_mode": "demo_synthetic",
+        "is_seeded_demo": True,
+        "graph_revision": repo.get_revisions().global_revision,
+        "stats": stats,
+    }
+
+
+@router.post("/workspace/clear")
+def clear_workspace(repo: BaseGraphRepository = Depends(get_repository)):
+    """Clears the active repository into an empty research workspace ready for user uploads."""
+    repo.clear()
+    stats = repo.get_full_graph().get("stats", {})
+    return {
+        "status": "cleared",
+        "workspace_mode": "clean",
+        "is_seeded_demo": False,
+        "graph_revision": repo.get_revisions().global_revision,
+        "stats": stats,
     }
