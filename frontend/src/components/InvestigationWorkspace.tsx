@@ -812,9 +812,9 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
   // Execute Guided Builder Structured Plan inside active thread
   const executeGuidedPlanInThread = useCallback(
-    async (plan: StructuredQueryPlan, readableQuestion: string) => {
-      if (!activeThread) return;
-      const targetThreadId = activeThread.id;
+    async (plan: StructuredQueryPlan, readableQuestion: string, overrideThreadId?: string) => {
+      if (!activeThread && !overrideThreadId) return;
+      const targetThreadId = overrideThreadId || activeThread!.id;
 
       // Sync source/temporal choices into active thread context so future turns remain consistent
       const nextCtxPatch: Partial<ThreadContextState> = {
@@ -855,7 +855,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             queryType: 'structured',
             graphRevisionAtRun: graphRevision,
             workspaceId: activeWorkspaceId,
-            contextApplied: { ...activeThread.context, ...nextCtxPatch },
+            contextApplied: { ...(activeThread?.context || { previousEntityIds: [], previousAnswerEntityIds: [], sourceDocumentIds: [], excludedDocumentIds: [] }), ...nextCtxPatch },
           },
           pendingMsg,
         ],
@@ -981,6 +981,38 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           workspaceId: activeWorkspaceId,
         },
       ]);
+      return;
+    }
+
+    if (launch.discoveryContext) {
+      const dc = launch.discoveryContext;
+      const targetEnt = dc.targetEntityId
+        ? effectiveEntities.find((e) => e.id === dc.targetEntityId)
+        : undefined;
+      const fresh = createThread({
+        title: `Discovery: ${dc.discoveryTitle.slice(0, 44)}`,
+        branchedFromEntityName: dc.targetEntityName || targetEnt?.canonical_name || null,
+        initialContext: {
+          focusedEntityId: targetEnt?.id || dc.targetEntityId || null,
+          focusedEntityName: dc.targetEntityName || targetEnt?.canonical_name || null,
+          previousQuestion: launch.question,
+          sourceDocumentIds: dc.sourceDocumentIds || [],
+        },
+      });
+      if (dc.structuredPlan) {
+        void executeGuidedPlanInThread(dc.structuredPlan, launch.question, fresh.id);
+      } else if (launch.autoExecute && launch.question.trim()) {
+        void executeNaturalInThread(launch.question, {
+          targetThreadId: fresh.id,
+          overrideContext: {
+            focusedEntityId: targetEnt?.id || dc.targetEntityId || null,
+            focusedEntityName: dc.targetEntityName || targetEnt?.canonical_name || null,
+            sourceDocumentIds: dc.sourceDocumentIds || [],
+          },
+        });
+      } else {
+        setComposerQuestion(launch.question);
+      }
       return;
     }
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Aperture,
@@ -16,6 +16,8 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
+import { DiscoveryRecord } from '../types';
+import { api } from '../services/api';
 import { useNoesis } from '../context/NoesisContext';
 import { EntityChip } from './EntityChip';
 import { getFriendlyStatus } from '../utils/statusLabels';
@@ -49,8 +51,28 @@ export const HomePage: React.FC = () => {
   } = useNoesis();
 
   const [questionDraft, setQuestionDraft] = useState<string>('');
+  const [recentDiscoveries, setRecentDiscoveries] = useState<DiscoveryRecord[]>([]);
   const llmOnline = Boolean(backendOnline && llmStatus?.available);
   const currentRevision = health?.graph_revision || '';
+
+  useEffect(() => {
+    if (!backendOnline || (entities.length === 0 && claims.length === 0)) {
+      setRecentDiscoveries([]);
+      return;
+    }
+    let mounted = true;
+    api
+      .getDiscoveries({ limit: 4 })
+      .then((res) => {
+        if (mounted) setRecentDiscoveries(res.discoveries || []);
+      })
+      .catch(() => {
+        if (mounted) setRecentDiscoveries([]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [backendOnline, entities.length, claims.length, currentRevision]);
 
   const docCount = health?.total_documents ?? documents.length;
   const entCount = health?.total_entities ?? entities.length;
@@ -348,8 +370,95 @@ export const HomePage: React.FC = () => {
 
         {/* Primary Intelligence & Activity Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left 7 Cols: Suggested Investigations + Recent Investigations */}
+          {/* Left 7 Cols: Proactive Discoveries + Suggested Investigations + Recent Investigations */}
           <div className="lg:col-span-7 space-y-6">
+            {/* Compact Proactive Discoveries Preview */}
+            <section
+              aria-label="Proactive Discoveries"
+              data-testid="home-proactive-discoveries"
+              className="rounded-xl border border-[#343430] bg-[#1B1B19] p-5 space-y-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#D97757]" />
+                  <h3 className="text-[14.5px] font-medium text-[#F0EEE6]">
+                    Proactive Discoveries
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('discoveries')}
+                  className="text-[12px] text-[#D97757] hover:underline"
+                >
+                  Open Discoveries →
+                </button>
+              </div>
+
+              {recentDiscoveries.length === 0 ? (
+                <p className="text-[12.5px] text-[#7E7C75]">
+                  {backendOnline
+                    ? 'Ingest documents to surface indirect relationships, conflicts, bridge entities, and single-source dependencies.'
+                    : 'Connect to the backend API to compute deterministic graph discoveries.'}
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {recentDiscoveries.slice(0, 3).map((disc) => (
+                    <div
+                      key={disc.discovery_id}
+                      className="p-3.5 rounded-lg border border-[#343430] bg-[#242422] space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono">
+                        <span className="px-2 py-0.5 rounded bg-[#141413] border border-[#343430] text-[#D97757] uppercase">
+                          {disc.discovery_type.replace(/_/g, ' ')}
+                        </span>
+                        <span className="text-[#7E7C75]">
+                          {disc.source_document_ids.length} source(s)
+                        </span>
+                      </div>
+                      <div className="text-[13.5px] font-medium text-[#F0EEE6]">{disc.title}</div>
+                      <p className="text-[12px] text-[#A6A59F] line-clamp-2">{disc.description}</p>
+                      <div className="flex flex-wrap items-center gap-2 pt-1 text-[11.5px]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const invAct = disc.supported_actions.find((a) => a.action_id === 'investigate');
+                            launchInvestigation(
+                              invAct?.question || `What is known about ${disc.entities_summary[0]?.canonical_name || disc.title}?`,
+                              {
+                                autoExecute: true,
+                                discoveryContext: {
+                                  discoveryId: disc.discovery_id,
+                                  discoveryTitle: disc.title,
+                                  structuredPlan: invAct?.structured_plan || null,
+                                  claimIds: disc.claim_ids,
+                                  sourceDocumentIds: disc.source_document_ids,
+                                  targetEntityId: invAct?.target_entity_id || disc.entity_ids[disc.entity_ids.length - 1],
+                                  targetEntityName: invAct?.target_entity_name || undefined,
+                                  pathsDetail: disc.reasoning_paths,
+                                },
+                              }
+                            );
+                          }}
+                          className="px-2.5 py-1 rounded bg-[#D97757]/15 border border-[#D97757]/40 text-[#D97757] hover:bg-[#D97757]/25 font-medium"
+                        >
+                          Investigate
+                        </button>
+                        {disc.claim_ids[0] && (
+                          <button
+                            type="button"
+                            onClick={() => void inspectClaimById(disc.claim_ids[0])}
+                            className="px-2.5 py-1 rounded bg-[#141413] border border-[#343430] text-[#F0EEE6] hover:border-[#D97757]/50"
+                          >
+                            Inspect evidence
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
             {/* Suggested Investigations (from real graph edges only) */}
             <section className="rounded-xl border border-[#343430] bg-[#1B1B19] p-5 space-y-4">
               <div className="flex items-center justify-between">
