@@ -29,6 +29,7 @@ interface ContextualInspectorProps {
   groundedAnswer: GroundedAnswer | null;
   structuredResult: ReasoningResult | null;
   activePlan: StructuredQueryPlan | null;
+  questionText?: string;
   connectedEntities: Array<{
     entity: Entity;
     predicate: string;
@@ -59,6 +60,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
   groundedAnswer,
   structuredResult,
   activePlan,
+  questionText,
   connectedEntities,
   onSelectEntity,
   onSelectClaim,
@@ -508,10 +510,19 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                     challengeInStressLab({
                       id: `stress_${Date.now()}`,
                       title: `Challenge: ${firstTargetEntity.canonical_name}`,
-                      question: groundedAnswer?.answer || firstTargetEntity.canonical_name,
+                      question: questionText || groundedAnswer?.resolved_question || groundedAnswer?.answer || firstTargetEntity.canonical_name,
                       plan: activePlan,
                       targetEntityId: firstTargetEntity.id,
                       targetName: firstTargetEntity.canonical_name,
+                      sourceDocumentIds: activePlan.source_document_ids || [],
+                      excludedDocumentIds: activePlan.excluded_document_ids || [],
+                      temporalConstraint: activePlan.temporal_constraint || null,
+                      supportingQuotes: groundedAnswer?.supporting_quotes || [],
+                      pathsSummary: (groundedAnswer?.paths_detail || []).map((p) =>
+                        p.segments
+                          .map((s) => `${s.from_entity_name} —${s.predicate}→ ${s.to_entity_name}`)
+                          .join(' | ')
+                      ),
                     })
                   }
                   className="px-2.5 py-1.5 rounded-md bg-[#1B1B19] border border-[#343430] hover:border-[#D97757] text-[12px] text-[#F0EEE6] flex items-center gap-1.5 transition-colors"

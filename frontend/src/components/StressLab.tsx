@@ -87,8 +87,22 @@ export const StressLab: React.FC<StressLabProps> = ({
   ];
 
   const { pendingStressScenario, clearPendingStressScenario } = useNoesis();
-  const [customScenario, setCustomScenario] = useState<(typeof testScenarios)[0] | null>(null);
-  const [selectedScenario, setSelectedScenario] = useState(testScenarios[0]);
+  const [customScenario, setCustomScenario] = useState<
+    ((typeof testScenarios)[0] & {
+      initialExcludedDocs?: string[];
+      sourceDocumentIds?: string[];
+      temporalConstraint?: string | null;
+      pathsSummary?: string[];
+    }) | null
+  >(null);
+  const [selectedScenario, setSelectedScenario] = useState<
+    (typeof testScenarios)[0] & {
+      initialExcludedDocs?: string[];
+      sourceDocumentIds?: string[];
+      temporalConstraint?: string | null;
+      pathsSummary?: string[];
+    }
+  >(testScenarios[0]);
   const [baselineResult, setBaselineResult] = useState<ReasoningResult | null>(null);
   const [ablatedResult, setAblatedResult] = useState<ReasoningResult | null>(null);
   const [ablationReport, setAblationReport] = useState<AblationReport | null>(null);
@@ -98,9 +112,17 @@ export const StressLab: React.FC<StressLabProps> = ({
   const availableScenarios = customScenario ? [customScenario, ...testScenarios] : testScenarios;
 
   // Initialize scenario
-  const initScenario = async (sc: typeof testScenarios[0]) => {
+  const initScenario = async (
+    sc: (typeof testScenarios)[0] & {
+      initialExcludedDocs?: string[];
+      sourceDocumentIds?: string[];
+      temporalConstraint?: string | null;
+      pathsSummary?: string[];
+    }
+  ) => {
     setSelectedScenario(sc);
-    setExcludedDocs([]);
+    const initialExcluded = sc.initialExcludedDocs || sc.plan.excluded_document_ids || [];
+    setExcludedDocs(initialExcluded);
     setLoading(true);
     try {
       const [baseRes, report] = await Promise.all([
@@ -129,6 +151,10 @@ export const StressLab: React.FC<StressLabProps> = ({
         plan: pendingStressScenario.plan,
         targetId: pendingStressScenario.targetEntityId,
         targetName: pendingStressScenario.targetName,
+        initialExcludedDocs: pendingStressScenario.excludedDocumentIds,
+        sourceDocumentIds: pendingStressScenario.sourceDocumentIds,
+        temporalConstraint: pendingStressScenario.temporalConstraint,
+        pathsSummary: pendingStressScenario.pathsSummary,
       };
       setCustomScenario(custom);
       clearPendingStressScenario();
@@ -386,8 +412,25 @@ export const StressLab: React.FC<StressLabProps> = ({
               <p className="text-sm text-slate-200 font-sans font-medium">
                 {selectedScenario.question}
               </p>
-              <div className="text-xs text-graphite-400 pt-2 font-mono">
-                Candidate Entity: <strong className="text-white">{selectedScenario.targetName}</strong>
+              <div className="text-xs text-graphite-400 pt-2 font-mono space-y-1">
+                <div>
+                  Candidate Entity: <strong className="text-white">{selectedScenario.targetName}</strong>
+                </div>
+                {(selectedScenario.temporalConstraint ||
+                  (selectedScenario.sourceDocumentIds && selectedScenario.sourceDocumentIds.length > 0)) && (
+                  <div className="flex flex-wrap gap-2 text-[11px] pt-1">
+                    {selectedScenario.temporalConstraint && (
+                      <span className="px-2 py-0.5 rounded bg-graphite-850 border border-graphite-700 text-cyan-300">
+                        Temporal scope: {selectedScenario.temporalConstraint}
+                      </span>
+                    )}
+                    {selectedScenario.sourceDocumentIds && selectedScenario.sourceDocumentIds.length > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-graphite-850 border border-graphite-700 text-emerald-300">
+                        Restricted sources: {selectedScenario.sourceDocumentIds.join(', ')}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
