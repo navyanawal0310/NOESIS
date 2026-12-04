@@ -1,7 +1,10 @@
 """Dependency Injection Providers for NOESIS FastAPI Backend."""
 
+from typing import Dict
+
 from fastapi import Depends
 
+from backend.app.discovery.engine import DeterministicDiscoveryEngine
 from backend.app.extraction.pipeline import EvidenceConstrainedExtractor
 from backend.app.graph.base import BaseGraphRepository
 from backend.app.graph.factory import get_graph_repository
@@ -58,3 +61,21 @@ def get_extractor(
 ) -> EvidenceConstrainedExtractor:
     """Provides an EvidenceConstrainedExtractor configured with repo and local LLM."""
     return EvidenceConstrainedExtractor(llm_provider=llm, repository=repo)
+
+
+_DISCOVERY_ENGINES_BY_REPO: Dict[int, DeterministicDiscoveryEngine] = {}
+
+
+def get_discovery_engine(
+    repo: BaseGraphRepository = Depends(get_repository),
+) -> DeterministicDiscoveryEngine:
+    """Provides a revision-cached DeterministicDiscoveryEngine bound to the active repository."""
+    key = id(repo)
+    engine = _DISCOVERY_ENGINES_BY_REPO.get(key)
+    if engine is None:
+        engine = DeterministicDiscoveryEngine(
+            repository=repo,
+            reasoning_engine=BoundedReasoningEngine(repository=repo),
+        )
+        _DISCOVERY_ENGINES_BY_REPO[key] = engine
+    return engine

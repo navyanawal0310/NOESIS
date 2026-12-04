@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.api.deps import (
     get_answer_generator,
+    get_discovery_engine,
     get_extractor,
     get_gap_detector,
     get_llm,
@@ -19,6 +20,8 @@ from backend.app.api.deps import (
     get_repository,
 )
 from backend.app.config import settings
+from backend.app.discovery.engine import DeterministicDiscoveryEngine
+from backend.app.discovery.models import DiscoveriesResponse, DiscoveryType
 from backend.app.evidence.contradictions import evaluate_claim_pair_conflict
 from backend.app.extraction.pipeline import EvidenceConstrainedExtractor
 from backend.app.graph.base import BaseGraphRepository
@@ -1073,4 +1076,114 @@ def clear_workspace(repo: BaseGraphRepository = Depends(get_repository)):
         "is_seeded_demo": False,
         "graph_revision": repo.get_revisions().global_revision,
         "stats": stats,
+    }
+
+
+# 18. Proactive Graph Discovery Endpoints
+@router.get("/discoveries", response_model=DiscoveriesResponse)
+def list_discoveries(
+    category: Optional[str] = Query(default=None, description="Comma-separated discovery categories"),
+    discovery_type: Optional[DiscoveryType] = Query(default=None),
+    entity_id: Optional[str] = Query(default=None, description="Optional entity focus filter"),
+    sort_by: str = Query(default="relevance", pattern="^(relevance|type|recency)$"),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Lists deterministic, revision-consistent proactive discoveries from the indexed graph."""
+    cats = [c.strip() for c in category.split(",") if c.strip()] if category else None
+    types = [discovery_type] if discovery_type else None
+    return engine.discover(
+        entity_id=entity_id,
+        categories=cats,
+        discovery_types=types,
+        sort_by=sort_by,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.post("/discoveries/refresh", response_model=DiscoveriesResponse)
+def refresh_discoveries(
+    entity_id: Optional[str] = Query(default=None),
+    sort_by: str = Query(default="relevance", pattern="^(relevance|type|recency)$"),
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Invalidates cached discovery results and recomputes directly from current graph state."""
+    return engine.discover(
+        entity_id=entity_id,
+        sort_by=sort_by,
+        limit=50,
+        force_refresh=True,
+    )
+
+
+@router.get("/discoveries/communities")
+def list_knowledge_communities(
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Returns deterministic label-propagation communities detected in the indexed graph."""
+    resp = engine.discover(limit=1)
+    return {
+        "communities": resp.communities,
+        "total_communities": len(resp.communities),
+        "graph_revision": resp.graph_revision,
+        "is_demo_data": resp.is_demo_data,
+        "analysis_complete": resp.analysis_complete,
+    }
+
+
+@router.get("/discoveries/{discovery_id}")
+def get_discovery_detail(
+    discovery_id: str,
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Retrieves full metadata, claims, and verified evidence records for a single discovery."""
+    resp = engine.discover(limit=None)
+    match = next((d for d in resp.discoveries if d.discovery_id == discovery_id), None)
+    if match is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Discovery '{discovery_id}' was not found in active graph revision {resp.graph_revision}.",
+        )
+    repo = engine.repo
+    claims = [c for cid in match.claim_ids if (c := repo.get_claim(cid)) is not None]
+    evidence_items = [ev for eid in match.evidence_ids if (ev := repo.get_evidence(eid)) is not None]
+    return {
+        "discovery": match,
+        "claims": claims,
+        "evidence": evidence_items,
+        "graph_revision": resp.graph_revision,
+    }
+
+
+@router.get("/discoveries/{discovery_id}/evidence")
+def get_discovery_evidence(
+    discovery_id: str,
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Returns supporting/opposing evidence records and source documents bound to a discovery."""
+    resp = engine.discover(limit=None)
+    match = next((d for d in resp.discoveries if d.discovery_id == discovery_id), None)
+    if match is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Discovery '{discovery_id}' was not found in active graph revision {resp.graph_revision}.",
+        )
+    repo = engine.repo
+    all_evs = [ev for eid in match.evidence_ids if (ev := repo.get_evidence(eid)) is not None]
+    opp_set = set(match.opposing_document_ids)
+    supporting = [ev for ev in all_evs if ev.document_id not in opp_set]
+    opposing = [ev for ev in all_evs if ev.document_id in opp_set]
+    doc_ids = sorted(set(match.source_document_ids) | opp_set)
+    documents = [d for did in doc_ids if (d := repo.get_document(did)) is not None]
+    return {
+        "discovery_id": discovery_id,
+        "supporting_evidence": supporting,
+        "opposing_evidence": opposing,
+        "documents": [
+            {"id": d.id, "title": d.title, "source_type": d.source_type, "publication_date": d.publication_date}
+            for d in documents
+        ],
+        "graph_revision": resp.graph_revision,
     }
