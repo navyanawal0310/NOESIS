@@ -1032,19 +1032,19 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
   const handleCompareFromMessage = (msg: InvestigationMessage) => {
     if (!activeThread) return;
     const saved = savedFindings.find((f) => f.messageId === msg.id) || saveFinding(activeThread, msg);
-    setCompareSelectedIds((prev) => {
-      const next = prev.includes(saved.id) ? prev : [...prev, saved.id].slice(-2);
-      if (next.length === 2) {
-        setCompareModalOpen(true);
-      } else {
-        pushNotification({
-          title: 'Select a second finding to compare',
-          message: 'Bookmark or click Compare on another message or choose from the Saved tab.',
-          tone: 'info',
-        });
-      }
-      return next;
-    });
+    const next = compareSelectedIds.includes(saved.id)
+      ? compareSelectedIds
+      : [...compareSelectedIds, saved.id].slice(-2);
+    setCompareSelectedIds(next);
+    if (next.length === 2) {
+      setCompareModalOpen(true);
+    } else {
+      pushNotification({
+        title: 'Select a second finding to compare',
+        message: 'Bookmark or click Compare on another message or choose from the Saved tab.',
+        tone: 'info',
+      });
+    }
   };
 
   const handleBranchFromMessage = (msg: InvestigationMessage, entityName?: string) => {
@@ -1422,6 +1422,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                   llmStatus={llmStatus || null}
                   entities={effectiveEntities}
                   documents={documents}
+                  totalSourcesCount={health?.total_documents}
                   threadContext={
                     activeThread?.context || {
                       previousEntityIds: [],
@@ -1466,77 +1467,79 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 }}
               />
 
-              {/* Canvas Top-Left Controls */}
-              <div className="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-auto">
-                <div className="flex items-center p-0.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] backdrop-blur-md">
-                  <button
-                    type="button"
-                    onClick={() => setGraphMode('graph')}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium ${
-                      graphMode === 'graph' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
-                    }`}
-                  >
-                    <Network className="w-3 h-3 text-[#D97757]" />
-                    <span>Semantic</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setGraphMode('evidence')}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium ${
-                      graphMode === 'evidence' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
-                    }`}
-                  >
-                    <Layers className="w-3 h-3" />
-                    <span>Evidence</span>
-                  </button>
+              {/* Canvas Top Controls (single collision-free flex header) */}
+              <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
+                <div className="flex items-center gap-2 pointer-events-auto min-w-0">
+                  <div className="flex items-center p-0.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] backdrop-blur-md">
+                    <button
+                      type="button"
+                      onClick={() => setGraphMode('graph')}
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium ${
+                        graphMode === 'graph' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
+                      }`}
+                    >
+                      <Network className="w-3 h-3 text-[#D97757]" />
+                      <span>Semantic</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGraphMode('evidence')}
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium ${
+                        graphMode === 'evidence' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
+                      }`}
+                    >
+                      <Layers className="w-3 h-3" />
+                      <span>Evidence</span>
+                    </button>
+                  </div>
+
+                  <div className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1B1B19]/90 border border-[#343430] text-[10.5px] font-mono text-[#A6A59F]">
+                    <span className="text-[#D97757] capitalize">{semanticDensity}</span>
+                  </div>
                 </div>
 
-                <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1B1B19]/90 border border-[#343430] text-[10.5px] font-mono text-[#A6A59F]">
-                  <span className="text-[#D97757] capitalize">{semanticDensity}</span>
-                </div>
-              </div>
+                {/* Camera & Fullscreen Controls */}
+                <div className="flex items-center gap-1.5 pointer-events-auto flex-shrink-0">
+                  <div className="flex items-center p-0.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] backdrop-blur-md text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCameraMode('auto');
+                        cameraRef.current.fitGraph(45);
+                      }}
+                      className={`px-2 py-1 rounded-md ${
+                        cameraMode === 'auto' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
+                      }`}
+                    >
+                      Fit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCameraMode('focus')}
+                      className={`px-2 py-1 rounded-md ${
+                        cameraMode === 'focus' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
+                      }`}
+                    >
+                      Focus
+                    </button>
+                  </div>
 
-              {/* Canvas Top-Right Camera Controls */}
-              <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 pointer-events-auto">
-                <div className="flex items-center p-0.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] backdrop-blur-md text-[11px]">
                   <button
                     type="button"
                     onClick={() => {
-                      setCameraMode('auto');
-                      cameraRef.current.fitGraph(45);
+                      if (!canvasRef.current) return;
+                      if (!document.fullscreenElement) {
+                        canvasRef.current.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
+                      } else {
+                        document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+                      }
                     }}
-                    className={`px-2 py-1 rounded-md ${
-                      cameraMode === 'auto' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
-                    }`}
+                    className="p-1.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] text-[#A6A59F] hover:text-[#F0EEE6]"
+                    title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                   >
-                    Fit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCameraMode('focus')}
-                    className={`px-2 py-1 rounded-md ${
-                      cameraMode === 'focus' ? 'bg-[#242422] text-[#F0EEE6]' : 'text-[#A6A59F]'
-                    }`}
-                  >
-                    Focus
+                    {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!canvasRef.current) return;
-                    if (!document.fullscreenElement) {
-                      canvasRef.current.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
-                    } else {
-                      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
-                    }
-                  }}
-                  className="p-1.5 rounded-lg bg-[#1B1B19]/90 border border-[#343430] text-[#A6A59F] hover:text-[#F0EEE6]"
-                  title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-                >
-                  {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                </button>
               </div>
 
               {/* Bottom-Left Zoom */}

@@ -111,6 +111,7 @@ export interface ReasoningResult {
   confidence: number;
   robustness_score?: number;
   critical_documents: string[];
+  paths_truncated_count?: number;
   explanation: string;
 }
 

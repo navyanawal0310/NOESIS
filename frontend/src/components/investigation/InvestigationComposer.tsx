@@ -32,6 +32,7 @@ interface InvestigationComposerProps {
   llmStatus: LLMStatus | null;
   entities: Entity[];
   documents: NoesisDocument[];
+  totalSourcesCount?: number;
   threadContext: ThreadContextState;
   onUpdateThreadContext: (patch: Partial<ThreadContextState>) => void;
   onOpenGuidedBuilder: () => void;
@@ -72,6 +73,7 @@ export const InvestigationComposer: React.FC<InvestigationComposerProps> = ({
   llmStatus,
   entities,
   documents,
+  totalSourcesCount,
   threadContext,
   onUpdateThreadContext,
   onOpenGuidedBuilder,
@@ -261,7 +263,7 @@ export const InvestigationComposer: React.FC<InvestigationComposerProps> = ({
                 ? `${threadContext.sourceDocumentIds.length} selected source${
                     threadContext.sourceDocumentIds.length > 1 ? 's' : ''
                   }`
-                : `All ${documents.length} sources`}
+                : `All ${documents.length || totalSourcesCount || 0} sources`}
             </span>
           </button>
 
