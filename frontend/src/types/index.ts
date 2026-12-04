@@ -69,11 +69,14 @@ export interface StructuredQueryPlan {
   start_entity: string;
   steps: TraversalStep[];
   return_type?: EntityType;
+  target_entity_id?: string | null;
   predicate_filter?: string;
   max_hops: number;
+  source_document_ids?: string[];
   excluded_document_ids?: string[];
   temporal_constraint?: string;
   unsupported_constraints?: string[];
+  intent?: string;
 }
 
 export interface PathSegment {
@@ -193,6 +196,64 @@ export interface KnowledgeGap {
   diagnostic_message: string;
 }
 
+export interface ReasoningPathSegmentDetail {
+  from_entity_id: string;
+  from_entity_name: string;
+  from_entity_type: EntityType | string;
+  claim_id: string;
+  predicate: string;
+  polarity: Polarity | string;
+  temporal_scope?: string | null;
+  to_entity_id: string;
+  to_entity_name: string;
+  to_entity_type: EntityType | string;
+  direction: string;
+  segment_confidence: number;
+  is_disputed: boolean;
+  evidence_ids: string[];
+  evidence_quotes: string[];
+  document_ids: string[];
+}
+
+export interface ReasoningPathDetail {
+  path_index: number;
+  terminal_entity_id: string;
+  terminal_entity_name: string;
+  hop_count: number;
+  path_confidence: number;
+  supporting_document_ids: string[];
+  segments: ReasoningPathSegmentDetail[];
+}
+
+export interface ConversationContextInput {
+  focused_entity_id?: string | null;
+  focused_entity_name?: string | null;
+  previous_entity_ids?: string[];
+  previous_answer_entity_ids?: string[];
+  previous_question?: string | null;
+  source_document_ids?: string[];
+  excluded_document_ids?: string[];
+  temporal_constraint?: string | null;
+}
+
+export interface ConversationResolutionMeta {
+  original_question: string;
+  resolved_question: string;
+  used_context: boolean;
+  resolved_references: Array<{
+    phrase: string;
+    entity_id: string;
+    entity_name: string;
+  }>;
+  applied_source_document_ids: string[];
+  applied_excluded_document_ids: string[];
+  applied_temporal_constraint?: string | null;
+  needs_clarification: boolean;
+  clarification_candidates: string[];
+  clarification_reason?: string | null;
+  is_source_verification_followup?: boolean;
+}
+
 export interface GroundedAnswer {
   answer: string;
   status: 'success' | 'insufficient_evidence' | 'contradiction_detected';
@@ -202,6 +263,7 @@ export interface GroundedAnswer {
     entity_resolution_ms?: number;
     llm_planning_ms?: number;
     traversal_ms?: number;
+    serialization_ms?: number;
     total_ms?: number;
     [key: string]: number | undefined;
   };
@@ -219,6 +281,32 @@ export interface GroundedAnswer {
   cache_hit?: boolean;
   llm_calls?: number;
   model_id?: string | null;
+  intent?: string | null;
+  compilation_route?: string | null;
+  cache_status?: string | null;
+  repair_attempted?: boolean;
+  repair_successful?: boolean;
+  plan_validation_status?: string | null;
+  claim_ids?: string[];
+  reasoning_paths?: string[][];
+  inference_mode?: string | null;
+  search_limit_reached?: boolean;
+  clarification_candidates?: string[];
+  claim_support_profiles?: Record<string, any>;
+  path_evidence_profiles?: Array<Record<string, any>>;
+  conflict_propagation?: Record<string, any> | null;
+  source_dependency_summary?: Record<string, any> | null;
+  opposing_quotes?: string[];
+  explanation_limitations?: string[];
+  evidence_analysis_complete?: boolean;
+  template_reuse?: boolean;
+  request_telemetry?: Record<string, any> | null;
+  resolved_question?: string | null;
+  context_resolution?: ConversationResolutionMeta | null;
+  paths_detail?: ReasoningPathDetail[];
+  evidence_records?: Evidence[];
+  opposing_evidence_records?: Evidence[];
+  paths_truncated_count?: number;
 }
 
 export interface DocumentUploadResponse {
@@ -456,4 +544,100 @@ export interface UserPreferences {
   onboardingCompleted: boolean;
   onboardingDismissed: boolean;
   enableDevFeatureFlags: boolean;
+}
+
+export type InvestigationLayoutMode = 'conversation' | 'split' | 'graph';
+
+export type TemporalFilterKind = 'none' | 'year' | 'range' | 'since' | 'before';
+
+export interface ThreadContextState {
+  focusedEntityId?: string | null;
+  focusedEntityName?: string | null;
+  previousEntityIds: string[];
+  previousAnswerEntityIds: string[];
+  previousQuestion?: string | null;
+  sourceDocumentIds: string[];
+  excludedDocumentIds: string[];
+  temporalConstraint?: string | null;
+}
+
+export type InvestigationFailureCode =
+  | 'OLLAMA_OFFLINE'
+  | 'BACKEND_OFFLINE'
+  | 'UNKNOWN_ENTITY'
+  | 'AMBIGUOUS_ENTITY'
+  | 'UNSUPPORTED_CONSTRAINT'
+  | 'INSUFFICIENT_EVIDENCE'
+  | 'CONTRADICTION_DETECTED'
+  | 'EXECUTION_FAILED'
+  | 'ABORTED';
+
+export interface InvestigationFailureInfo {
+  code: InvestigationFailureCode;
+  title: string;
+  description: string;
+  candidates?: string[];
+  missingPredicate?: string;
+  expectedTargetType?: string;
+  terminalEntityName?: string;
+}
+
+export interface InvestigationMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  timestamp: string;
+  question: string;
+  resolvedQuestion?: string | null;
+  queryType: 'natural' | 'structured';
+  answerText?: string;
+  groundedAnswer?: GroundedAnswer | null;
+  structuredResult?: ReasoningResult | null;
+  executedPlan?: StructuredQueryPlan | null;
+  selectedPathIndex?: number;
+  failureState?: InvestigationFailureInfo | null;
+  graphRevisionAtRun: string;
+  workspaceId: WorkspaceId;
+  contextApplied?: ThreadContextState;
+  isLoading?: boolean;
+  loadingStage?: string;
+}
+
+export interface InvestigationThread {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  workspaceId: WorkspaceId;
+  graphRevisionAtLastRun: string;
+  parentThreadId?: string | null;
+  parentMessageId?: string | null;
+  branchedFromEntityName?: string | null;
+  context: ThreadContextState;
+  messages: InvestigationMessage[];
+}
+
+export interface SavedFinding {
+  id: string;
+  title: string;
+  threadId: string;
+  messageId: string;
+  createdAt: string;
+  workspaceId: WorkspaceId;
+  graphRevisionAtSave: string;
+  question: string;
+  resolvedQuestion?: string | null;
+  answerSummary: string;
+  status: string;
+  statusCode?: string;
+  confidence: number;
+  hopCount: number;
+  hasContradictions: boolean;
+  terminalEntities: string[];
+  supportingDocumentIds: string[];
+  opposingDocumentIds: string[];
+  excludedDocumentIds: string[];
+  temporalConstraint?: string | null;
+  executedPlan?: StructuredQueryPlan | null;
+  pathsDetail: ReasoningPathDetail[];
+  evidenceIds: string[];
 }

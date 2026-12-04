@@ -3,6 +3,7 @@ import {
   BenchmarkOverview,
   Claim,
   ContradictionPair,
+  ConversationContextInput,
   Document,
   DocumentStatusResponse,
   DocumentUploadResponse,
@@ -27,6 +28,17 @@ export class ApiOfflineError extends Error {
   constructor(message: string = 'NOESIS backend service is unreachable.') {
     super(message);
     this.name = 'ApiOfflineError';
+  }
+}
+
+export class ApiHttpError extends Error {
+  status: number;
+  detail: string;
+  constructor(status: number, detail: string) {
+    super(detail);
+    this.name = 'ApiHttpError';
+    this.status = status;
+    this.detail = detail;
   }
 }
 
@@ -229,14 +241,26 @@ export const api = {
     return [];
   },
 
-  async executeQuery(plan: StructuredQueryPlan): Promise<ReasoningResult> {
-    const res = await fetch(`${API_BASE}/query/structured`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(plan),
-    });
+  async executeQuery(
+    plan: StructuredQueryPlan,
+    options?: { signal?: AbortSignal }
+  ): Promise<ReasoningResult> {
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}/query/structured`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(plan),
+        signal: options?.signal,
+      });
+    } catch (err: any) {
+      if (err?.name === 'AbortError') throw err;
+      throw new ApiOfflineError(
+        'Cannot execute structured reasoning query because the NOESIS backend API is unreachable.'
+      );
+    }
     if (!res.ok) {
-      throw new Error(await parseErrorDetail(res, 'Structured query execution failed'));
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Structured query execution failed'));
     }
     return res.json();
   },
@@ -244,7 +268,12 @@ export const api = {
   async executeNaturalQuery(
     question: string,
     maxHops: number = 3,
-    useLlmSynthesis: boolean = false
+    useLlmSynthesis: boolean = false,
+    options?: {
+      context?: ConversationContextInput | null;
+      signal?: AbortSignal;
+      allowDeterministicWhenOffline?: boolean;
+    }
   ): Promise<GroundedAnswer> {
     let res: Response;
     try {
@@ -255,16 +284,20 @@ export const api = {
           question,
           max_hops: maxHops,
           use_llm_synthesis: useLlmSynthesis,
+          context: options?.context ?? undefined,
+          allow_deterministic_when_offline: options?.allowDeterministicWhenOffline ?? true,
         }),
+        signal: options?.signal,
       });
-    } catch {
+    } catch (err: any) {
+      if (err?.name === 'AbortError') throw err;
       throw new ApiOfflineError(
         'Cannot execute natural-language investigation because the NOESIS backend API is unreachable.'
       );
     }
 
     if (!res.ok) {
-      throw new Error(await parseErrorDetail(res, 'Natural language investigation failed'));
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Natural language investigation failed'));
     }
     return res.json();
   },
