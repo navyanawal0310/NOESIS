@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.api.deps import (
     get_answer_generator,
+    get_atlas_service,
     get_discovery_engine,
     get_extractor,
     get_gap_detector,
@@ -19,6 +20,16 @@ from backend.app.api.deps import (
     get_reasoning_engine,
     get_repository,
 )
+from backend.app.atlas.models import (
+    AtlasPathResponse,
+    EntityComparisonResponse,
+    EntityProfileResponse,
+    EvidenceCoverageResponse,
+    EvolutionResponse,
+    MatrixResponse,
+    TimelineResponse,
+)
+from backend.app.atlas.service import AtlasAnalyticsService
 from backend.app.config import settings
 from backend.app.discovery.engine import DeterministicDiscoveryEngine
 from backend.app.discovery.models import DiscoveriesResponse, DiscoveryType
@@ -1186,4 +1197,141 @@ def get_discovery_evidence(
             for d in documents
         ],
         "graph_revision": resp.graph_revision,
+    }
+
+
+# 19. Knowledge Atlas 2.0 & Intelligence Timeline Endpoints
+@router.get("/atlas/entities/{entity_id}/profile", response_model=EntityProfileResponse)
+def get_atlas_entity_profile(
+    entity_id: str,
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns a comprehensive, provenance-backed entity intelligence profile."""
+    profile = svc.get_entity_profile(entity_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail=f"Entity '{entity_id}' not found")
+    return profile
+
+
+@router.get("/atlas/paths", response_model=AtlasPathResponse)
+def find_atlas_paths(
+    start_id: str = Query(..., description="Starting entity ID"),
+    end_id: str = Query(..., description="Target entity ID"),
+    max_hops: int = Query(default=3, ge=1, le=4),
+    require_eligible: bool = Query(default=True),
+    excluded_document_ids: Optional[str] = Query(default=None, description="Comma-separated excluded document IDs"),
+    temporal_constraint: Optional[str] = Query(default=None),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Finds bounded supported and exploratory paths between any two indexed entities."""
+    exc = [x.strip() for x in excluded_document_ids.split(",") if x.strip()] if excluded_document_ids else []
+    res = svc.find_paths(
+        start_id=start_id,
+        end_id=end_id,
+        max_hops=max_hops,
+        require_eligible=require_eligible,
+        excluded_document_ids=exc,
+        temporal_constraint=temporal_constraint,
+    )
+    if res is None:
+        raise HTTPException(status_code=404, detail="One or both entities were not found in the active graph.")
+    return res
+
+
+@router.get("/atlas/compare", response_model=EntityComparisonResponse)
+def compare_atlas_entities(
+    entity_a_id: str = Query(..., description="First entity ID"),
+    entity_b_id: str = Query(..., description="Second entity ID"),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Compares two indexed entities across shared neighbors, sources, temporal scopes, and evidence availability."""
+    res = svc.compare_entities(entity_a_id=entity_a_id, entity_b_id=entity_b_id)
+    if res is None:
+        raise HTTPException(status_code=404, detail="One or both entities were not found.")
+    return res
+
+
+@router.get("/atlas/coverage", response_model=EvidenceCoverageResponse)
+def get_atlas_evidence_coverage(
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns measurable evidence availability categories per entity and claim."""
+    return svc.get_evidence_coverage()
+
+
+@router.get("/atlas/timeline", response_model=TimelineResponse)
+def get_atlas_timeline(
+    year_from: Optional[int] = Query(default=None),
+    year_to: Optional[int] = Query(default=None),
+    include_undated: bool = Query(default=True),
+    predicate: Optional[str] = Query(default=None),
+    document_id: Optional[str] = Query(default=None),
+    entity_id: Optional[str] = Query(default=None),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns chronological events separated cleanly into dated claims, document publications, and undated claims."""
+    return svc.get_timeline_events(
+        year_from=year_from,
+        year_to=year_to,
+        include_undated=include_undated,
+        predicate=predicate,
+        document_id=document_id,
+        entity_id=entity_id,
+    )
+
+
+@router.get("/atlas/matrix", response_model=MatrixResponse)
+def get_atlas_matrix(
+    predicate: Optional[str] = Query(default=None),
+    source_id: Optional[str] = Query(default=None),
+    eligible_only: bool = Query(default=False),
+    max_entities: int = Query(default=24, ge=4, le=60),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns deterministic relationship adjacency matrix across filtered indexed entities."""
+    return svc.get_relationship_matrix(
+        predicate=predicate,
+        source_id=source_id,
+        eligible_only=eligible_only,
+        max_entities=max_entities,
+    )
+
+
+@router.get("/atlas/evolution", response_model=EvolutionResponse)
+def get_atlas_evolution(
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns in-session graph revision snapshots and measured structural deltas."""
+    return svc.get_evolution()
+
+
+# 20. Automated Product Experience Validation Artifacts
+@router.get("/validation/automated")
+def get_automated_product_validation():
+    """Returns persisted automated Playwright product-journey validation results without fabricating participants."""
+    summary_file = Path(__file__).resolve().parents[4] / "evaluation" / "product_validation" / "summary.json"
+    if summary_file.exists():
+        try:
+            with open(summary_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return data
+        except Exception:
+            pass
+    return {
+        "status": "pending_execution",
+        "kind": "automated_simulated_user_journeys",
+        "disclaimer": (
+            "Represents automated Playwright persona scenario executions against live UI and backend, "
+            "not genuine human participant studies or satisfaction surveys."
+        ),
+        "methodology": (
+            "Reusable Playwright user-journey definitions test end-to-end workflows for Students, Researchers, "
+            "Business Analysts, Journalists, Technology Analysts, and First-Time Users, recording actual pass/fail, "
+            "duration, observed DOM outcomes, and visual screenshot evidence."
+        ),
+        "target_journeys": 50,
+        "executed_journeys": 0,
+        "passed_journeys": 0,
+        "failed_journeys": 0,
+        "scenarios": [],
     }

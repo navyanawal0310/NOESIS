@@ -4,6 +4,7 @@ from typing import Dict
 
 from fastapi import Depends
 
+from backend.app.atlas.service import AtlasAnalyticsService
 from backend.app.discovery.engine import DeterministicDiscoveryEngine
 from backend.app.extraction.pipeline import EvidenceConstrainedExtractor
 from backend.app.graph.base import BaseGraphRepository
@@ -64,6 +65,7 @@ def get_extractor(
 
 
 _DISCOVERY_ENGINES_BY_REPO: Dict[int, DeterministicDiscoveryEngine] = {}
+_ATLAS_SERVICES_BY_REPO: Dict[int, AtlasAnalyticsService] = {}
 
 
 def get_discovery_engine(
@@ -79,3 +81,18 @@ def get_discovery_engine(
         )
         _DISCOVERY_ENGINES_BY_REPO[key] = engine
     return engine
+
+
+def get_atlas_service(
+    repo: BaseGraphRepository = Depends(get_repository),
+) -> AtlasAnalyticsService:
+    """Provides a revision-cached AtlasAnalyticsService bound to the active repository."""
+    key = id(repo)
+    svc = _ATLAS_SERVICES_BY_REPO.get(key)
+    if svc is None:
+        svc = AtlasAnalyticsService(
+            repository=repo,
+            discovery_engine=get_discovery_engine(repo),
+        )
+        _ATLAS_SERVICES_BY_REPO[key] = svc
+    return svc
