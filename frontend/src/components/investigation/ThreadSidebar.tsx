@@ -4,6 +4,7 @@ import {
   Bookmark,
   Check,
   Copy,
+  FlaskConical,
   GitBranch,
   GitCompare,
   MessageSquare,
@@ -14,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { InvestigationThread, SavedFinding } from '../../types';
+import { useNoesis } from '../../context/NoesisContext';
 
 interface ThreadSidebarProps {
   threads: InvestigationThread[];
@@ -50,6 +52,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   onOpenCompareModal,
   onCollapse,
 }) => {
+  const { challengeInStressLab } = useNoesis();
   const [sidebarTab, setSidebarTab] = useState<'threads' | 'saved'>('threads');
   const [searchQuery, setSearchQuery] = useState('');
   const [editingThreadId, setEditingThreadId] = useState<string | null>(null);
@@ -374,20 +377,49 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
                       </span>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleCompareFinding(f.id);
-                    }}
-                    className={`px-2 py-0.5 rounded text-[10px] border transition-colors ${
-                      selectedForCompare
-                        ? 'bg-[#D97757] text-[#141413] border-[#D97757] font-medium'
-                        : 'bg-[#1B1B19] text-[#A6A59F] border-[#343430] hover:text-[#F0EEE6]'
-                    }`}
-                  >
-                    {selectedForCompare ? 'Selected' : 'Compare'}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {f.executedPlan && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          challengeInStressLab({
+                            id: `saved_${f.id}`,
+                            title: `Challenge: ${f.title}`,
+                            question: f.resolvedQuestion || f.question,
+                            plan: f.executedPlan!,
+                            targetEntityId: f.executedPlan!.target_entity_id || f.executedPlan!.start_entity,
+                            targetName: f.terminalEntities[0] || f.title,
+                            sourceDocumentIds: f.supportingDocumentIds,
+                            excludedDocumentIds: f.excludedDocumentIds,
+                            temporalConstraint: f.temporalConstraint || null,
+                            evidenceIds: f.evidenceIds,
+                            graphRevision: f.graphRevisionAtSave,
+                            sourceModule: 'saved_finding',
+                          });
+                        }}
+                        className="px-2 py-0.5 rounded text-[10px] border bg-[#1B1B19] text-[#D97757] border-[#343430] hover:border-[#D97757] flex items-center gap-1"
+                        title="Test saved finding in Stress Lab"
+                      >
+                        <FlaskConical className="w-2.5 h-2.5" />
+                        <span>Stress Test</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleCompareFinding(f.id);
+                      }}
+                      className={`px-2 py-0.5 rounded text-[10px] border transition-colors ${
+                        selectedForCompare
+                          ? 'bg-[#D97757] text-[#141413] border-[#D97757] font-medium'
+                          : 'bg-[#1B1B19] text-[#A6A59F] border-[#343430] hover:text-[#F0EEE6]'
+                      }`}
+                    >
+                      {selectedForCompare ? 'Selected' : 'Compare'}
+                    </button>
+                  </div>
                 </div>
               </div>
             );

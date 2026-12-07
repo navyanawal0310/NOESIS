@@ -7,6 +7,7 @@ import {
   Compass,
   ExternalLink,
   FileText,
+  FlaskConical,
   GitBranch,
   Layers,
   Maximize2,
@@ -17,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { useNoesis } from '../../context/NoesisContext';
 import {
   AtlasGraphLens,
   AtlasPathResponse,
@@ -139,6 +141,7 @@ export const AtlasRightInspector: React.FC<AtlasRightInspectorProps> = ({
   savedEntityIds,
   onToggleSaveEntity,
 }) => {
+  const { challengeInStressLab } = useNoesis();
   const [entityProfile, setEntityProfile] = useState<EntityProfileResponse | null>(null);
   const [profileLoading, setProfileLoading] = useState<boolean>(false);
 
@@ -279,17 +282,46 @@ export const AtlasRightInspector: React.FC<AtlasRightInspectorProps> = ({
             </button>
             <button
               onClick={() => {
-                const startName = path.entity_sequence[0]?.canonical_name || pathStartId;
-                const endName =
-                  path.entity_sequence[path.entity_sequence.length - 1]?.canonical_name ||
-                  pathEndId;
-                onNavigateToInvestigation(
-                  `Verify and challenge the connection between ${startName} and ${endName}`
-                );
+                const startEnt = path.entity_sequence[0];
+                const endEnt = path.entity_sequence[path.entity_sequence.length - 1];
+                const startName = startEnt?.canonical_name || pathStartId;
+                const endName = endEnt?.canonical_name || pathEndId;
+                const plan =
+                  path.structured_plan ||
+                  (startEnt && path.segments.length > 0
+                    ? {
+                        start_entity: startEnt.id,
+                        steps: path.segments.map((s) => ({
+                          predicate: s.predicate,
+                          direction: s.direction || 'outgoing',
+                        })),
+                        max_hops: Math.max(1, path.segments.length),
+                        target_entity_id: endEnt?.id,
+                      }
+                    : null);
+                if (plan && endEnt) {
+                  challengeInStressLab({
+                    id: `atlas_path_${Date.now()}`,
+                    title: `Atlas Path: ${startName} → ${endName}`,
+                    question: `How robust is the reasoning path between ${startName} and ${endName}?`,
+                    plan,
+                    targetEntityId: endEnt.id,
+                    targetName: endName,
+                    claimIds: path.segments.map((s) => s.claim_id),
+                    sourceDocumentIds: path.supporting_document_ids,
+                    sourceModule: 'atlas',
+                  });
+                } else {
+                  onNavigateToInvestigation(
+                    `Verify and challenge the connection between ${startName} and ${endName}`
+                  );
+                }
               }}
-              className="py-1.5 px-2 rounded border border-[#343430] hover:border-[#D97757]/50 text-[11px] text-[#B0AEA6] hover:text-[#F0EEE6]"
+              className="py-1.5 px-2 rounded border border-[#343430] hover:border-[#D97757]/50 text-[11px] text-[#B0AEA6] hover:text-[#F0EEE6] flex items-center gap-1"
+              title="Test this path in Stress Lab 2.0"
             >
-              Challenge
+              <FlaskConical className="w-3 h-3 text-[#D97757]" />
+              <span>Stress Test</span>
             </button>
           </div>
         </div>
