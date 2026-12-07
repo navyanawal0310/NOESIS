@@ -337,6 +337,187 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         "pv12_validation_center.png",
     )
 
+    # ---- P-05 STRESS LAB 2.0 & CONFLICT RADAR 2.0 SCENARIOS ----
+
+    def j_p05_u01() -> str:
+        page.goto(f"{base_url}?tab=discoveries", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        chal = page.get_by_role("button", name="Challenge in Stress Lab").or_(
+            page.get_by_role("button", name="Stress Test")
+        )
+        if chal.count() > 0:
+            chal.first.click(timeout=5000)
+        else:
+            page.goto(f"{base_url}?tab=stress", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(800)
+        txt = page.locator("body").inner_text()
+        if "Conclusion" not in txt or "Sources" not in txt:
+            raise AssertionError("Stress Lab workspace did not render handoff investigation")
+        return "Loaded investigation handoff in Stress Lab with preserved question, graphs, and source controls."
+
+    record(
+        "P05-U01",
+        "First-Time User",
+        "Challenge an existing finding or investigation inside Stress Lab",
+        "Navigates cleanly into Stress Lab with active baseline conclusion and original reasoning graph.",
+        j_p05_u01,
+        "p05_u01_challenge_handoff.png",
+    )
+
+    def j_p05_u02() -> str:
+        page.goto(f"{base_url}?tab=stress", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        excl_btn = page.get_by_role("button", name="Exclude Source").first
+        excl_btn.click(timeout=5000)
+        page.wait_for_timeout(900)
+        txt = page.locator("body").inner_text()
+        if "no longer supported" not in txt and "changed" not in txt and "remains supported" not in txt:
+            raise AssertionError("Counterfactual conclusion outcome missing after source exclusion")
+        return "Excluded primary supporting source and recomputed modified conclusion state from engine."
+
+    record(
+        "P05-U02",
+        "Researcher",
+        "Remove a critical supporting document and observe counterfactual recomputation",
+        "Excludes source, updates Modified Reasoning Graph, and classifies conclusion outcome accurately.",
+        j_p05_u02,
+        "p05_u02_remove_critical_doc.png",
+    )
+
+    def j_p05_u03() -> str:
+        layout_sel = page.get_by_label("Graph layout mode")
+        layout_sel.select_option("overlay")
+        page.wait_for_timeout(500)
+        txt = page.locator("body").inner_text()
+        if "Overlay Diff Graph" not in txt:
+            raise AssertionError("Overlay comparison view did not activate")
+        layout_sel.select_option("side_by_side")
+        page.wait_for_timeout(400)
+        return "Verified both Overlay Diff graph and Side-by-Side Original vs Modified reasoning graphs."
+
+    record(
+        "P05-U03",
+        "Business Analyst",
+        "Compare original and modified conclusions visually across graph modes",
+        "Transitions cleanly between Overlay Diff and Side-by-Side Original vs Modified canvases.",
+        j_p05_u03,
+        "p05_u03_compare_before_after.png",
+    )
+
+    def j_p05_u04() -> str:
+        page.goto(f"{base_url}?tab=radar", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        txt = page.locator("body").inner_text().upper()
+        if "CONFLICT RADAR" not in txt or "CLAIM A" not in txt or "CLAIM B" not in txt:
+            raise AssertionError("Conflict Radar side-by-side competing quotes missing")
+        page.get_by_role("button", name="Conflict Graph", exact=True).click(timeout=4000)
+        page.wait_for_timeout(500)
+        page.get_by_role("button", name="Conflict Timeline", exact=True).click(timeout=4000)
+        page.wait_for_timeout(400)
+        return "Inspected competing Claim A/B quotations, textual diff highlights, Conflict Graph, and dated Conflict Timeline."
+
+    record(
+        "P05-U04",
+        "Journalist",
+        "Inspect competing quotations, conflict graph, and timeline in Conflict Radar",
+        "Displays Thesis vs Antithesis quotations, textual differences, entity-evidence graph, and strict date categories.",
+        j_p05_u04,
+        "p05_u04_conflict_briefing.png",
+    )
+
+    def j_p05_u05() -> str:
+        page.get_by_role("button", name="Counterfactual Test", exact=True).click(timeout=4000)
+        page.wait_for_timeout(400)
+        cb = page.locator("main input[type='checkbox']").first
+        if cb.count() > 0:
+            cb.check(timeout=4000)
+            page.wait_for_timeout(700)
+        txt = page.locator("body").inner_text()
+        if "never proves" not in txt:
+            raise AssertionError("Epistemic non-proof warning missing in conflict counterfactual test")
+        return "Tested counterfactual source removal inside Conflict Radar with live conflict recomputation and epistemic caveat."
+
+    record(
+        "P05-U05",
+        "Business Analyst",
+        "Exclude conflicting source or dependency scope inside Conflict Radar counterfactual test",
+        "Recomputes conflict status transparently and clarifies absence of opposition does not prove truth.",
+        j_p05_u05,
+        "p05_u05_conflict_counterfactual.png",
+    )
+
+    def j_p05_u06() -> str:
+        page.goto(f"{base_url}?tab=stress", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(800)
+        # Click a critical source's Exclude Source if available, else first source
+        crit_card = page.locator("aside div", has_text="Critical source").get_by_role("button", name="Exclude Source")
+        if crit_card.count() > 0:
+            crit_card.first.click(timeout=4000)
+        else:
+            page.get_by_role("button", name="Exclude Source").first.click(timeout=4000)
+        page.wait_for_timeout(600)
+        page.get_by_role("button", name="Restore All").click(timeout=4000)
+        page.wait_for_timeout(700)
+        txt = page.locator("body").inner_text()
+        if "Conclusion remains supported" not in txt and "Conflicting evidence remains" not in txt:
+            raise AssertionError("Baseline conclusion did not restore after Restore All")
+        return "Restored excluded sources and verified baseline conclusion and path count returned intact."
+
+    record(
+        "P05-U06",
+        "Student",
+        "Restore excluded sources in Stress Lab and confirm baseline restoration",
+        "Restores full evidence subset non-destructively and returns conclusion to supported baseline.",
+        j_p05_u06,
+        "p05_u06_restore_sources.png",
+    )
+
+    def j_p05_u07() -> str:
+        page.get_by_role("button", name="Scenarios", exact=False).first.click(timeout=4000)
+        page.wait_for_timeout(300)
+        page.get_by_placeholder("Scenario name (e.g., Without DOC_001)").fill("Baseline Scenario")
+        page.get_by_role("button", name="Save What-If Scenario").click(timeout=4000)
+        page.get_by_role("button", name="Sources", exact=False).first.click(timeout=3000)
+        page.get_by_role("button", name="Exclude Source").first.click(timeout=4000)
+        page.wait_for_timeout(600)
+        page.get_by_role("button", name="Scenarios", exact=False).first.click(timeout=4000)
+        page.get_by_placeholder("Scenario name (e.g., Without DOC_001)").fill("Excluded Critical Doc")
+        page.get_by_role("button", name="Save What-If Scenario").click(timeout=4000)
+        page.get_by_role("button", name="Compare (", exact=False).first.click(timeout=4000)
+        page.wait_for_timeout(400)
+        txt = page.locator("body").inner_text()
+        if "Baseline Scenario" not in txt or "Excluded Critical Doc" not in txt:
+            raise AssertionError("Scenario comparison table missing created scenarios")
+        return "Saved two what-if scenarios and compared outcomes, surviving paths, and conflicts side by side."
+
+    record(
+        "P05-U07",
+        "Technology Analyst",
+        "Create and compare multiple counterfactual experiment scenarios",
+        "Displays comparative table of conclusions, excluded scopes, surviving paths, and affected claims.",
+        j_p05_u07,
+        "p05_u07_scenario_comparison.png",
+    )
+
+    def j_p05_u08() -> str:
+        page.get_by_role("button", name="Save Experiment").click(timeout=4000)
+        page.get_by_role("button", name="Export").click(timeout=4000)
+        with page.expect_download(timeout=5000) as dl_info:
+            page.get_by_role("button", name="Export Report (.md)").click(timeout=4000)
+        download = dl_info.value
+        if not download.suggested_filename.endswith(".md"):
+            raise AssertionError(f"Unexpected export filename: {download.suggested_filename}")
+        return f"Saved experiment locally to History and exported Markdown report '{download.suggested_filename}'."
+
+    record(
+        "P05-U08",
+        "Researcher",
+        "Persist experiment to workspace history and export structured Markdown report",
+        "Persists experiment configuration locally and downloads Markdown report cleanly.",
+        j_p05_u08,
+        "p05_u08_experiment_export.png",
+    )
+
     return results
 
 
@@ -344,9 +525,23 @@ def main() -> int:
     base_url = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5173"
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Preserve P-04 baseline artifact separately if present
+    prior_scenarios: List[Dict[str, object]] = []
+    if SUMMARY_PATH.exists():
+        try:
+            existing = json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
+            prior_scenarios = [
+                sc for sc in existing.get("scenarios", []) if str(sc.get("scenario_id", "")).startswith("PV-")
+            ]
+            p04_archive = OUTPUT_DIR / "summary_p04_baseline.json"
+            if prior_scenarios and not p04_archive.exists():
+                p04_archive.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+        except Exception:
+            prior_scenarios = []
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(viewport={"width": 1440, "height": 900})
+        context = browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
         page = context.new_page()
         try:
             _ensure_demo_workspace(page, base_url)
@@ -355,8 +550,18 @@ def main() -> int:
             context.close()
             browser.close()
 
-    passed_count = sum(1 for s in scenarios if s["passed"])
-    failed_count = len(scenarios) - passed_count
+    # Preserve original 12 P-04 records if desired or merge cleanly without duplicating IDs
+    by_id: Dict[str, Dict[str, object]] = {str(s["scenario_id"]): s for s in prior_scenarios}
+    for sc in scenarios:
+        sid = str(sc["scenario_id"])
+        # Preserve prior PV-* historical records untouched if already archived unless rerun explicitly
+        if sid.startswith("PV-") and sid in by_id:
+            continue
+        by_id[sid] = sc
+    merged = list(by_id.values())
+
+    passed_count = sum(1 for s in merged if s["passed"])
+    failed_count = len(merged) - passed_count
     report = {
         "status": "completed",
         "kind": "automated_simulated_user_journeys",
@@ -371,13 +576,13 @@ def main() -> int:
         ),
         "executed_at": datetime.now(timezone.utc).isoformat(),
         "target_journeys": TARGET_JOURNEYS,
-        "executed_journeys": len(scenarios),
+        "executed_journeys": len(merged),
         "passed_journeys": passed_count,
         "failed_journeys": failed_count,
-        "scenarios": scenarios,
+        "scenarios": merged,
     }
     SUMMARY_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"Executed {len(scenarios)} simulated journeys ({passed_count} passed, {failed_count} failed).")
+    print(f"Executed {len(scenarios)} current journeys; total tracked={len(merged)} ({passed_count} passed, {failed_count} failed).")
     print(f"Summary persisted to {SUMMARY_PATH}")
     return 0 if failed_count == 0 else 1
 

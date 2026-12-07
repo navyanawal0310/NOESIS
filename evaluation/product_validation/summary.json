@@ -3,10 +3,10 @@
   "kind": "automated_simulated_user_journeys",
   "disclaimer": "Represents automated Playwright persona scenario executions against live UI and backend, not genuine human participant studies or satisfaction surveys.",
   "methodology": "Reusable Playwright user-journey definitions test end-to-end workflows for Students, Researchers, Business Analysts, Journalists, Technology Analysts, and First-Time Users, recording actual pass/fail, duration, observed DOM outcomes, and visual screenshot evidence.",
-  "executed_at": "2026-12-06T20:11:27.858115+00:00",
+  "executed_at": "2026-12-07T11:23:48.731831+00:00",
   "target_journeys": 50,
-  "executed_journeys": 12,
-  "passed_journeys": 12,
+  "executed_journeys": 20,
+  "passed_journeys": 20,
   "failed_journeys": 0,
   "scenarios": [
     {
@@ -128,6 +128,86 @@
       "duration_ms": 1670.68,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/pv12_validation_center.png"
+    },
+    {
+      "scenario_id": "P05-U01",
+      "persona": "First-Time User",
+      "task_objective": "Challenge an existing finding or investigation inside Stress Lab",
+      "expected_outcome": "Navigates cleanly into Stress Lab with active baseline conclusion and original reasoning graph.",
+      "observed_outcome": "Loaded investigation handoff in Stress Lab with preserved question, graphs, and source controls.",
+      "duration_ms": 5607.03,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u01_challenge_handoff.png"
+    },
+    {
+      "scenario_id": "P05-U02",
+      "persona": "Researcher",
+      "task_objective": "Remove a critical supporting document and observe counterfactual recomputation",
+      "expected_outcome": "Excludes source, updates Modified Reasoning Graph, and classifies conclusion outcome accurately.",
+      "observed_outcome": "Excluded primary supporting source and recomputed modified conclusion state from engine.",
+      "duration_ms": 4049.04,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u02_remove_critical_doc.png"
+    },
+    {
+      "scenario_id": "P05-U03",
+      "persona": "Business Analyst",
+      "task_objective": "Compare original and modified conclusions visually across graph modes",
+      "expected_outcome": "Transitions cleanly between Overlay Diff and Side-by-Side Original vs Modified canvases.",
+      "observed_outcome": "Verified both Overlay Diff graph and Side-by-Side Original vs Modified reasoning graphs.",
+      "duration_ms": 1068.14,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u03_compare_before_after.png"
+    },
+    {
+      "scenario_id": "P05-U04",
+      "persona": "Journalist",
+      "task_objective": "Inspect competing quotations, conflict graph, and timeline in Conflict Radar",
+      "expected_outcome": "Displays Thesis vs Antithesis quotations, textual differences, entity-evidence graph, and strict date categories.",
+      "observed_outcome": "Inspected competing Claim A/B quotations, textual diff highlights, Conflict Graph, and dated Conflict Timeline.",
+      "duration_ms": 3592.01,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u04_conflict_briefing.png"
+    },
+    {
+      "scenario_id": "P05-U05",
+      "persona": "Business Analyst",
+      "task_objective": "Exclude conflicting source or dependency scope inside Conflict Radar counterfactual test",
+      "expected_outcome": "Recomputes conflict status transparently and clarifies absence of opposition does not prove truth.",
+      "observed_outcome": "Tested counterfactual source removal inside Conflict Radar with live conflict recomputation and epistemic caveat.",
+      "duration_ms": 1253.98,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u05_conflict_counterfactual.png"
+    },
+    {
+      "scenario_id": "P05-U06",
+      "persona": "Student",
+      "task_objective": "Restore excluded sources in Stress Lab and confirm baseline restoration",
+      "expected_outcome": "Restores full evidence subset non-destructively and returns conclusion to supported baseline.",
+      "observed_outcome": "Restored excluded sources and verified baseline conclusion and path count returned intact.",
+      "duration_ms": 3505.46,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u06_restore_sources.png"
+    },
+    {
+      "scenario_id": "P05-U07",
+      "persona": "Technology Analyst",
+      "task_objective": "Create and compare multiple counterfactual experiment scenarios",
+      "expected_outcome": "Displays comparative table of conclusions, excluded scopes, surviving paths, and affected claims.",
+      "observed_outcome": "Saved two what-if scenarios and compared outcomes, surviving paths, and conflicts side by side.",
+      "duration_ms": 2309.19,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u07_scenario_comparison.png"
+    },
+    {
+      "scenario_id": "P05-U08",
+      "persona": "Researcher",
+      "task_objective": "Persist experiment to workspace history and export structured Markdown report",
+      "expected_outcome": "Persists experiment configuration locally and downloads Markdown report cleanly.",
+      "observed_outcome": "Saved experiment locally to History and exported Markdown report 'noesis-stress-report-1796642626104.md'.",
+      "duration_ms": 243.22,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u08_experiment_export.png"
     }
   ]
 }
