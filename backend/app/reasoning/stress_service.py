@@ -8,6 +8,7 @@ evaluate_claim_pair_conflict without duplicating core reasoning logic.
 from __future__ import annotations
 
 import re
+import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -35,8 +36,10 @@ class StressExperimentRequest(BaseModel):
     """Request payload for running an interactive counterfactual experiment."""
 
     query_plan: StructuredQueryPlan
+    investigation_id: Optional[str] = None
     target_entity_id: Optional[str] = None
     excluded_document_ids: List[str] = Field(default_factory=list)
+    excluded_evidence_ids: List[str] = Field(default_factory=list)
     excluded_source_groups: List[str] = Field(default_factory=list)
     included_only_document_ids: Optional[List[str]] = None
     exclude_opposing_evidence: bool = False
@@ -52,6 +55,7 @@ class ConflictCounterfactualRequest(BaseModel):
     claim_1_id: str
     claim_2_id: str
     excluded_document_ids: List[str] = Field(default_factory=list)
+    excluded_evidence_ids: List[str] = Field(default_factory=list)
     excluded_source_groups: List[str] = Field(default_factory=list)
     temporal_constraint: Optional[str] = None
 
@@ -174,13 +178,24 @@ class StressConflictAnalyticsService:
 
     def evaluate_experiment(self, req: StressExperimentRequest) -> Dict[str, Any]:
         """Executes baseline and counterfactual reasoning plans and builds rich before/after analysis."""
+        t0 = time.perf_counter()
         repo = self.engine.repo
         entities_by_id = {e.id: e for e in repo.list_entities()}
         docs_by_id = {d.id: d for d in repo.list_documents()}
+        warnings: List[str] = []
+
+        missing_excl_docs = [d for d in req.excluded_document_ids if d not in docs_by_id]
+        if missing_excl_docs:
+            warnings.append(
+                f"Selected excluded document ID(s) {missing_excl_docs} are not present in the active repository."
+            )
 
         # 1. Execute baseline preserving original constraints (before interactive Stress Lab overrides)
         baseline_plan = req.query_plan.model_copy(
-            update={"excluded_document_ids": list(req.query_plan.excluded_document_ids or [])}
+            update={
+                "excluded_document_ids": list(req.query_plan.excluded_document_ids or []),
+                "excluded_evidence_ids": list(req.query_plan.excluded_evidence_ids or []),
+            }
         )
         baseline_res = self.engine.execute_query(baseline_plan)
 
@@ -260,15 +275,22 @@ class StressConflictAnalyticsService:
         if req.exclude_opposing_evidence:
             effective_excluded.update(opposing_only_docs)
 
-        # Build modified plan respecting whitelists ("Use only Doc C") and temporal override
-        effective_whitelist = (
-            list(req.included_only_document_ids)
-            if req.included_only_document_ids is not None
-            else list(baseline_plan.source_document_ids or [])
+        # Build modified plan respecting whitelists ("Use only Doc C"), evidence exclusions, and temporal override
+        effective_excluded_evs = sorted(
+            set(baseline_plan.excluded_evidence_ids or []) | set(req.excluded_evidence_ids or [])
         )
+        if req.included_only_document_ids is not None and len(req.included_only_document_ids) == 0:
+            warnings.append("No sources selected in active source-only restriction.")
+            effective_whitelist = ["__EMPTY_SOURCE_SELECTION__"]
+        elif req.included_only_document_ids is not None:
+            effective_whitelist = list(req.included_only_document_ids)
+        else:
+            effective_whitelist = list(baseline_plan.source_document_ids or [])
+
         modified_plan = baseline_plan.model_copy(
             update={
                 "excluded_document_ids": sorted(effective_excluded),
+                "excluded_evidence_ids": effective_excluded_evs,
                 "excluded_source_groups": list(req.excluded_source_groups or []),
                 "source_document_ids": effective_whitelist,
                 "temporal_constraint": req.temporal_override
@@ -479,6 +501,77 @@ class StressConflictAnalyticsService:
             readability_label = "Insufficient analysis"
 
         # Impact map structure linking Document -> Evidence -> Claim -> Path -> Conclusion
+        # Impact map structure linking Document -> Evidence -> Claim -> Path -> Conclusion
+        surviving_paths_payload: List[Dict[str, Any]] = []
+        invalidated_paths_payload: List[Dict[str, Any]] = []
+        mod_path_sigs = {
+            tuple(seg.claim.id for seg in mp.segments) for mp in modified_res.paths
+        }
+        for idx, p in enumerate(baseline_res.paths):
+            sig = tuple(seg.claim.id for seg in p.segments)
+            item = {
+                "path_index": idx,
+                "claim_ids": list(sig),
+                "entity_names": [
+                    p.segments[0].from_entity.canonical_name,
+                    *[seg.to_entity.canonical_name for seg in p.segments],
+                ]
+                if p.segments
+                else [],
+                "supporting_document_ids": p.supporting_document_ids,
+            }
+            if sig in mod_path_sigs:
+                surviving_paths_payload.append(item)
+            else:
+                invalidated_paths_payload.append(
+                    {
+                        **item,
+                        "reason": "Supporting document or evidence on one or more hops was excluded.",
+                    }
+                )
+
+        # Opposing-source removal test & structured robustness outcome labels
+        opposing_removal_outcome: Optional[str] = None
+        if opposing_only_docs:
+            opp_res = self.engine.execute_query(
+                baseline_plan.model_copy(
+                    update={"excluded_document_ids": sorted(set(baseline_plan.excluded_document_ids or []) | opposing_only_docs)}
+                )
+            )
+            opp_cids = {c.id for c in opp_res.conflicting_claims}
+            if len(opp_cids) < len(orig_conflict_ids):
+                opposing_removal_outcome = "Loses a conflict"
+            elif len(opp_cids) > len(orig_conflict_ids):
+                opposing_removal_outcome = "Develops a conflict"
+            elif not opp_res.matching_entities:
+                opposing_removal_outcome = "Becomes unsupported"
+            else:
+                opposing_removal_outcome = "Remains unchanged"
+
+        experiment_outcome_counts: Dict[str, int] = {
+            "Remains unchanged": 0,
+            "Changes": 0,
+            "Becomes unsupported": 0,
+            "Develops a conflict": 0,
+            "Loses a conflict": 0,
+            "Cannot be evaluated completely": 0,
+        }
+        for r in [*ablation_rows_list, *group_rows_list]:
+            if r.get("resulting_status") == "search_limit_reached":
+                experiment_outcome_counts["Cannot be evaluated completely"] += 1
+            elif not r.get("conclusion_survived", False):
+                experiment_outcome_counts["Becomes unsupported"] += 1
+            elif r.get("contradiction_status_changed"):
+                if r.get("resulting_status") == "contradiction_detected":
+                    experiment_outcome_counts["Develops a conflict"] += 1
+                else:
+                    experiment_outcome_counts["Loses a conflict"] += 1
+            else:
+                experiment_outcome_counts["Remains unchanged"] += 1
+
+        if completeness != "complete":
+            experiment_outcome_counts["Cannot be evaluated completely"] += 1
+
         impact_map = {
             "documents": [
                 {
@@ -497,19 +590,21 @@ class StressConflictAnalyticsService:
                     "path_index": idx,
                     "claim_ids": [seg.claim.id for seg in p.segments],
                     "supporting_document_ids": p.supporting_document_ids,
-                    "survives_modified": any(
-                        [seg.claim.id for seg in mp.segments] == [seg.claim.id for seg in p.segments]
-                        for mp in modified_res.paths
-                    ),
+                    "survives_modified": tuple(seg.claim.id for seg in p.segments) in mod_path_sigs,
                 }
                 for idx, p in enumerate(baseline_res.paths)
             ],
             "conclusion_target": entities_by_id[target_id].canonical_name if target_id in entities_by_id else (orig_targets[0] if orig_targets else "No supported answer"),
         }
 
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
         return {
+            "investigation_id": req.investigation_id or baseline_res.query_id,
             "executed_at": datetime.now(timezone.utc).isoformat(),
+            "execution_duration_ms": elapsed_ms,
             "graph_revision": repo.get_revisions().global_revision,
+            "warnings": warnings,
             "original_plan": baseline_plan.model_dump(),
             "modified_plan": modified_plan.model_dump(),
             "target_entity_id": target_id,
@@ -521,9 +616,11 @@ class StressConflictAnalyticsService:
                 "modified_answers": mod_targets,
                 "original_paths_count": len(baseline_res.paths),
                 "remaining_paths_count": len(modified_res.paths),
+                "invalidated_paths_count": len(invalidated_paths_payload),
                 "original_eligible_evidence_count": len(baseline_res.evidence_records),
                 "remaining_eligible_evidence_count": len(modified_res.evidence_records),
                 "excluded_document_ids": sorted(effective_excluded),
+                "excluded_evidence_ids": effective_excluded_evs,
                 "excluded_source_groups": list(req.excluded_source_groups or []),
                 "original_conflicts_count": len(orig_conflict_ids),
                 "remaining_conflicts_count": len(mod_conflict_ids),
@@ -535,6 +632,8 @@ class StressConflictAnalyticsService:
             "modified_result": modified_res.model_dump(),
             "original_graph": original_graph,
             "modified_graph": modified_graph,
+            "surviving_paths": surviving_paths_payload,
+            "invalidated_paths": invalidated_paths_payload,
             "affected_claims": affected_claims,
             "sources": sources_inventory,
             "critical_sources_detail": critical_details,
@@ -552,6 +651,8 @@ class StressConflictAnalyticsService:
                 "tested_single_source_removals": tested_single,
                 "invalidating_single_removals": invalidating_single,
                 "tested_group_removals": tested_groups,
+                "opposing_removal_outcome": opposing_removal_outcome,
+                "experiment_outcomes": experiment_outcome_counts,
                 "evidence_survival_numerator": total_preserving,
                 "evidence_survival_denominator": total_experiments,
                 "evidence_survival_ratio": round(total_preserving / total_experiments, 4) if total_experiments > 0 else None,
@@ -762,6 +863,21 @@ class StressConflictAnalyticsService:
                             "claim_id": claim_obj.id,
                         }
                     )
+                else:
+                    timeline_items.append(
+                        {
+                            "item_id": f"tl_claim_{claim_obj.id}",
+                            "date_category": "unknown",
+                            "display_date": "Unknown date",
+                            "sort_year": 9999,
+                            "end_year": None,
+                            "label": f"{label}: {claim_obj.predicate} (no explicit date)",
+                            "detail": entities_by_id.get(claim_obj.object_id).canonical_name
+                            if claim_obj.object_id in entities_by_id
+                            else claim_obj.object_id,
+                            "claim_id": claim_obj.id,
+                        }
+                    )
                 for ev in evs:
                     doc = docs_by_id.get(ev.document_id)
                     if doc and doc.publication_date:
@@ -964,8 +1080,17 @@ class StressConflictAnalyticsService:
             if grp:
                 effective_excluded.update(grp.document_ids)
 
-        surv_ev1 = [ev for ev in ev1 if ev.document_id not in effective_excluded]
-        surv_ev2 = [ev for ev in ev2 if ev.document_id not in effective_excluded]
+        excluded_evs = set(req.excluded_evidence_ids)
+        surv_ev1 = [
+            ev
+            for ev in ev1
+            if ev.document_id not in effective_excluded and ev.id not in excluded_evs
+        ]
+        surv_ev2 = [
+            ev
+            for ev in ev2
+            if ev.document_id not in effective_excluded and ev.id not in excluded_evs
+        ]
 
         if req.temporal_constraint:
             tc_a = evaluate_temporal_compatibility(c1.temporal_scope, req.temporal_constraint)

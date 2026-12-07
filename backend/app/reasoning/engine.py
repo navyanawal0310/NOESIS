@@ -216,6 +216,7 @@ class BoundedReasoningEngine:
         cached_assess_fn = getattr(self.repo, "get_cached_evidence_assessment", None)
 
         excluded_docs = set(plan.excluded_document_ids)
+        excluded_evs = set(plan.excluded_evidence_ids)
         if plan.excluded_source_groups and corpus_dep:
             grp_set = set(plan.excluded_source_groups)
             for grp in corpus_dep.dependency_groups:
@@ -333,6 +334,7 @@ class BoundedReasoningEngine:
                     ev
                     for ev in evidence
                     if ev.document_id not in excluded_docs
+                    and ev.id not in excluded_evs
                     and (not source_docs or ev.document_id in source_docs)
                 ]
                 if not filtered_evidence:
@@ -400,6 +402,7 @@ class BoundedReasoningEngine:
                         ev
                         for ev in c_evidence
                         if ev.document_id not in excluded_docs
+                        and ev.id not in excluded_evs
                         and (not source_docs or ev.document_id in source_docs)
                     ]
                     if not active_c_ev:
@@ -837,6 +840,7 @@ class BoundedReasoningEngine:
             b_copy = branch.model_copy(
                 update={
                     "excluded_document_ids": list(dict.fromkeys([*branch.excluded_document_ids, *plan.excluded_document_ids])),
+                    "excluded_evidence_ids": list(dict.fromkeys([*branch.excluded_evidence_ids, *plan.excluded_evidence_ids])),
                     "source_document_ids": list(dict.fromkeys([*branch.source_document_ids, *plan.source_document_ids])),
                     "temporal_constraint": branch.temporal_constraint or plan.temporal_constraint,
                 }

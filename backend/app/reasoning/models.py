@@ -98,6 +98,10 @@ class StructuredQueryPlan(BaseModel):
         default_factory=list,
         description="List of document IDs to ablate/exclude for counterfactual testing",
     )
+    excluded_evidence_ids: List[str] = Field(
+        default_factory=list,
+        description="Optional individual evidence record IDs to exclude during counterfactual ablation",
+    )
     excluded_source_groups: List[str] = Field(
         default_factory=list,
         description="Optional source dependency group IDs to exclude collectively",
