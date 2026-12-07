@@ -76,7 +76,12 @@ class SourceDependencyAnalyzer:
     ) -> Optional[Tuple[str, float, str]]:
         """Returns (dependency_type, similarity_score, note) if two documents share a verifiable dependency."""
         # 1. Exact duplicate document hash or exact normalized raw text
-        if d1.content_hash and d2.content_hash and d1.content_hash == d2.content_hash:
+        if (
+            d1.content_hash
+            and d2.content_hash
+            and d1.content_hash != "hash_placeholder"
+            and d1.content_hash == d2.content_hash
+        ):
             return ("exact_duplicate", 1.0, f"Identical SHA-256 content hash between {d1.id} and {d2.id}.")
         norm1 = _normalize_for_comparison(d1.raw_text)
         norm2 = _normalize_for_comparison(d2.raw_text)

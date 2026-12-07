@@ -31,6 +31,10 @@ import {
   ReasoningResult,
   StructuredQueryPlan,
   TimelineResponse,
+  StressExperimentResponse,
+  StressPresetItem,
+  ConflictIntelligenceResponse,
+  ConflictCounterfactualResponse,
 } from '../types';
 
 const API_BASE = '/api/v1';
@@ -578,6 +582,65 @@ export const api = {
     const res = await fetch(`${API_BASE}/validation/automated`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Automated validation report unavailable'));
+    }
+    return res.json();
+  },
+
+  async evaluateStressLabExperiment(payload: {
+    query_plan: StructuredQueryPlan;
+    target_entity_id?: string | null;
+    excluded_document_ids?: string[];
+    excluded_source_groups?: string[];
+    included_only_document_ids?: string[] | null;
+    exclude_opposing_evidence?: boolean;
+    temporal_override?: string | null;
+    include_ablation_matrix?: boolean;
+  }): Promise<StressExperimentResponse> {
+    const res = await fetch(`${API_BASE}/stress-lab/evaluate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Stress Lab counterfactual evaluation failed'));
+    }
+    return res.json();
+  },
+
+  async getStressLabPresets(): Promise<{
+    presets: StressPresetItem[];
+    is_synthetic_corpus: boolean;
+    graph_revision: string;
+  }> {
+    const res = await fetch(`${API_BASE}/stress-lab/presets`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Stress Lab presets unavailable'));
+    }
+    return res.json();
+  },
+
+  async getConflictIntelligence(): Promise<ConflictIntelligenceResponse> {
+    const res = await fetch(`${API_BASE}/conflicts/intelligence`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Conflict intelligence unavailable'));
+    }
+    return res.json();
+  },
+
+  async runConflictCounterfactual(payload: {
+    claim_1_id: string;
+    claim_2_id: string;
+    excluded_document_ids?: string[];
+    excluded_source_groups?: string[];
+    temporal_constraint?: string | null;
+  }): Promise<ConflictCounterfactualResponse> {
+    const res = await fetch(`${API_BASE}/conflicts/counterfactual`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Conflict counterfactual evaluation failed'));
     }
     return res.json();
   },

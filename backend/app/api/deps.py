@@ -15,6 +15,7 @@ from backend.app.reasoning.answer_generator import GroundedAnswerGenerator
 from backend.app.reasoning.engine import BoundedReasoningEngine
 from backend.app.reasoning.gap_detector import KnowledgeGapDetector
 from backend.app.reasoning.nl_planner import NLQueryPlanner
+from backend.app.reasoning.stress_service import StressConflictAnalyticsService
 
 
 def get_repository() -> BaseGraphRepository:
@@ -95,4 +96,19 @@ def get_atlas_service(
             discovery_engine=get_discovery_engine(repo),
         )
         _ATLAS_SERVICES_BY_REPO[key] = svc
+    return svc
+
+
+_STRESS_SERVICES_BY_REPO: Dict[int, StressConflictAnalyticsService] = {}
+
+
+def get_stress_conflict_service(
+    repo: BaseGraphRepository = Depends(get_repository),
+) -> StressConflictAnalyticsService:
+    """Provides a StressConflictAnalyticsService bound to the active repository."""
+    key = id(repo)
+    svc = _STRESS_SERVICES_BY_REPO.get(key)
+    if svc is None:
+        svc = StressConflictAnalyticsService(engine=BoundedReasoningEngine(repository=repo))
+        _STRESS_SERVICES_BY_REPO[key] = svc
     return svc

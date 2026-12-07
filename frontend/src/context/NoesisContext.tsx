@@ -77,6 +77,10 @@ export interface PendingStressScenario {
   plan: StructuredQueryPlan;
   targetEntityId: string;
   targetName: string;
+  claimIds?: string[];
+  evidenceIds?: string[];
+  graphRevision?: string;
+  sourceModule?: string;
   sourceDocumentIds?: string[];
   excludedDocumentIds?: string[];
   temporalConstraint?: string | null;

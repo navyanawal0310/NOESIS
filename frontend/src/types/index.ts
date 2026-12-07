@@ -1063,3 +1063,358 @@ export interface AutomatedValidationReport {
   failed_journeys: number;
   scenarios: ProductValidationScenario[];
 }
+
+// ============================================================================
+// NOESIS P-05: Stress Lab 2.0 & Conflict Radar 2.0 Interfaces
+// ============================================================================
+
+export type StressLayoutMode = 'side_by_side' | 'overlay' | 'modified_focus' | 'compact';
+
+export interface StressGraphNode {
+  id: string;
+  label: string;
+  entity_type: string;
+  role: 'start' | 'intermediate' | 'target' | 'conflict_context' | string;
+  ghost?: boolean;
+}
+
+export interface StressGraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  predicate: string;
+  polarity: string;
+  temporal_scope?: string | null;
+  is_disputed: boolean;
+  evidence_count: number;
+  document_ids: string[];
+  path_indices: number[];
+  diff_status: 'unchanged' | 'removed' | 'reduced_evidence' | 'alternative_revealed' | 'conflicting' | string;
+  ghost?: boolean;
+}
+
+export interface StressSourceItem {
+  document_id: string;
+  title: string;
+  publication_date?: string | null;
+  source_type: string;
+  eligible_supporting_claims: number;
+  supporting_evidence_count: number;
+  opposing_evidence_count: number;
+  dependency_group_id?: string | null;
+  dependency_type: string;
+  dependency_notes: string;
+  is_critical: boolean;
+  is_excluded: boolean;
+  affected_claim_ids: string[];
+  supporting_quotes: Array<{
+    evidence_id: string;
+    claim_id: string;
+    predicate: string;
+    quote: string;
+    char_offset_start: number;
+    char_offset_end: number;
+  }>;
+  opposing_quotes: Array<{
+    evidence_id: string;
+    claim_id: string;
+    predicate: string;
+    quote: string;
+    char_offset_start: number;
+    char_offset_end: number;
+  }>;
+}
+
+export interface StressCriticalSourceDetail {
+  document_id: string;
+  title: string;
+  affected_path_indices: number[];
+  affected_claim_ids: string[];
+  surviving_alternatives_count: number;
+  dependency_group_id?: string | null;
+  associated_evidence: Array<{
+    evidence_id: string;
+    claim_id: string;
+    predicate: string;
+    quote: string;
+  }>;
+  explanation: string;
+}
+
+export interface StressExperimentResponse {
+  executed_at: string;
+  graph_revision: string;
+  original_plan: StructuredQueryPlan;
+  modified_plan: StructuredQueryPlan;
+  target_entity_id?: string | null;
+  conclusion_comparison: {
+    outcome_category:
+      | 'Conclusion remains supported'
+      | 'Conclusion changed'
+      | 'Conclusion no longer supported'
+      | 'Conflicting evidence remains'
+      | 'Conflict status changed'
+      | 'Analysis incomplete'
+      | string;
+    original_status: string;
+    modified_status: string;
+    original_answers: string[];
+    modified_answers: string[];
+    original_paths_count: number;
+    remaining_paths_count: number;
+    original_eligible_evidence_count: number;
+    remaining_eligible_evidence_count: number;
+    excluded_document_ids: string[];
+    excluded_source_groups: string[];
+    original_conflicts_count: number;
+    remaining_conflicts_count: number;
+    epistemic_note: string;
+  };
+  original_result: ReasoningResult;
+  modified_result: ReasoningResult;
+  original_graph: { nodes: StressGraphNode[]; edges: StressGraphEdge[] };
+  modified_graph: { nodes: StressGraphNode[]; edges: StressGraphEdge[] };
+  affected_claims: Array<{
+    claim_id: string;
+    subject_name: string;
+    predicate: string;
+    object_name: string;
+    diff_status: string;
+    original_evidence_count: number;
+    remaining_evidence_count: number;
+  }>;
+  sources: StressSourceItem[];
+  critical_sources_detail: StressCriticalSourceDetail[];
+  source_dependency_summary: {
+    total_supporting_documents: number;
+    unique_supporting_evidence: number;
+    estimated_independent_source_groups: number;
+    has_unknown_independence: boolean;
+    independence_status: string;
+    dependency_groups: Array<{
+      group_id: string;
+      document_ids: string[];
+      canonical_representative_id: string;
+      dependency_type: string;
+      independence_status: string;
+      similarity_score: number;
+      notes: string;
+    }>;
+    document_to_group: Record<string, string>;
+    heuristic_disclaimer: string;
+  };
+  robustness_assessment: {
+    readability_label: string;
+    eligible_supporting_paths: number;
+    surviving_alternative_paths: number;
+    tested_single_source_removals: number;
+    invalidating_single_removals: number;
+    tested_group_removals: number;
+    evidence_survival_numerator: number;
+    evidence_survival_denominator: number;
+    evidence_survival_ratio?: number | null;
+    evidence_survival_definition: string;
+    path_retention_ratio: number;
+    analysis_completeness: string;
+    computational_limits: Record<string, any>;
+  };
+  impact_map: {
+    documents: Array<{
+      id: string;
+      title: string;
+      is_critical: boolean;
+      is_excluded: boolean;
+      dependency_group_id?: string | null;
+      claim_ids: string[];
+      opposing_claim_ids: string[];
+    }>;
+    paths: Array<{
+      path_index: number;
+      claim_ids: string[];
+      supporting_document_ids: string[];
+      survives_modified: boolean;
+    }>;
+    conclusion_target: string;
+  };
+}
+
+export interface StressPresetItem {
+  id: string;
+  category: string;
+  title: string;
+  question: string;
+  plan: StructuredQueryPlan;
+  target_entity_id: string;
+  target_name: string;
+  is_synthetic_corpus: boolean;
+  verified_baseline_paths: number;
+  critical_sources: string[];
+  redundant_sources: string[];
+  contradiction_altering_sources: string[];
+  summary: string;
+}
+
+export interface StressScenarioRecord {
+  scenarioId: string;
+  title: string;
+  originalQuestion: string;
+  plan: StructuredQueryPlan;
+  targetEntityId: string;
+  targetName: string;
+  includedOnlyDocumentIds: string[] | null;
+  excludedDocumentIds: string[];
+  excludedSourceGroups: string[];
+  excludeOpposingEvidence: boolean;
+  temporalConstraint?: string | null;
+  graphRevision: string;
+  executedAt: string;
+  result: StressExperimentResponse;
+}
+
+export interface StressExperimentHistoryEntry {
+  experimentId: string;
+  title: string;
+  originalQuestion: string;
+  plan: StructuredQueryPlan;
+  targetEntityId: string;
+  targetName: string;
+  workspaceId: WorkspaceId;
+  graphRevision: string;
+  createdAt: string;
+  lastModifiedAt: string;
+  notes?: string;
+  scenarios: StressScenarioRecord[];
+}
+
+export type ConflictWorkflowStatus =
+  | 'Unreviewed'
+  | 'Under investigation'
+  | 'Requires additional evidence'
+  | 'Reviewed';
+
+export interface ConflictAnnotationRecord {
+  conflictId: string;
+  status: ConflictWorkflowStatus;
+  notes: string;
+  attachedDocumentIds: string[];
+  attachedExperimentIds: string[];
+  attachedInvestigationQuestions: string[];
+  updatedAt: string;
+}
+
+export interface ConflictEvidenceRow {
+  evidence_id: string;
+  document_id: string;
+  document_title: string;
+  publication_date?: string | null;
+  ingested_at?: string | null;
+  quote: string;
+  char_offset_start: number;
+  char_offset_end: number;
+  classification: string;
+  eligible_for_positive_reasoning: boolean;
+  dependency_group_id?: string | null;
+}
+
+export interface ConflictBriefingItem {
+  conflict_id: string;
+  summary: string;
+  subject_id: string;
+  subject_name: string;
+  predicate: string;
+  conflict_type: string;
+  conflict_classification: string;
+  is_active_conflict: boolean;
+  temporal_compatibility: string;
+  temporal_explanation: string;
+  reason: string;
+  claim_1: Claim;
+  claim_2: Claim;
+  claim_1_target_name: string;
+  claim_2_target_name: string;
+  claim_1_modality: string;
+  claim_2_modality: string;
+  claim_1_evidence: ConflictEvidenceRow[];
+  claim_2_evidence: ConflictEvidenceRow[];
+  source_document_ids: string[];
+  textual_diff: {
+    shared_keywords: string[];
+    unique_to_claim_1: string[];
+    unique_to_claim_2: string[];
+  };
+  timeline_items: Array<{
+    item_id: string;
+    date_category: 'event_date' | 'validity_period' | 'document_published' | 'source_ingested' | string;
+    display_date: string;
+    sort_year: number;
+    end_year?: number | null;
+    label: string;
+    detail: string;
+    claim_id?: string;
+    document_id?: string;
+  }>;
+  conflict_graph: {
+    nodes: Array<{
+      id: string;
+      label: string;
+      entity_type: string;
+      kind: 'entity' | 'document' | string;
+      document_id?: string;
+    }>;
+    edges: Array<{
+      id: string;
+      source: string;
+      target: string;
+      label: string;
+      side: string;
+      modality?: string;
+      is_disputed?: boolean;
+    }>;
+  };
+  dependency_summary: {
+    total_supporting_documents: number;
+    estimated_independent_source_groups: number;
+    dependency_groups: Array<{
+      group_id: string;
+      document_ids: string[];
+      dependency_type: string;
+      notes: string;
+    }>;
+  };
+  limitations: string[];
+  stress_lab_handoff: {
+    id: string;
+    title: string;
+    question: string;
+    plan: StructuredQueryPlan;
+    target_entity_id: string;
+    target_name: string;
+    supporting_doc_ids: string[];
+    opposing_doc_ids: string[];
+  };
+}
+
+export interface ConflictIntelligenceResponse {
+  total_conflicts: number;
+  conflicts: ConflictBriefingItem[];
+  graph_revision: string;
+  limitations: string[];
+}
+
+export interface ConflictCounterfactualResponse {
+  conflict_id: string;
+  graph_revision: string;
+  original_classification: string;
+  original_active_conflict: boolean;
+  modified_classification: string;
+  modified_status: string;
+  excluded_document_ids: string[];
+  excluded_source_groups: string[];
+  temporal_constraint?: string | null;
+  surviving_claim_1_evidence_count: number;
+  surviving_claim_2_evidence_count: number;
+  surviving_claim_1_evidence: Evidence[];
+  surviving_claim_2_evidence: Evidence[];
+  explanation: string;
+  epistemic_note: string;
+}

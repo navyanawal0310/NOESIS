@@ -90,6 +90,8 @@ const NoesisShell: React.FC = () => {
     activeTab === 'discoveries' ||
     activeTab === 'atlas' ||
     activeTab === 'timeline' ||
+    activeTab === 'radar' ||
+    activeTab === 'stress' ||
     activeTab === 'vault';
 
   return (
@@ -175,24 +177,20 @@ const NoesisShell: React.FC = () => {
           )}
 
           {activeTab === 'radar' && (
-            <div className="p-6">
-              <ConflictRadar
-                onSelectClaim={(clm) => setSelectedClaim(clm)}
-                onSelectDocument={openDocumentInVault}
-                onSelectEntity={(ent) => setSelectedEntity(ent)}
-                onNavigateToAtlas={() => setActiveTab('atlas')}
-              />
-            </div>
+            <ConflictRadar
+              onSelectClaim={(clm) => setSelectedClaim(clm)}
+              onSelectDocument={openDocumentInVault}
+              onSelectEntity={(ent) => setSelectedEntity(ent)}
+              onNavigateToAtlas={() => setActiveTab('atlas')}
+            />
           )}
 
           {activeTab === 'stress' && (
-            <div className="p-6">
-              <StressLab
-                onSelectEntity={(ent) => setSelectedEntity(ent)}
-                onSelectClaim={(clm) => setSelectedClaim(clm)}
-                onSelectDocument={openDocumentInVault}
-              />
-            </div>
+            <StressLab
+              onSelectEntity={(ent) => setSelectedEntity(ent)}
+              onSelectClaim={(clm) => setSelectedClaim(clm)}
+              onSelectDocument={openDocumentInVault}
+            />
           )}
 
           {(activeTab === 'system-intelligence' ||

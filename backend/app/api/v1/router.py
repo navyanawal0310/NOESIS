@@ -19,6 +19,7 @@ from backend.app.api.deps import (
     get_query_planner,
     get_reasoning_engine,
     get_repository,
+    get_stress_conflict_service,
 )
 from backend.app.atlas.models import (
     AtlasPathResponse,
@@ -67,6 +68,11 @@ from backend.app.reasoning.nl_planner import (
     EntityNotFoundError,
     NLQueryPlanner,
     QueryPlanningError,
+)
+from backend.app.reasoning.stress_service import (
+    ConflictCounterfactualRequest,
+    StressConflictAnalyticsService,
+    StressExperimentRequest,
 )
 from backend.app.telemetry.metrics import telemetry_scope
 
@@ -1335,3 +1341,41 @@ def get_automated_product_validation():
         "failed_journeys": 0,
         "scenarios": [],
     }
+
+
+# 21. Stress Lab 2.0 & Conflict Radar 2.0 Endpoints
+@router.post("/stress-lab/evaluate")
+def evaluate_stress_lab_experiment(
+    request: StressExperimentRequest,
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Evaluates baseline vs counterfactual query plans with graph diffs, critical sources, and robustness assessment."""
+    return svc.evaluate_experiment(request)
+
+
+@router.get("/stress-lab/presets")
+def get_stress_lab_presets(
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Discovers and returns verified counterfactual stress-test presets grounded in the active corpus."""
+    return svc.get_verified_presets()
+
+
+@router.get("/conflicts/intelligence")
+def get_conflicts_intelligence(
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Returns enriched Conflict Radar 2.0 briefings, textual diffs, conflict timeline, graph, and Stress Lab handoffs."""
+    return svc.get_conflict_intelligence()
+
+
+@router.post("/conflicts/counterfactual")
+def run_conflict_counterfactual(
+    request: ConflictCounterfactualRequest,
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Tests removing selected sources, dependency groups, or temporal bounds on a conflict pair."""
+    try:
+        return svc.run_conflict_counterfactual(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))

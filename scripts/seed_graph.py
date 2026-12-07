@@ -4,6 +4,7 @@ Seeds the configured graph repository (Neo4j or InMemory) with the synthetic res
 validating entity uniqueness, deterministic fingerprints, and evidence quotations.
 """
 
+import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -41,7 +42,8 @@ def seed_database(clear_existing: bool = True, repo: Optional[Any] = None) -> di
             source_type=doc_dict["source_type"],
             publication_date=doc_dict.get("publication_date"),
             source_uri=doc_dict.get("source_uri"),
-            content_hash=doc_dict.get("content_hash", "hash_placeholder"),
+            content_hash=doc_dict.get("content_hash")
+            or hashlib.sha256((doc_dict.get("raw_text") or "").encode("utf-8")).hexdigest(),
             ingestion_timestamp="2026-11-24T00:00:00Z",
             raw_text=doc_dict["raw_text"],
             metadata=doc_dict.get("metadata", {}),
