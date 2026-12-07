@@ -1,5 +1,5 @@
 import cytoscape from 'cytoscape';
-import { Claim, Entity, Document } from '../../types';
+import { AtlasGraphLens, Claim, Entity, Document } from '../../types';
 
 // ============================================================================
 // NOESIS Design System - Graph Tokens (Warm Minimalism)
@@ -128,7 +128,10 @@ export const GRAPH_LAYOUTS: Record<string, any> = {
 // Cytoscape Stylesheet Factory
 // ============================================================================
 
-export function getAtlasCytoscapeStyles(semanticDensity: 'overview' | 'exploration' | 'inspection') {
+export function getAtlasCytoscapeStyles(
+  semanticDensity: 'overview' | 'exploration' | 'inspection',
+  activeLens: AtlasGraphLens = 'semantic'
+) {
   const isOverview = semanticDensity === 'overview';
   const isInspection = semanticDensity === 'inspection';
 
@@ -381,6 +384,103 @@ export function getAtlasCytoscapeStyles(semanticDensity: 'overview' | 'explorati
         'text-background-color': '#242422',
         'z-index': 85,
       },
+    },
+    ...(activeLens === 'coverage'
+      ? [
+          {
+            selector: 'node[coverage_status = "multiple_sources"]',
+            style: { 'border-color': '#34D399', 'border-width': 3.5 },
+          },
+          {
+            selector: 'node[coverage_status = "single_source"]',
+            style: { 'border-color': '#60A5FA', 'border-width': 3 },
+          },
+          {
+            selector: 'node[coverage_status = "conflicting"]',
+            style: { 'border-color': '#F43F5E', 'border-width': 4 },
+          },
+          {
+            selector: 'node[coverage_status = "insufficient"]',
+            style: { 'border-color': '#F59E0B', 'border-style': 'dashed', 'border-width': 3 },
+          },
+        ]
+      : []),
+    ...(activeLens === 'communities'
+      ? [
+          {
+            selector: 'node[community_color]',
+            style: {
+              'border-color': 'data(community_color)',
+              'border-width': 3.5,
+            },
+          },
+          {
+            selector: 'node[?is_bridge]',
+            style: {
+              'border-color': '#F0EEE6',
+              'border-width': 4,
+              'width': 42,
+              'height': 42,
+            },
+          },
+        ]
+      : []),
+    ...(activeLens === 'conflicts'
+      ? [
+          {
+            selector: 'edge[!is_contradiction]',
+            style: { 'opacity': 0.16 },
+          },
+          {
+            selector: 'node[!has_conflict]',
+            style: { 'opacity': 0.35 },
+          },
+        ]
+      : []),
+    ...(activeLens === 'temporal'
+      ? [
+          {
+            selector: 'edge[?has_temporal]',
+            style: {
+              'line-color': '#D97757',
+              'target-arrow-color': '#D97757',
+              'width': 2.5,
+              'opacity': 1,
+            },
+          },
+          {
+            selector: 'edge[!has_temporal]',
+            style: { 'opacity': 0.18, 'line-style': 'dotted' },
+          },
+        ]
+      : []),
+    ...(activeLens === 'dependencies'
+      ? [
+          {
+            selector: 'edge[source_count = 1]',
+            style: { 'line-color': '#F59E0B', 'target-arrow-color': '#F59E0B', 'width': 2.2 },
+          },
+          {
+            selector: 'edge[source_count >= 2]',
+            style: { 'line-color': '#10B981', 'target-arrow-color': '#10B981', 'width': 2.6 },
+          },
+        ]
+      : []),
+    {
+      selector: 'node[compare_role = "entity_a"]',
+      style: { 'border-color': '#D97757', 'border-width': 4 },
+    },
+    {
+      selector: 'node[compare_role = "entity_b"]',
+      style: { 'border-color': '#60A5FA', 'border-width': 4 },
+    },
+    {
+      selector: 'node[compare_role = "shared"]',
+      style: { 'border-color': '#34D399', 'border-width': 3.5 },
+    },
+    {
+      selector: 'node.timeline-highlight',
+      style: { 'border-color': '#D97757', 'border-width': 4, 'z-index': 95 },
     },
   ];
 }

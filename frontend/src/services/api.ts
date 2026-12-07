@@ -1,5 +1,7 @@
 import {
   AblationReport,
+  AtlasPathResponse,
+  AutomatedValidationReport,
   BenchmarkOverview,
   Claim,
   ContradictionPair,
@@ -10,8 +12,12 @@ import {
   DocumentStatusResponse,
   DocumentUploadResponse,
   Entity,
+  EntityComparisonResponse,
+  EntityProfileResponse,
   EvaluationSummaryData,
   Evidence,
+  EvidenceCoverageResponse,
+  EvolutionResponse,
   ExperimentDetails,
   ExperimentSummaryItem,
   GroundedAnswer,
@@ -21,8 +27,10 @@ import {
   IngestSubmitResponse,
   KnowledgeCommunityRecord,
   LLMStatus,
+  MatrixResponse,
   ReasoningResult,
   StructuredQueryPlan,
+  TimelineResponse,
 } from '../types';
 
 const API_BASE = '/api/v1';
@@ -463,6 +471,113 @@ export const api = {
     const res = await fetch(`${API_BASE}/discoveries/communities`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Communities unavailable'));
+    }
+    return res.json();
+  },
+
+  async getAtlasEntityProfile(entityId: string): Promise<EntityProfileResponse> {
+    const res = await fetch(`${API_BASE}/atlas/entities/${encodeURIComponent(entityId)}/profile`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Entity profile unavailable'));
+    }
+    return res.json();
+  },
+
+  async findAtlasPaths(params: {
+    start_id: string;
+    end_id: string;
+    max_hops?: number;
+    require_eligible?: boolean;
+    excluded_document_ids?: string[];
+    temporal_constraint?: string;
+  }): Promise<AtlasPathResponse> {
+    const sp = new URLSearchParams();
+    sp.set('start_id', params.start_id);
+    sp.set('end_id', params.end_id);
+    if (params.max_hops !== undefined) sp.set('max_hops', String(params.max_hops));
+    if (params.require_eligible !== undefined) sp.set('require_eligible', String(params.require_eligible));
+    if (params.excluded_document_ids && params.excluded_document_ids.length > 0) {
+      sp.set('excluded_document_ids', params.excluded_document_ids.join(','));
+    }
+    if (params.temporal_constraint) sp.set('temporal_constraint', params.temporal_constraint);
+    const res = await fetch(`${API_BASE}/atlas/paths?${sp.toString()}`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Path discovery failed'));
+    }
+    return res.json();
+  },
+
+  async compareAtlasEntities(entityAId: string, entityBId: string): Promise<EntityComparisonResponse> {
+    const sp = new URLSearchParams({ entity_a_id: entityAId, entity_b_id: entityBId });
+    const res = await fetch(`${API_BASE}/atlas/compare?${sp.toString()}`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Entity comparison failed'));
+    }
+    return res.json();
+  },
+
+  async getAtlasCoverage(): Promise<EvidenceCoverageResponse> {
+    const res = await fetch(`${API_BASE}/atlas/coverage`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Coverage overlay unavailable'));
+    }
+    return res.json();
+  },
+
+  async getAtlasTimeline(params?: {
+    year_from?: number;
+    year_to?: number;
+    include_undated?: boolean;
+    predicate?: string;
+    document_id?: string;
+    entity_id?: string;
+  }): Promise<TimelineResponse> {
+    const sp = new URLSearchParams();
+    if (params?.year_from !== undefined) sp.set('year_from', String(params.year_from));
+    if (params?.year_to !== undefined) sp.set('year_to', String(params.year_to));
+    if (params?.include_undated !== undefined) sp.set('include_undated', String(params.include_undated));
+    if (params?.predicate) sp.set('predicate', params.predicate);
+    if (params?.document_id) sp.set('document_id', params.document_id);
+    if (params?.entity_id) sp.set('entity_id', params.entity_id);
+    const qs = sp.toString();
+    const res = await fetch(`${API_BASE}/atlas/timeline${qs ? `?${qs}` : ''}`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Timeline unavailable'));
+    }
+    return res.json();
+  },
+
+  async getAtlasMatrix(params?: {
+    predicate?: string;
+    source_id?: string;
+    eligible_only?: boolean;
+    max_entities?: number;
+  }): Promise<MatrixResponse> {
+    const sp = new URLSearchParams();
+    if (params?.predicate) sp.set('predicate', params.predicate);
+    if (params?.source_id) sp.set('source_id', params.source_id);
+    if (params?.eligible_only !== undefined) sp.set('eligible_only', String(params.eligible_only));
+    if (params?.max_entities !== undefined) sp.set('max_entities', String(params.max_entities));
+    const qs = sp.toString();
+    const res = await fetch(`${API_BASE}/atlas/matrix${qs ? `?${qs}` : ''}`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Relationship matrix unavailable'));
+    }
+    return res.json();
+  },
+
+  async getAtlasEvolution(): Promise<EvolutionResponse> {
+    const res = await fetch(`${API_BASE}/atlas/evolution`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Evolution history unavailable'));
+    }
+    return res.json();
+  },
+
+  async getAutomatedProductValidation(): Promise<AutomatedValidationReport> {
+    const res = await fetch(`${API_BASE}/validation/automated`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Automated validation report unavailable'));
     }
     return res.json();
   },

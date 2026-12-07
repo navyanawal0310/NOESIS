@@ -498,6 +498,7 @@ export type NavigationTab =
   | 'investigation'
   | 'discoveries'
   | 'atlas'
+  | 'timeline'
   | 'vault'
   | 'radar'
   | 'stress'
@@ -768,4 +769,297 @@ export interface SavedDiscoverySnapshot {
   savedAt: string;
   workspaceId: WorkspaceId;
   graphRevisionAtSave: string;
+}
+
+export type AtlasWorkspaceMode =
+  | 'explore'
+  | 'find_path'
+  | 'compare'
+  | 'communities'
+  | 'timeline'
+  | 'matrix';
+
+export type AtlasGraphLens =
+  | 'semantic'
+  | 'evidence'
+  | 'communities'
+  | 'conflicts'
+  | 'temporal'
+  | 'dependencies'
+  | 'coverage';
+
+export interface AtlasAdvancedFilterState {
+  entityTypes: Record<EntityType, boolean>;
+  selectedPredicates: string[];
+  selectedDocumentIds: string[];
+  dateFromYear?: number | null;
+  dateToYear?: number | null;
+  includeUndated: boolean;
+  eligibility: 'ALL' | 'eligible_only' | 'uncertain_or_ineligible';
+  polarity: 'ALL' | 'affirmed' | 'negated';
+  modality: 'ALL' | 'certain' | 'uncertain' | 'attributed';
+  conflictOnly: boolean;
+  communityId?: string | null;
+}
+
+export interface AtlasBookmark {
+  id: string;
+  name: string;
+  notes?: string;
+  createdAt: string;
+  workspaceId: WorkspaceId;
+  graphRevision: string;
+  mode: AtlasWorkspaceMode;
+  lens: AtlasGraphLens;
+  selectedEntityId?: string | null;
+  compareEntityId?: string | null;
+  pathStartId?: string | null;
+  pathEndId?: string | null;
+  selectedPathIndex?: number;
+  filters: AtlasAdvancedFilterState;
+  cameraZoom?: number;
+  cameraPan?: { x: number; y: number };
+}
+
+export interface EntityCoverageMetrics {
+  entity_id: string;
+  supporting_claim_count: number;
+  eligible_evidence_count: number;
+  unique_supporting_documents: number;
+  estimated_independent_source_groups: number;
+  conflicting_evidence_count: number;
+  uncertain_claims_count: number;
+  coverage_category:
+    | 'Multiple supporting sources'
+    | 'Single-source support'
+    | 'Conflicting evidence'
+    | 'Insufficient evidence'
+    | string;
+}
+
+export interface EntityProfileResponse {
+  entity: Entity;
+  aliases: string[];
+  connected_by_type: Record<
+    string,
+    Array<{
+      id: string;
+      canonical_name: string;
+      type: string;
+      predicate: string;
+      direction: 'outgoing' | 'incoming';
+      claim_id: string;
+      is_disputed: boolean;
+    }>
+  >;
+  relationships: Array<{
+    claim_id: string;
+    predicate: string;
+    direction: 'outgoing' | 'incoming';
+    polarity: string;
+    temporal_scope?: string | null;
+    modality?: string | null;
+    is_eligible_positive: boolean;
+    is_disputed: boolean;
+    evidence_count: number;
+    document_ids: string[];
+    neighbor: { id: string; canonical_name: string; type: string };
+  }>;
+  supporting_documents: Array<{
+    id: string;
+    title: string;
+    source_type: string;
+    publication_date?: string;
+  }>;
+  evidence_records: Evidence[];
+  temporal_history: Array<{
+    claim_id: string;
+    predicate: string;
+    raw_date: string;
+    start_year?: number | null;
+    end_year?: number | null;
+    neighbor_name: string;
+    direction: string;
+  }>;
+  conflicting_claims: Array<{
+    claim_id: string;
+    predicate: string;
+    polarity: string;
+    temporal_scope?: string | null;
+    neighbor_name: string;
+    contradiction_ids: string[];
+    quotes: string[];
+  }>;
+  relevant_discoveries: DiscoveryRecord[];
+  community?: KnowledgeCommunityRecord | null;
+  coverage: EntityCoverageMetrics;
+  limitations: string[];
+  graph_revision: string;
+}
+
+export interface AtlasPathSegment {
+  from_entity_id: string;
+  from_entity_name: string;
+  from_entity_type: string;
+  to_entity_id: string;
+  to_entity_name: string;
+  to_entity_type: string;
+  claim_id: string;
+  predicate: string;
+  direction: 'outgoing' | 'incoming';
+  polarity: string;
+  temporal_scope?: string | null;
+  is_eligible_positive: boolean;
+  is_disputed: boolean;
+  evidence_records: Evidence[];
+  document_ids: string[];
+}
+
+export interface AtlasPathResult {
+  path_index: number;
+  hop_count: number;
+  is_supported_conclusion: boolean;
+  is_directed_valid: boolean;
+  epistemic_label: string;
+  entity_sequence: Array<{ id: string; canonical_name: string; type: string }>;
+  segments: AtlasPathSegment[];
+  supporting_document_ids: string[];
+  conflict_claim_ids: string[];
+  source_dependency_summary: Record<string, any>;
+  structured_plan?: StructuredQueryPlan | null;
+}
+
+export interface AtlasPathResponse {
+  start_entity: Entity;
+  end_entity: Entity;
+  shortest_supported_path?: AtlasPathResult | null;
+  paths: AtlasPathResult[];
+  analysis_completeness: string;
+  limitations: string[];
+  graph_revision: string;
+}
+
+export interface EntityComparisonResponse {
+  entity_a: Entity;
+  entity_b: Entity;
+  shared_neighbors: Array<{
+    id: string;
+    canonical_name: string;
+    type: string;
+    links_from_a: any[];
+    links_from_b: any[];
+  }>;
+  unique_to_a: any[];
+  unique_to_b: any[];
+  direct_links_between: any[];
+  common_sources: Array<{ id: string; title: string; publication_date?: string }>;
+  distinct_sources_a: Array<{ id: string; title: string; publication_date?: string }>;
+  distinct_sources_b: Array<{ id: string; title: string; publication_date?: string }>;
+  shared_predicates: string[];
+  temporal_comparison: {
+    scopes_a: string[];
+    scopes_b: string[];
+    shared_scopes: string[];
+  };
+  conflicts_a: any[];
+  conflicts_b: any[];
+  coverage_a: EntityCoverageMetrics;
+  coverage_b: EntityCoverageMetrics;
+  shared_neighbourhood_graph: {
+    nodes: Array<{ id: string; label: string; type: string; group: string }>;
+    edges: Array<{ id: string; source: string; target: string; label: string; group: string; is_disputed: boolean }>;
+  };
+  limitations: string[];
+  graph_revision: string;
+}
+
+export interface EvidenceCoverageResponse {
+  entity_coverage: Record<string, EntityCoverageMetrics>;
+  claim_coverage: Record<string, Record<string, any>>;
+  category_counts: Record<string, number>;
+  limitations: string[];
+  graph_revision: string;
+}
+
+export interface TimelineEventItem {
+  event_id: string;
+  event_source: 'claim' | 'document_publication' | string;
+  category: string;
+  date_kind: string;
+  raw_date?: string | null;
+  start_year?: number | null;
+  end_year?: number | null;
+  is_ongoing: boolean;
+  is_disputed: boolean;
+  is_eligible_positive: boolean;
+  title: string;
+  predicate?: string | null;
+  entity_ids: string[];
+  entities: Array<{ id: string; canonical_name: string; type: string }>;
+  claim_id?: string | null;
+  document_ids: string[];
+  quotes: string[];
+}
+
+export interface TimelineResponse {
+  events: TimelineEventItem[];
+  undated_events: TimelineEventItem[];
+  min_year?: number | null;
+  max_year?: number | null;
+  available_years: number[];
+  limitations: string[];
+  graph_revision: string;
+}
+
+export interface MatrixResponse {
+  entities: Array<{ id: string; canonical_name: string; type: string; degree: number }>;
+  cells: Record<
+    string,
+    {
+      row_id: string;
+      col_id: string;
+      claim_ids: string[];
+      predicates: string[];
+      has_conflict: boolean;
+      eligible_count: number;
+      count: number;
+    }
+  >;
+  truncated: boolean;
+  total_entity_count: number;
+  limitations: string[];
+  graph_revision: string;
+}
+
+export interface EvolutionResponse {
+  current_revision: string;
+  baseline_revision?: string | null;
+  is_initial_baseline: boolean;
+  history_snapshots: Array<{ revision: string; counts: Record<string, number> }>;
+  latest_delta: Record<string, any>;
+  limitations: string[];
+}
+
+export interface ProductValidationScenario {
+  scenario_id: string;
+  persona: 'Student' | 'Researcher' | 'Business Analyst' | 'Journalist' | 'Technology Analyst' | 'First-Time User' | string;
+  task_objective: string;
+  expected_outcome: string;
+  observed_outcome: string;
+  duration_ms: number;
+  passed: boolean;
+  screenshot_path?: string;
+}
+
+export interface AutomatedValidationReport {
+  status: string;
+  kind: string;
+  disclaimer: string;
+  methodology: string;
+  executed_at?: string;
+  target_journeys: number;
+  executed_journeys: number;
+  passed_journeys: number;
+  failed_journeys: number;
+  scenarios: ProductValidationScenario[];
 }

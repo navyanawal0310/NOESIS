@@ -8,6 +8,8 @@ import React, {
   useState,
 } from 'react';
 import {
+  AtlasGraphLens,
+  AtlasWorkspaceMode,
   Claim,
   DiscoveryRecord,
   Document,
@@ -38,6 +40,7 @@ const HISTORY_STORAGE_KEY = 'noesis_history_v1';
 const NOTIFICATIONS_STORAGE_KEY = 'noesis_notifications_v1';
 const SAVED_DISCOVERIES_KEY = 'noesis_saved_discoveries_v1';
 const DISMISSED_DISCOVERIES_KEY = 'noesis_dismissed_discoveries_v1';
+const SAVED_ENTITIES_KEY = 'noesis_saved_entities_v1';
 
 const DEFAULT_PREFS: UserPreferences = {
   sidebarCollapsed: false,
@@ -138,17 +141,27 @@ interface NoesisContextValue {
   ) => void;
   reopenHistoryEntry: (entry: InvestigationHistoryEntry) => void;
   openDocumentInVault: (docId: string) => void;
-  exploreInAtlas: (opts: { entityId?: string; claimId?: string; view?: 'graph' | 'table' | 'timeline' }) => void;
+  exploreInAtlas: (opts: {
+    entityId?: string;
+    compareEntityId?: string;
+    claimId?: string;
+    view?: 'graph' | 'table' | 'timeline';
+    mode?: AtlasWorkspaceMode;
+    lens?: AtlasGraphLens;
+  }) => void;
+  openTimelineForEntity: (entityId?: string) => void;
   challengeInStressLab: (scenario: PendingStressScenario) => void;
   runDemoPreset: (preset: DemoPresetQuestion) => Promise<void>;
 
-  // Saved & dismissed discoveries (local preferences)
+  // Saved & dismissed discoveries & entities (local preferences)
   savedDiscoveries: SavedDiscoverySnapshot[];
   dismissedDiscoveryIds: string[];
   saveDiscovery: (discovery: DiscoveryRecord) => void;
   removeSavedDiscovery: (discoveryId: string) => void;
   dismissDiscovery: (discoveryId: string) => void;
   restoreAllDismissedDiscoveries: () => void;
+  savedEntityIds: string[];
+  toggleSaveEntity: (entity: Entity) => void;
 
   // History, Suggestions, Notifications & Preferences
   history: InvestigationHistoryEntry[];
@@ -196,7 +209,7 @@ function normalizeInitialTab(): { tab: NavigationTab; subTab: SystemIntelligence
   if (p === 'validation') return { tab: 'system-intelligence', subTab: 'validation' };
   if (
     p &&
-    ['home', 'inside', 'investigation', 'discoveries', 'atlas', 'vault', 'radar', 'stress', 'system-intelligence', 'settings'].includes(p)
+    ['home', 'inside', 'investigation', 'discoveries', 'atlas', 'timeline', 'vault', 'radar', 'stress', 'system-intelligence', 'settings'].includes(p)
   ) {
     return { tab: p as NavigationTab, subTab: 'overview' };
   }
@@ -256,6 +269,9 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
   const [dismissedByWs, setDismissedByWs] = useState<Record<string, string[]>>(() =>
     loadJsonStorage<Record<string, string[]>>(DISMISSED_DISCOVERIES_KEY, {})
+  );
+  const [savedEntitiesByWs, setSavedEntitiesByWs] = useState<Record<string, string[]>>(() =>
+    loadJsonStorage<Record<string, string[]>>(SAVED_ENTITIES_KEY, {})
   );
 
   const prevBackendRef = useRef<boolean | null>(null);
@@ -616,19 +632,40 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   const exploreInAtlas = useCallback(
-    (opts: { entityId?: string; claimId?: string; view?: 'graph' | 'table' | 'timeline' }) => {
+    (opts: {
+      entityId?: string;
+      compareEntityId?: string;
+      claimId?: string;
+      view?: 'graph' | 'table' | 'timeline';
+      mode?: AtlasWorkspaceMode;
+      lens?: AtlasGraphLens;
+    }) => {
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams();
         params.set('tab', 'atlas');
         if (opts.entityId) params.set('entity', opts.entityId);
+        if (opts.compareEntityId) params.set('compare', opts.compareEntityId);
         if (opts.claimId) params.set('claim', opts.claimId);
-        if (opts.view) params.set('view', opts.view);
+        if (opts.mode) params.set('mode', opts.mode);
+        else if (opts.view === 'timeline') params.set('mode', 'timeline');
+        else if (opts.view === 'table') params.set('mode', 'matrix');
+        if (opts.lens) params.set('lens', opts.lens);
         window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
       }
       setActiveTabState('atlas');
     },
     []
   );
+
+  const openTimelineForEntity = useCallback((entityId?: string) => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams();
+      params.set('tab', 'timeline');
+      if (entityId) params.set('entity', entityId);
+      window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+    }
+    setActiveTabState('timeline');
+  }, []);
 
   const challengeInStressLab = useCallback(
     (scenario: PendingStressScenario) => {
@@ -788,6 +825,35 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setDismissedByWs((prev) => ({ ...prev, [activeWorkspaceId]: [] }));
   }, [activeWorkspaceId]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SAVED_ENTITIES_KEY, JSON.stringify(savedEntitiesByWs));
+    } catch {
+      // Ignore
+    }
+  }, [savedEntitiesByWs]);
+
+  const savedEntityIds = useMemo(
+    () => savedEntitiesByWs[activeWorkspaceId] || [],
+    [savedEntitiesByWs, activeWorkspaceId]
+  );
+
+  const toggleSaveEntity = useCallback(
+    (entity: Entity) => {
+      setSavedEntitiesByWs((prev) => {
+        const current = prev[activeWorkspaceId] || [];
+        const exists = current.includes(entity.id);
+        return {
+          ...prev,
+          [activeWorkspaceId]: exists
+            ? current.filter((id) => id !== entity.id)
+            : [entity.id, ...current],
+        };
+      });
+    },
+    [activeWorkspaceId]
+  );
+
   const contradictionsCount = useMemo(() => {
     if (typeof health?.total_contradictions === 'number') {
       return health.total_contradictions;
@@ -855,6 +921,7 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     reopenHistoryEntry,
     openDocumentInVault,
     exploreInAtlas,
+    openTimelineForEntity,
     challengeInStressLab,
     runDemoPreset,
     savedDiscoveries,
@@ -863,6 +930,8 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     removeSavedDiscovery,
     dismissDiscovery,
     restoreAllDismissedDiscoveries,
+    savedEntityIds,
+    toggleSaveEntity,
     history,
     recordInvestigation,
     clearHistory,
