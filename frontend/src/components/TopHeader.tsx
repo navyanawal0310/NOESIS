@@ -33,7 +33,11 @@ const PAGE_META: Record<NavigationTab, { title: string; subtitle: string }> = {
   },
   atlas: {
     title: 'Knowledge Atlas',
-    subtitle: 'Explore entities, relationships, paths, and temporal scopes',
+    subtitle: 'Explore entities, paths, communities, comparisons, and evidence coverage',
+  },
+  timeline: {
+    title: 'Intelligence Timeline',
+    subtitle: 'Chronological events, intervals, document dates, and undated claims',
   },
   vault: {
     title: 'Source Vault',

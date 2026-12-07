@@ -7,6 +7,7 @@ import { HomePage } from './components/HomePage';
 import { InvestigationWorkspace } from './components/InvestigationWorkspace';
 import { DiscoveriesPage } from './components/DiscoveriesPage';
 import { KnowledgeGraphExplorer } from './components/KnowledgeGraphExplorer';
+import { TimelinePage } from './components/TimelinePage';
 import { SourceVault } from './components/SourceVault';
 import { ConflictRadar } from './components/ConflictRadar';
 import { StressLab } from './components/StressLab';
@@ -88,6 +89,7 @@ const NoesisShell: React.FC = () => {
     activeTab === 'investigation' ||
     activeTab === 'discoveries' ||
     activeTab === 'atlas' ||
+    activeTab === 'timeline' ||
     activeTab === 'vault';
 
   return (
@@ -146,6 +148,8 @@ const NoesisShell: React.FC = () => {
               lastRefreshTimestamp={lastRefreshTimestamp}
             />
           )}
+
+          {activeTab === 'timeline' && <TimelinePage />}
 
           {activeTab === 'vault' && (
             <SourceVault
