@@ -1,15 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ShieldAlert,
-  Scale,
+  Activity,
+  AlertTriangle,
+  CalendarClock,
+  Compass,
+  ExternalLink,
   FileText,
-  Clock,
-  ArrowRight,
-  Search,
+  FlaskConical,
   Network,
+  Scale,
+  Search,
+  ShieldAlert,
 } from 'lucide-react';
-import { Claim, Entity, Evidence } from '../types';
+import {
+  Claim,
+  ConflictBriefingItem,
+  ConflictCounterfactualResponse,
+  ConflictWorkflowStatus,
+  Entity,
+} from '../types';
 import { api } from '../services/api';
+import { useNoesis } from '../context/NoesisContext';
+import { useConflictAnnotations } from '../hooks/useConflictAnnotations';
+import { ConflictRelationshipGraph } from './conflicts/ConflictRelationshipGraph';
 
 interface ConflictRadarProps {
   onSelectClaim: (claim: Claim) => void;
@@ -18,12 +31,60 @@ interface ConflictRadarProps {
   onNavigateToAtlas?: () => void;
 }
 
-interface ContradictionEntry {
-  claim_1: Claim;
-  claim_2: Claim;
-  subject_id: string;
-  predicate: string;
-  conflict_type: string;
+const CATEGORY_LABELS: Record<string, { label: string; tone: string }> = {
+  EXPLICIT_NEGATION: {
+    label: 'Explicit Negation',
+    tone: 'bg-[#F43F5E]/15 border-[#F43F5E]/35 text-[#FDA4AF]',
+  },
+  FUNCTIONAL_VALUE_CONFLICT: {
+    label: 'Exclusive Value Conflict',
+    tone: 'bg-[#D97757]/15 border-[#D97757]/35 text-[#FDBA74]',
+  },
+  TEMPORAL_CONFLICT: {
+    label: 'Temporal Conflict',
+    tone: 'bg-[#E3B065]/15 border-[#E3B065]/35 text-[#FDE68A]',
+  },
+  ATTRIBUTION_CONFLICT: {
+    label: 'Uncertain / Attributed Allegation',
+    tone: 'bg-[#60A5FA]/15 border-[#60A5FA]/35 text-[#BFDBFE]',
+  },
+  POTENTIAL_CONFLICT: {
+    label: 'Potential Conflict (Unknown Dates)',
+    tone: 'bg-[#A78BFA]/15 border-[#A78BFA]/35 text-[#DDD6FE]',
+  },
+  COMPATIBLE_CLAIMS: {
+    label: 'Disjoint / Non-Active',
+    tone: 'bg-[#34D399]/15 border-[#34D399]/35 text-[#A7F3D0]',
+  },
+};
+
+const WORKFLOW_STATUSES: ConflictWorkflowStatus[] = [
+  'Unreviewed',
+  'Under investigation',
+  'Requires additional evidence',
+  'Reviewed',
+];
+
+const DATE_CATEGORY_LABEL: Record<string, string> = {
+  event_date: 'Event Date',
+  validity_period: 'Validity Period',
+  document_published: 'Document Published',
+  source_ingested: 'Source Ingested',
+};
+
+function highlightTokens(quote: string, uniqueTokens: string[]): React.ReactNode {
+  if (!uniqueTokens.length) return quote;
+  const set = new Set(uniqueTokens.map((t) => t.toLowerCase()));
+  const parts = quote.split(/(\b[A-Za-z][A-Za-z0-9_-]{2,}\b)/g);
+  return parts.map((part, idx) =>
+    set.has(part.toLowerCase()) ? (
+      <mark key={idx} className="bg-[#D97757]/25 text-[#F0EEE6] px-0.5 rounded">
+        {part}
+      </mark>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
 }
 
 export const ConflictRadar: React.FC<ConflictRadarProps> = ({
@@ -32,339 +93,777 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
   onSelectEntity,
   onNavigateToAtlas,
 }) => {
-  const [pairs, setPairs] = useState<ContradictionEntry[]>([]);
-  const [entitiesMap, setEntitiesMap] = useState<Record<string, Entity>>({});
-  const [evidenceMap, setEvidenceMap] = useState<Record<string, Evidence[]>>({});
+  const {
+    activeWorkspaceId,
+    health,
+    entities,
+    claims,
+    launchInvestigation,
+    challengeInStressLab,
+    exploreInAtlas,
+    openTimelineForEntity,
+    inspectClaimById,
+  } = useNoesis();
+
+  const [briefings, setBriefings] = useState<ConflictBriefingItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [selectedConflictId, setSelectedConflictId] = useState<string | null>(null);
+
+  // Filters
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedPredicate, setSelectedPredicate] = useState<string>('ALL');
+  const [predicateFilter, setPredicateFilter] = useState<string>('ALL');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [sourceFilter, setSourceFilter] = useState<string>('ALL');
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [eligibilityFilter, setEligibilityFilter] = useState<'ALL' | 'eligible_only'>('ALL');
+
+  // Center Workspace Sub-Tab
+  const [detailTab, setDetailTab] = useState<'comparison' | 'graph' | 'timeline' | 'counterfactual'>('comparison');
+
+  // In-place counterfactual test controls
+  const [cfExcludedDocs, setCfExcludedDocs] = useState<string[]>([]);
+  const [cfExcludedGroups, setCfExcludedGroups] = useState<string[]>([]);
+  const [cfTemporalScope, setCfTemporalScope] = useState<string>('');
+  const [cfResult, setCfResult] = useState<ConflictCounterfactualResponse | null>(null);
+  const [cfLoading, setCfLoading] = useState<boolean>(false);
+
+  const { getAnnotation, updateAnnotation } = useConflictAnnotations(activeWorkspaceId || 'default');
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([
-      api.getContradictions(),
-      api.getEntities(),
-    ])
-      .then(async ([contraData, ents]) => {
-        const rawPairs: ContradictionEntry[] = (contraData as any).contradictions || [];
-        setPairs(rawPairs);
-
-        const entMap: Record<string, Entity> = {};
-        for (const e of ents) {
-          entMap[e.id] = e;
+    setErrorMsg(null);
+    api
+      .getConflictIntelligence()
+      .then((res) => {
+        setBriefings(res.conflicts || []);
+        if (res.conflicts && res.conflicts.length > 0) {
+          setSelectedConflictId((prev) =>
+            prev && res.conflicts.some((c) => c.conflict_id === prev)
+              ? prev
+              : res.conflicts[0].conflict_id
+          );
+        } else {
+          setSelectedConflictId(null);
         }
-        setEntitiesMap(entMap);
-
-        // Fetch evidence for all involved claims
-        const evMap: Record<string, Evidence[]> = {};
-        for (const pair of rawPairs) {
-          const c1 = pair.claim_1;
-          const c2 = pair.claim_2;
-          if (c1 && !evMap[c1.id]) {
-            evMap[c1.id] = await api.getClaimEvidence(c1.id).catch(() => []);
-          }
-          if (c2 && !evMap[c2.id]) {
-            evMap[c2.id] = await api.getClaimEvidence(c2.id).catch(() => []);
-          }
-        }
-        setEvidenceMap(evMap);
       })
-      .catch((err) => console.error('Error fetching contradictions:', err))
+      .catch((err: any) => {
+        setErrorMsg(err?.message || 'Unable to load conflict briefings from backend.');
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [activeWorkspaceId, health?.graph_revision]);
 
-  const predicates = Array.from(new Set(pairs.map((p) => p.predicate))).sort();
+  const entityMap = useMemo(() => new Map(entities.map((e) => [e.id, e])), [entities]);
+  const claimMap = useMemo(() => new Map(claims.map((c) => [c.id, c])), [claims]);
 
-  const filteredPairs = pairs.filter((p) => {
-    if (selectedPredicate !== 'ALL' && p.predicate !== selectedPredicate) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const subName = (entitiesMap[p.subject_id]?.canonical_name || p.subject_id).toLowerCase();
-      const c1Obj = p.claim_1?.object_id.toLowerCase() || '';
-      const c2Obj = p.claim_2?.object_id.toLowerCase() || '';
-      return subName.includes(q) || c1Obj.includes(q) || c2Obj.includes(q) || p.predicate.toLowerCase().includes(q);
+  const predicates = useMemo(
+    () => Array.from(new Set(briefings.map((b) => b.predicate))).sort(),
+    [briefings]
+  );
+  const categories = useMemo(
+    () => Array.from(new Set(briefings.map((b) => b.conflict_classification))).sort(),
+    [briefings]
+  );
+  const allSources = useMemo(
+    () => Array.from(new Set(briefings.flatMap((b) => b.source_document_ids))).sort(),
+    [briefings]
+  );
+
+  const filteredBriefings = useMemo(() => {
+    return briefings.filter((b) => {
+      if (predicateFilter !== 'ALL' && b.predicate !== predicateFilter) return false;
+      if (categoryFilter !== 'ALL' && b.conflict_classification !== categoryFilter) return false;
+      if (sourceFilter !== 'ALL' && !b.source_document_ids.includes(sourceFilter)) return false;
+      const ann = getAnnotation(b.conflict_id);
+      if (statusFilter !== 'ALL' && ann.status !== statusFilter) return false;
+      if (eligibilityFilter === 'eligible_only') {
+        const hasElig1 = b.claim_1_evidence.some((e) => e.eligible_for_positive_reasoning);
+        const hasElig2 = b.claim_2_evidence.some((e) => e.eligible_for_positive_reasoning);
+        if (!hasElig1 && !hasElig2) return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const hit =
+          b.subject_name.toLowerCase().includes(q) ||
+          b.claim_1_target_name.toLowerCase().includes(q) ||
+          b.claim_2_target_name.toLowerCase().includes(q) ||
+          b.predicate.toLowerCase().includes(q) ||
+          b.summary.toLowerCase().includes(q);
+        if (!hit) return false;
+      }
+      return true;
+    });
+  }, [
+    briefings,
+    predicateFilter,
+    categoryFilter,
+    sourceFilter,
+    statusFilter,
+    eligibilityFilter,
+    searchQuery,
+    getAnnotation,
+  ]);
+
+  const activeConflict = useMemo(
+    () =>
+      filteredBriefings.find((b) => b.conflict_id === selectedConflictId) ||
+      filteredBriefings[0] ||
+      null,
+    [filteredBriefings, selectedConflictId]
+  );
+
+  useEffect(() => {
+    setCfExcludedDocs([]);
+    setCfExcludedGroups([]);
+    setCfTemporalScope('');
+    setCfResult(null);
+  }, [activeConflict?.conflict_id]);
+
+  const handleRunConflictCounterfactual = async (
+    exclDocs: string[],
+    exclGroups: string[],
+    temporalOverride: string
+  ) => {
+    if (!activeConflict) return;
+    setCfLoading(true);
+    try {
+      const res = await api.runConflictCounterfactual({
+        claim_1_id: activeConflict.claim_1.id,
+        claim_2_id: activeConflict.claim_2.id,
+        excluded_document_ids: exclDocs,
+        excluded_source_groups: exclGroups,
+        temporal_constraint: temporalOverride.trim() || null,
+      });
+      setCfResult(res);
+    } catch {
+      setCfResult(null);
+    } finally {
+      setCfLoading(false);
     }
-    return true;
-  });
+  };
+
+  const activeAnnotation = activeConflict ? getAnnotation(activeConflict.conflict_id) : null;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
-      {/* Header Banner */}
-      <div className="bg-graphite-900 border border-graphite-800 rounded-xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2.5 mb-1.5">
-            <ShieldAlert className="w-5 h-5 text-coral-400" />
-            <h2 className="text-base font-semibold text-white tracking-tight">Conflict Radar (Dialectical Contradictions)</h2>
+    <div className="w-full h-full flex flex-col bg-[#141413] text-[#F0EEE6] overflow-hidden">
+      {/* Header & Filter Strip */}
+      <header className="px-4 py-2.5 border-b border-[#343430] bg-[#181816] flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 mr-2">
+          <div className="w-8 h-8 rounded-lg bg-[#F43F5E]/15 border border-[#F43F5E]/35 flex items-center justify-center">
+            <ShieldAlert className="w-4 h-4 text-[#F43F5E]" />
           </div>
-          <p className="text-xs text-graphite-400 leading-relaxed max-w-2xl">
-            Detects contradictory assertions across disparate corpus documents. Opposing claims are compared side-by-side with exact source quotations and temporal scoping.
-          </p>
-        </div>
-
-        {/* Epistemic Notice & Atlas Navigation */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          {onNavigateToAtlas && (
-            <button
-              onClick={onNavigateToAtlas}
-              className="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-mono flex items-center space-x-1.5 transition-colors"
-            >
-              <Network className="w-3.5 h-3.5" />
-              <span>Inspect in Atlas</span>
-            </button>
-          )}
-
-          <div className="p-3 rounded-lg bg-coral-950/20 border border-coral-500/30 text-xs text-coral-300/90 max-w-md">
-            <div className="flex items-center space-x-1.5 font-semibold text-coral-400 mb-0.5 font-mono">
-              <Scale className="w-3.5 h-3.5" />
-              <span>Epistemic Dialectic Standard</span>
-            </div>
-            <p className="text-[11px] leading-relaxed">
-              Majority source frequency does not establish ground truth. Opposing evidence is held in tension for empirical falsification.
+          <div>
+            <h2 className="text-[13.5px] font-semibold text-[#F0EEE6]">Conflict Radar</h2>
+            <p className="text-[10.5px] text-[#8C8A82]">
+              Competing assertions, quotations &amp; counterfactual sensitivity
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-graphite-900 border border-graphite-800 rounded-xl shadow-md text-xs">
-        <div className="flex items-center space-x-3">
-          {/* Search Box */}
-          <div className="relative">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by subject or object..."
-              className="pl-8 pr-3 py-1.5 bg-obsidian-950 border border-graphite-750 focus:border-indigo-500 rounded-lg text-xs text-slate-200 placeholder-graphite-500 focus:outline-none w-56"
-            />
-            <Search className="w-3.5 h-3.5 text-graphite-500 absolute left-2.5 top-2.5" />
+        <div className="relative flex-1 min-w-[170px] max-w-[240px]">
+          <Search className="w-3.5 h-3.5 text-[#7E7C75] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter entity, predicate..."
+            className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[12px] text-[#F0EEE6] placeholder-[#6E6C65]"
+          />
+        </div>
+
+        <select
+          aria-label="Filter by predicate"
+          value={predicateFilter}
+          onChange={(e) => setPredicateFilter(e.target.value)}
+          className="px-2 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[11.5px] text-[#F0EEE6]"
+        >
+          <option value="ALL">All predicates</option>
+          {predicates.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by conflict category"
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="px-2 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[11.5px] text-[#F0EEE6]"
+        >
+          <option value="ALL">All categories</option>
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {CATEGORY_LABELS[c]?.label || c}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by source document"
+          value={sourceFilter}
+          onChange={(e) => setSourceFilter(e.target.value)}
+          className="px-2 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[11.5px] text-[#F0EEE6]"
+        >
+          <option value="ALL">All sources</option>
+          {allSources.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by resolution status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="px-2 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[11.5px] text-[#F0EEE6]"
+        >
+          <option value="ALL">All workflow statuses</option>
+          {WORKFLOW_STATUSES.map((st) => (
+            <option key={st} value={st}>
+              {st}
+            </option>
+          ))}
+        </select>
+
+        <label className="flex items-center gap-1.5 text-[11px] text-[#A6A59F] cursor-pointer px-2">
+          <input
+            type="checkbox"
+            checked={eligibilityFilter === 'eligible_only'}
+            onChange={(e) =>
+              setEligibilityFilter(e.target.checked ? 'eligible_only' : 'ALL')
+            }
+            className="accent-[#D97757]"
+          />
+          <span>Eligible evidence only</span>
+        </label>
+      </header>
+
+      {/* Main 3-Pane Conflict Intelligence Workspace */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {/* Left: Conflict Briefing List */}
+        <aside className="w-[300px] shrink-0 border-r border-[#343430] bg-[#181816] flex flex-col overflow-hidden">
+          <div className="px-3.5 py-2.5 border-b border-[#343430] bg-[#1B1B19] flex items-center justify-between text-[11px] text-[#8C8A82]">
+            <span className="uppercase tracking-wider font-semibold">
+              Detected Conflicts ({filteredBriefings.length})
+            </span>
           </div>
 
-          {/* Predicate Selector */}
-          <div className="flex items-center space-x-1.5 text-graphite-400 font-mono">
-            <span>Predicate:</span>
-            <select
-              value={selectedPredicate}
-              onChange={(e) => setSelectedPredicate(e.target.value)}
-              className="bg-obsidian-950 border border-graphite-750 text-slate-200 rounded px-2.5 py-1 text-xs focus:outline-none"
-            >
-              <option value="ALL">All Predicates ({pairs.length})</option>
-              {predicates.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
+          <div className="flex-1 overflow-y-auto p-3 space-y-2">
+            {loading ? (
+              <div className="p-4 text-[12px] text-[#8C8A82] flex items-center gap-2">
+                <Activity className="w-4 h-4 animate-spin text-[#D97757]" />
+                <span>Evaluating conflict pairs...</span>
+              </div>
+            ) : errorMsg ? (
+              <div className="p-3 rounded-lg border border-[#F43F5E]/40 bg-[#F43F5E]/10 text-[12px] text-[#FDA4AF]">
+                {errorMsg}
+              </div>
+            ) : filteredBriefings.length === 0 ? (
+              <div className="p-4 text-[12px] text-[#8C8A82] leading-relaxed">
+                No conflicts detected for the current corpus or filter combination.
+              </div>
+            ) : (
+              filteredBriefings.map((item) => {
+                const selected = activeConflict?.conflict_id === item.conflict_id;
+                const catMeta = CATEGORY_LABELS[item.conflict_classification];
+                const ann = getAnnotation(item.conflict_id);
+                return (
+                  <button
+                    key={item.conflict_id}
+                    onClick={() => setSelectedConflictId(item.conflict_id)}
+                    className={`w-full text-left p-3 rounded-lg border transition-colors space-y-1.5 ${
+                      selected
+                        ? 'border-[#D97757] bg-[#D97757]/10'
+                        : 'border-[#343430] bg-[#141413] hover:border-[#494842]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-1.5 py-0.5 rounded border text-[9.5px] font-medium ${
+                          catMeta?.tone || 'bg-[#242422] border-[#343430] text-[#E6E4DC]'
+                        }`}
+                      >
+                        {catMeta?.label || item.conflict_classification}
+                      </span>
+                      <span className="text-[10px] font-mono text-[#8C8A82]">{ann.status}</span>
+                    </div>
+                    <div className="text-[12.5px] font-medium text-[#F0EEE6]">
+                      {item.subject_name}{' '}
+                      <span className="text-[#D97757] font-mono text-[11px]">{item.predicate}</span>
+                    </div>
+                    <p className="text-[11px] text-[#A6A59F] line-clamp-2">{item.summary}</p>
+                  </button>
+                );
+              })
+            )}
           </div>
-        </div>
+        </aside>
 
-        <div className="text-xs text-graphite-400 font-mono">
-          Showing <span className="text-white font-bold">{filteredPairs.length}</span> contested assertions
-        </div>
-      </div>
-
-      {/* Pairs List */}
-      {loading ? (
-        <div className="p-12 text-center text-xs text-graphite-400 font-mono">
-          Scanning knowledge substrate for dialectical contradictions...
-        </div>
-      ) : filteredPairs.length === 0 ? (
-        <div className="p-12 text-center rounded-xl bg-graphite-900 border border-graphite-800 text-graphite-400 text-xs">
-          No dialectical contradictions match the active search criteria.
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {filteredPairs.map((pair, idx) => {
-            const c1 = pair.claim_1;
-            const c2 = pair.claim_2;
-            const subName = entitiesMap[pair.subject_id]?.canonical_name || pair.subject_id;
-            const ev1 = c1 ? evidenceMap[c1.id] || [] : [];
-            const ev2 = c2 ? evidenceMap[c2.id] || [] : [];
-
-            return (
-              <div
-                key={idx}
-                className="bg-graphite-900 border border-coral-500/30 rounded-xl overflow-hidden shadow-xl"
-              >
-                {/* Contradiction Header */}
-                <div className="px-6 py-3.5 bg-obsidian-950 border-b border-graphite-800 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center space-x-3">
-                    <span className="text-xs font-mono font-bold text-coral-400 px-2.5 py-0.5 rounded bg-coral-500/10 border border-coral-500/20">
-                      DISPUTE #{idx + 1}
-                    </span>
-                    <span className="text-sm font-semibold text-white">
-                      Subject:{' '}
+        {/* Center: Active Conflict Briefing & Subviews */}
+        <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#141413]">
+          {!activeConflict ? (
+            <div className="flex-1 flex items-center justify-center p-6 text-center text-[13px] text-[#8C8A82]">
+              Select a detected conflict from the left panel to inspect competing quotations, temporal scopes, and counterfactual tests.
+            </div>
+          ) : (
+            <>
+              {/* Briefing Action Banner */}
+              <div className="px-5 py-3.5 border-b border-[#343430] bg-[#181816] space-y-3 shrink-0">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1 max-w-2xl">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => {
-                          const ent = entitiesMap[pair.subject_id];
+                          const ent = entityMap.get(activeConflict.subject_id);
                           if (ent && onSelectEntity) onSelectEntity(ent);
                         }}
-                        className="text-indigo-300 hover:text-indigo-200 underline font-bold"
+                        className="text-[15px] font-semibold text-[#F0EEE6] hover:text-[#D97757]"
                       >
-                        {subName}
+                        {activeConflict.subject_name}
                       </button>
-                    </span>
-                    <span className="text-xs font-mono text-cyan-300 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-800">
-                      --[{pair.predicate}]--&gt;
-                    </span>
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#242422] border border-[#343430] text-[#D97757]">
+                        {activeConflict.predicate}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#A6A59F]">
+                        Temporal: {activeConflict.temporal_compatibility}
+                      </span>
+                    </div>
+                    <p className="text-[12.5px] text-[#D6D4CC]">{activeConflict.summary}</p>
+                    <p className="text-[11px] text-[#8C8A82]">{activeConflict.reason}</p>
                   </div>
 
-                  <span className="text-[11px] font-mono uppercase text-graphite-400">
-                    Type: <strong className="text-slate-300">{pair.conflict_type.replace('_', ' ')}</strong>
-                  </span>
+                  {/* Cross-module actions */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => {
+                        const h = activeConflict.stress_lab_handoff;
+                        challengeInStressLab({
+                          id: h.id,
+                          title: h.title,
+                          question: h.question,
+                          plan: h.plan,
+                          targetEntityId: h.target_entity_id,
+                          targetName: h.target_name,
+                          sourceDocumentIds: [],
+                          excludedDocumentIds: [],
+                          temporalConstraint: activeConflict.claim_1.temporal_scope || null,
+                          claimIds: [activeConflict.claim_1.id, activeConflict.claim_2.id],
+                          sourceModule: 'conflict_radar',
+                        });
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-[#D97757] hover:bg-[#e18566] text-[#141413] text-[12px] font-semibold flex items-center gap-1.5"
+                    >
+                      <FlaskConical className="w-3.5 h-3.5" />
+                      <span>Test in Stress Lab</span>
+                    </button>
+                    <button
+                      onClick={() =>
+                        launchInvestigation(
+                          `Investigate conflicting claims about ${activeConflict.subject_name} (${activeConflict.predicate})`,
+                          { autoExecute: true }
+                        )
+                      }
+                      className="px-2.5 py-1.5 rounded-lg bg-[#242422] hover:bg-[#30302C] border border-[#343430] text-[12px] text-[#F0EEE6] flex items-center gap-1.5"
+                    >
+                      <Compass className="w-3.5 h-3.5 text-[#D97757]" />
+                      <span>Start Investigation</span>
+                    </button>
+                    <button
+                      onClick={() =>
+                        onNavigateToAtlas
+                          ? onNavigateToAtlas()
+                          : exploreInAtlas({ entityId: activeConflict.subject_id, lens: 'conflicts' })
+                      }
+                      className="px-2.5 py-1.5 rounded-lg bg-[#242422] hover:bg-[#30302C] border border-[#343430] text-[12px] text-[#F0EEE6] flex items-center gap-1.5"
+                    >
+                      <Network className="w-3.5 h-3.5 text-[#5E9E7C]" />
+                      <span>Explore in Atlas</span>
+                    </button>
+                  </div>
                 </div>
 
-                {/* Side-by-Side Contested Claims */}
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-graphite-800">
-                  {/* Thesis / Claim A */}
-                  <div className="p-6 space-y-4 bg-obsidian-900/40">
-                    <div className="flex items-center justify-between pb-2 border-b border-graphite-800">
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs font-bold text-emerald-400 font-mono uppercase">
-                          Claim A (Thesis)
-                        </span>
-                        <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${
-                            c1.polarity === 'affirmed'
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                              : 'bg-coral-500/10 text-coral-400 border border-coral-500/20'
-                          }`}
-                        >
-                          {c1.polarity}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-mono text-graphite-400">
-                        ID: {c1.id.substring(0, 12)}...
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-[10px] text-graphite-400 font-mono uppercase">Asserted Target:</span>
-                      <p className="text-sm font-bold text-slate-100">
-                        {entitiesMap[c1.object_id]?.canonical_name || c1.object_id}
-                      </p>
-                    </div>
-
-                    {c1.temporal_scope && (
-                      <div className="flex items-center space-x-1.5 text-xs text-graphite-300 font-mono">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Temporal: {c1.temporal_scope}</span>
-                      </div>
-                    )}
-
-                    {/* Quotation Provenance */}
-                    <div className="space-y-2 pt-2 border-t border-graphite-800/80">
-                      <span className="text-[10px] text-graphite-400 font-mono uppercase block">
-                        Source Evidence ({ev1.length}):
-                      </span>
-                      {ev1.map((ev, eIdx) => (
-                        <div
-                          key={eIdx}
-                          className="p-3 rounded-lg bg-obsidian-950 border border-graphite-800 text-xs space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between text-[11px] font-mono">
-                            <button
-                              onClick={() => onSelectDocument(ev.document_id)}
-                              className="text-indigo-400 hover:text-indigo-300 flex items-center space-x-1 font-semibold"
-                            >
-                              <FileText className="w-3 h-3" />
-                              <span>{ev.document_id}</span>
-                            </button>
-                            <span className="text-graphite-400">Offsets: [{ev.char_offset_start}:{ev.char_offset_end}]</span>
-                          </div>
-                          <p className="text-slate-300 italic text-[11px] bg-graphite-900/60 p-2 rounded border border-graphite-800">
-                            "{ev.quote}"
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <button
-                      onClick={() => onSelectClaim(c1)}
-                      className="w-full py-1.5 rounded-lg bg-graphite-850 hover:bg-graphite-800 text-graphite-300 hover:text-white border border-graphite-750 text-xs font-mono transition-colors flex items-center justify-center space-x-1.5"
-                    >
-                      <span>Inspect Claim in Evidence Drawer</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
+                {/* Sub-tabs inside active briefing */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex items-center gap-1 bg-[#141413] p-0.5 rounded-lg border border-[#343430]">
+                    {[
+                      { id: 'comparison', label: 'Side-by-Side Comparison' },
+                      { id: 'graph', label: 'Conflict Graph' },
+                      { id: 'timeline', label: 'Conflict Timeline' },
+                      { id: 'counterfactual', label: 'Counterfactual Test' },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setDetailTab(tab.id as any)}
+                        className={`px-3 py-1 rounded-md text-[11.5px] font-medium transition-colors ${
+                          detailTab === tab.id
+                            ? 'bg-[#242422] text-[#F0EEE6]'
+                            : 'text-[#8C8A82] hover:text-[#F0EEE6]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
                   </div>
 
-                  {/* Antithesis / Claim B */}
-                  <div className="p-6 space-y-4 bg-obsidian-900/40">
-                    <div className="flex items-center justify-between pb-2 border-b border-graphite-800">
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs font-bold text-coral-400 font-mono uppercase">
-                          Claim B (Antithesis)
-                        </span>
-                        <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${
-                            c2.polarity === 'affirmed'
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                              : 'bg-coral-500/10 text-coral-400 border border-coral-500/20'
-                          }`}
-                        >
-                          {c2.polarity}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-mono text-graphite-400">
-                        ID: {c2.id.substring(0, 12)}...
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-[10px] text-graphite-400 font-mono uppercase">Asserted Target:</span>
-                      <p className="text-sm font-bold text-slate-100">
-                        {entitiesMap[c2.object_id]?.canonical_name || c2.object_id}
-                      </p>
-                    </div>
-
-                    {c2.temporal_scope && (
-                      <div className="flex items-center space-x-1.5 text-xs text-graphite-300 font-mono">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Temporal: {c2.temporal_scope}</span>
-                      </div>
-                    )}
-
-                    {/* Quotation Provenance */}
-                    <div className="space-y-2 pt-2 border-t border-graphite-800/80">
-                      <span className="text-[10px] text-graphite-400 font-mono uppercase block">
-                        Source Evidence ({ev2.length}):
-                      </span>
-                      {ev2.map((ev, eIdx) => (
-                        <div
-                          key={eIdx}
-                          className="p-3 rounded-lg bg-obsidian-950 border border-graphite-800 text-xs space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between text-[11px] font-mono">
-                            <button
-                              onClick={() => onSelectDocument(ev.document_id)}
-                              className="text-indigo-400 hover:text-indigo-300 flex items-center space-x-1 font-semibold"
-                            >
-                              <FileText className="w-3 h-3" />
-                              <span>{ev.document_id}</span>
-                            </button>
-                            <span className="text-graphite-400">Offsets: [{ev.char_offset_start}:{ev.char_offset_end}]</span>
-                          </div>
-                          <p className="text-slate-300 italic text-[11px] bg-graphite-900/60 p-2 rounded border border-graphite-800">
-                            "{ev.quote}"
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <button
-                      onClick={() => onSelectClaim(c2)}
-                      className="w-full py-1.5 rounded-lg bg-graphite-850 hover:bg-graphite-800 text-graphite-300 hover:text-white border border-graphite-750 text-xs font-mono transition-colors flex items-center justify-center space-x-1.5"
-                    >
-                      <span>Inspect Claim in Evidence Drawer</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#8C8A82]">
+                    <Scale className="w-3.5 h-3.5 text-[#D97757]" />
+                    <span>Source frequency alone never determines truth.</span>
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      )}
+
+              {/* Tab Content */}
+              {detailTab === 'comparison' && (
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {/* Side A */}
+                    <div className="p-4 rounded-xl border border-[#34D399]/30 bg-[#181816] space-y-3">
+                      <div className="flex items-center justify-between border-b border-[#2C2C28] pb-2">
+                        <span className="text-[11px] font-mono uppercase text-[#34D399] font-semibold">
+                          Claim A (Thesis)
+                        </span>
+                        <span className="text-[10.5px] font-mono text-[#A6A59F]">
+                          {activeConflict.claim_1.polarity} · {activeConflict.claim_1_modality}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="text-[10.5px] text-[#8C8A82]">Asserted Value</div>
+                        <div className="text-[14px] font-semibold text-[#F0EEE6]">
+                          {activeConflict.claim_1_target_name}
+                        </div>
+                        {activeConflict.claim_1.temporal_scope && (
+                          <div className="text-[11px] font-mono text-[#E3B065] mt-1">
+                            Scope: {activeConflict.claim_1.temporal_scope}
+                          </div>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        {activeConflict.claim_1_evidence.map((ev) => (
+                          <div
+                            key={ev.evidence_id}
+                            className="p-3 rounded-lg border border-[#343430] bg-[#141413] space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between text-[11px]">
+                              <button
+                                onClick={() => onSelectDocument(ev.document_id)}
+                                className="text-[#D97757] hover:underline font-medium flex items-center gap-1"
+                              >
+                                <FileText className="w-3 h-3" />
+                                <span>{ev.document_title}</span>
+                              </button>
+                              <span className="font-mono text-[#7E7C75]">
+                                [{ev.char_offset_start}:{ev.char_offset_end}]
+                              </span>
+                            </div>
+                            <p className="text-[12px] text-[#E6E4DC] leading-relaxed">
+                              &ldquo;{highlightTokens(ev.quote, activeConflict.textual_diff.unique_to_claim_1)}&rdquo;
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        onClick={() => {
+                          const full = claimMap.get(activeConflict.claim_1.id);
+                          onSelectClaim(full || activeConflict.claim_1);
+                        }}
+                        className="w-full py-1.5 rounded bg-[#242422] hover:bg-[#30302C] text-[11.5px] text-[#F0EEE6]"
+                      >
+                        Inspect Evidence in Global Drawer
+                      </button>
+                    </div>
+
+                    {/* Side B */}
+                    <div className="p-4 rounded-xl border border-[#F43F5E]/30 bg-[#181816] space-y-3">
+                      <div className="flex items-center justify-between border-b border-[#2C2C28] pb-2">
+                        <span className="text-[11px] font-mono uppercase text-[#F43F5E] font-semibold">
+                          Claim B (Opposing)
+                        </span>
+                        <span className="text-[10.5px] font-mono text-[#A6A59F]">
+                          {activeConflict.claim_2.polarity} · {activeConflict.claim_2_modality}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="text-[10.5px] text-[#8C8A82]">Asserted Value</div>
+                        <div className="text-[14px] font-semibold text-[#F0EEE6]">
+                          {activeConflict.claim_2_target_name}
+                        </div>
+                        {activeConflict.claim_2.temporal_scope && (
+                          <div className="text-[11px] font-mono text-[#E3B065] mt-1">
+                            Scope: {activeConflict.claim_2.temporal_scope}
+                          </div>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        {activeConflict.claim_2_evidence.map((ev) => (
+                          <div
+                            key={ev.evidence_id}
+                            className="p-3 rounded-lg border border-[#343430] bg-[#141413] space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between text-[11px]">
+                              <button
+                                onClick={() => onSelectDocument(ev.document_id)}
+                                className="text-[#D97757] hover:underline font-medium flex items-center gap-1"
+                              >
+                                <FileText className="w-3 h-3" />
+                                <span>{ev.document_title}</span>
+                              </button>
+                              <span className="font-mono text-[#7E7C75]">
+                                [{ev.char_offset_start}:{ev.char_offset_end}]
+                              </span>
+                            </div>
+                            <p className="text-[12px] text-[#E6E4DC] leading-relaxed">
+                              &ldquo;{highlightTokens(ev.quote, activeConflict.textual_diff.unique_to_claim_2)}&rdquo;
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        onClick={() => {
+                          const full = claimMap.get(activeConflict.claim_2.id);
+                          onSelectClaim(full || activeConflict.claim_2);
+                        }}
+                        className="w-full py-1.5 rounded bg-[#242422] hover:bg-[#30302C] text-[11.5px] text-[#F0EEE6]"
+                      >
+                        Inspect Evidence in Global Drawer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {detailTab === 'graph' && (
+                <ConflictRelationshipGraph
+                  conflict={activeConflict}
+                  onSelectClaimId={(cid) => void inspectClaimById(cid)}
+                  onSelectDocumentId={onSelectDocument}
+                />
+              )}
+
+              {detailTab === 'timeline' && (
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[12px] text-[#A6A59F]">
+                      Chronological sequence keeping Event Dates, Validity Periods, Document Publication Dates, and Ingestion Timestamps strictly distinct.
+                    </p>
+                    <button
+                      onClick={() => openTimelineForEntity(activeConflict.subject_id)}
+                      className="text-[12px] text-[#D97757] hover:underline flex items-center gap-1"
+                    >
+                      <CalendarClock className="w-3.5 h-3.5" />
+                      <span>Open Full Entity Timeline</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {activeConflict.timeline_items.map((tl) => (
+                      <div
+                        key={tl.item_id}
+                        className="p-3 rounded-lg border border-[#343430] bg-[#181816] flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-[#D97757]/15 border border-[#D97757]/30 text-[#D97757] font-mono text-[10px]">
+                              {DATE_CATEGORY_LABEL[tl.date_category] || tl.date_category}
+                            </span>
+                            <span className="font-mono text-[12px] text-[#F0EEE6]">
+                              {tl.display_date}
+                            </span>
+                          </div>
+                          <div className="text-[12.5px] font-medium text-[#E6E4DC]">{tl.label}</div>
+                          <div className="text-[11px] text-[#8C8A82]">{tl.detail}</div>
+                        </div>
+                        {tl.document_id && (
+                          <button
+                            onClick={() => onSelectDocument(tl.document_id!)}
+                            className="text-[11px] text-[#D97757] hover:underline flex items-center gap-1"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Source</span>
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {detailTab === 'counterfactual' && (
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  <div className="p-3 rounded-lg border border-[#E3B065]/35 bg-[#E3B065]/10 text-[12px] text-[#FDE68A] flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>
+                      Excluding opposing documents tests how conflict status behaves inside a filtered subset — absence of opposing evidence never proves a claim factually true.
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-xl border border-[#343430] bg-[#181816] space-y-3">
+                      <div className="text-[12px] font-semibold text-[#F0EEE6]">
+                        Exclude Conflict Sources &amp; Temporal Scope
+                      </div>
+                      <div className="space-y-1.5">
+                        {activeConflict.source_document_ids.map((did) => {
+                          const checked = cfExcludedDocs.includes(did);
+                          const isA = activeConflict.claim_1_evidence.some((e) => e.document_id === did);
+                          return (
+                            <label
+                              key={did}
+                              className="flex items-center justify-between p-2 rounded bg-[#141413] border border-[#2C2C28] text-[12px] cursor-pointer"
+                            >
+                              <span className="flex items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => {
+                                    const next = checked
+                                      ? cfExcludedDocs.filter((x) => x !== did)
+                                      : [...cfExcludedDocs, did];
+                                    setCfExcludedDocs(next);
+                                    void handleRunConflictCounterfactual(
+                                      next,
+                                      cfExcludedGroups,
+                                      cfTemporalScope
+                                    );
+                                  }}
+                                  className="accent-[#D97757]"
+                                />
+                                <span className="font-mono">{did}</span>
+                              </span>
+                              <span className="text-[10px] font-mono text-[#8C8A82]">
+                                {isA ? 'Supports Claim A' : 'Supports Claim B'}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10.5px] uppercase tracking-wider text-[#8C8A82]">
+                          Restrict Temporal Scope (optional, e.g. 2020)
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={cfTemporalScope}
+                            onChange={(e) => setCfTemporalScope(e.target.value)}
+                            placeholder="e.g., 2020 or 2021-2023"
+                            className="flex-1 px-2.5 py-1.5 rounded bg-[#141413] border border-[#343430] text-[12px]"
+                          />
+                          <button
+                            onClick={() =>
+                              void handleRunConflictCounterfactual(
+                                cfExcludedDocs,
+                                cfExcludedGroups,
+                                cfTemporalScope
+                              )
+                            }
+                            className="px-3 py-1.5 rounded bg-[#D97757] text-[#141413] text-[12px] font-semibold"
+                          >
+                            Apply
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-xl border border-[#343430] bg-[#181816] space-y-3">
+                      <div className="text-[12px] font-semibold text-[#F0EEE6]">
+                        Recomputed Conflict Outcome
+                      </div>
+                      {cfLoading ? (
+                        <div className="text-[12px] text-[#8C8A82] flex items-center gap-2">
+                          <Activity className="w-4 h-4 animate-spin text-[#D97757]" />
+                          <span>Recomputing conflict semantics...</span>
+                        </div>
+                      ) : !cfResult ? (
+                        <p className="text-[12px] text-[#8C8A82]">
+                          Toggle a supporting or opposing document on the left to observe real backend conflict recomputation.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5 text-[12px]">
+                          <div className="px-2.5 py-1.5 rounded bg-[#D97757]/15 border border-[#D97757]/40 text-[#F0EEE6] font-semibold">
+                            {cfResult.modified_status}
+                          </div>
+                          <p className="text-[#D6D4CC]">{cfResult.explanation}</p>
+                          <div className="text-[11px] font-mono text-[#8C8A82]">
+                            Remaining Claim A evidence: {cfResult.surviving_claim_1_evidence_count} ·
+                            Claim B: {cfResult.surviving_claim_2_evidence_count}
+                          </div>
+                          <p className="text-[11px] text-[#E3B065] border-t border-[#2C2C28] pt-2">
+                            {cfResult.epistemic_note}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+
+        {/* Right: Resolution & Workflow Organization Panel */}
+        {activeConflict && activeAnnotation && (
+          <aside className="w-[290px] shrink-0 border-l border-[#343430] bg-[#181816] flex flex-col overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#343430] bg-[#1B1B19] text-[12.5px] font-semibold text-[#F0EEE6]">
+              Resolution Workspace
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10.5px] uppercase tracking-wider text-[#8C8A82]">
+                  Review Workflow Status
+                </label>
+                <select
+                  aria-label="Conflict review status"
+                  value={activeAnnotation.status}
+                  onChange={(e) =>
+                    updateAnnotation(activeConflict.conflict_id, {
+                      status: e.target.value as ConflictWorkflowStatus,
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[12px] text-[#F0EEE6]"
+                >
+                  {WORKFLOW_STATUSES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[10.5px] text-[#7E7C75]">
+                  Local analyst organization only — never overwrites extracted corpus claims or asserts unverified ground truth.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10.5px] uppercase tracking-wider text-[#8C8A82]">
+                  Analyst Notes
+                </label>
+                <textarea
+                  value={activeAnnotation.notes}
+                  onChange={(e) =>
+                    updateAnnotation(activeConflict.conflict_id, { notes: e.target.value })
+                  }
+                  rows={5}
+                  placeholder="Record verification leads, missing evidence questions, or temporal caveats..."
+                  className="w-full px-2.5 py-2 rounded-lg bg-[#141413] border border-[#343430] text-[12px] text-[#F0EEE6] placeholder-[#6E6C65]"
+                />
+              </div>
+
+              <div className="p-3 rounded-lg border border-[#343430] bg-[#141413] space-y-1.5">
+                <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8C8A82]">
+                  Temporal &amp; Scope Limitations
+                </div>
+                {activeConflict.limitations.map((lim, idx) => (
+                  <p key={idx} className="text-[11px] text-[#A6A59F] leading-snug">
+                    • {lim}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </aside>
+        )}
+      </div>
     </div>
   );
 };
