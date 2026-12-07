@@ -291,3 +291,178 @@ def test_presets_and_temporal_constraint_preservation():
     assert len(presets_payload["presets"]) >= 2
     for preset in presets_payload["presets"]:
         assert preset["verified_baseline_paths"] >= 1
+
+
+def test_stress_lab_evidence_exclusion_warnings_and_paths():
+    repo = _build_test_repo()
+    engine = BoundedReasoningEngine(repo)
+    svc = StressConflictAnalyticsService(engine)
+
+    plan = StructuredQueryPlan(
+        start_entity="ent_alpha",
+        steps=[
+            TraversalStep(predicate="FOUNDED", direction="outgoing"),
+            TraversalStep(predicate="DEVELOPED", direction="outgoing"),
+        ],
+        max_hops=2,
+        target_entity_id="ent_techx",
+        temporal_constraint="2019-2023",
+    )
+
+    # Exclude individual evidence record ev1 -> invalidates the founding path
+    excl_ev = svc.evaluate_experiment(
+        StressExperimentRequest(
+            investigation_id="inv_ev_test",
+            query_plan=plan,
+            target_entity_id="ent_techx",
+            excluded_evidence_ids=["ev1"],
+        )
+    )
+    assert excl_ev["investigation_id"] == "inv_ev_test"
+    assert excl_ev["execution_duration_ms"] >= 0
+    assert excl_ev["conclusion_comparison"]["outcome_category"] == "Conclusion no longer supported"
+    assert excl_ev["conclusion_comparison"]["excluded_evidence_ids"] == ["ev1"]
+    assert len(excl_ev["surviving_paths"]) == 0
+    assert len(excl_ev["invalidated_paths"]) == 1
+    assert "c_founded" in excl_ev["invalidated_paths"][0]["claim_ids"]
+    assert isinstance(excl_ev["robustness_assessment"]["experiment_outcomes"], dict)
+    # Underlying repository stays intact
+    assert repo.get_evidence("ev1") is not None
+
+    # Restore evidence record -> path survives again
+    restored = svc.evaluate_experiment(
+        StressExperimentRequest(
+            investigation_id="inv_ev_test",
+            query_plan=plan,
+            target_entity_id="ent_techx",
+            excluded_evidence_ids=[],
+        )
+    )
+    assert restored["conclusion_comparison"]["outcome_category"] == "Conclusion remains supported"
+    assert len(restored["surviving_paths"]) == 1
+    assert len(restored["invalidated_paths"]) == 0
+
+
+def test_stress_lab_temporal_override_missing_doc_and_empty_whitelist():
+    repo = _build_test_repo()
+    engine = BoundedReasoningEngine(repo)
+    svc = StressConflictAnalyticsService(engine)
+
+    plan = StructuredQueryPlan(
+        start_entity="ent_alpha",
+        steps=[
+            TraversalStep(predicate="FOUNDED", direction="outgoing"),
+            TraversalStep(predicate="DEVELOPED", direction="outgoing"),
+        ],
+        max_hops=2,
+        target_entity_id="ent_techx",
+        temporal_constraint="2019-2023",
+    )
+
+    # Temporal override incompatible with 2019/2021 claims
+    temp_res = svc.evaluate_experiment(
+        StressExperimentRequest(
+            query_plan=plan,
+            target_entity_id="ent_techx",
+            temporal_override="2099",
+        )
+    )
+    assert temp_res["original_plan"]["temporal_constraint"] == "2019-2023"
+    assert temp_res["modified_plan"]["temporal_constraint"] == "2099"
+    assert temp_res["conclusion_comparison"]["outcome_category"] == "Conclusion no longer supported"
+
+    # Missing document warning
+    missing_res = svc.evaluate_experiment(
+        StressExperimentRequest(
+            query_plan=plan,
+            target_entity_id="ent_techx",
+            excluded_document_ids=["DOC_DOES_NOT_EXIST"],
+        )
+    )
+    assert any("DOC_DOES_NOT_EXIST" in w for w in missing_res["warnings"])
+
+    # Empty source whitelist guard
+    empty_res = svc.evaluate_experiment(
+        StressExperimentRequest(
+            query_plan=plan,
+            target_entity_id="ent_techx",
+            included_only_document_ids=[],
+        )
+    )
+    assert any("No sources selected" in w for w in empty_res["warnings"])
+    assert empty_res["conclusion_comparison"]["remaining_paths_count"] == 0
+
+
+def test_conflict_unknown_date_timeline_and_evidence_counterfactual():
+    repo = _build_test_repo()
+    # Add undated conflicting claims to assert 'unknown' timeline category
+    c_u1 = Claim(
+        id="c_u1",
+        subject_id="ent_orgb",
+        predicate="OPERATES_IN",
+        object_id="ent_zurich",
+        polarity=Polarity.AFFIRMED,
+        temporal_scope=None,
+    )
+    c_u2 = Claim(
+        id="c_u2",
+        subject_id="ent_orgb",
+        predicate="OPERATES_IN",
+        object_id="ent_zurich",
+        polarity=Polarity.NEGATED,
+        temporal_scope=None,
+    )
+    repo.add_claim(c_u1)
+    repo.add_claim(c_u2)
+    repo.add_contradiction(c_u1.id, c_u2.id)
+
+    doc_txt = "OrgB operates in Zurich. OrgB does not operate in Zurich."
+    repo.add_evidence(
+        Evidence(
+            id="ev_u1",
+            claim_id="c_u1",
+            document_id="DOC_D1",
+            quote="Dr. Alpha founded OrgA in 2019.",
+            char_offset_start=0,
+            char_offset_end=31,
+            confidence=0.9,
+        )
+    )
+    repo.add_evidence(
+        Evidence(
+            id="ev_u2",
+            claim_id="c_u2",
+            document_id="DOC_D2",
+            quote="Dr. Alpha collaborated with OrgB in 2020.",
+            char_offset_start=0,
+            char_offset_end=39,
+            confidence=0.9,
+        )
+    )
+    assert len(doc_txt) > 0
+
+    engine = BoundedReasoningEngine(repo)
+    svc = StressConflictAnalyticsService(engine)
+
+    intel = svc.get_conflict_intelligence()
+    undated_pair = next(
+        c for c in intel["conflicts"] if {c["claim_1"]["id"], c["claim_2"]["id"]} == {"c_u1", "c_u2"}
+    )
+    assert any(
+        tl["date_category"] == "unknown" and tl["display_date"] == "Unknown date"
+        for tl in undated_pair["timeline_items"]
+    )
+
+    # Evidence-level exclusion in conflict counterfactual
+    cf_ev = svc.run_conflict_counterfactual(
+        ConflictCounterfactualRequest(
+            claim_1_id="c_u1",
+            claim_2_id="c_u2",
+            excluded_evidence_ids=["ev_u2"],
+        )
+    )
+    assert cf_ev["modified_status"] == "Uncontested under excluded evidence"
+    assert (
+        cf_ev["surviving_claim_1_evidence_count"] == 0
+        or cf_ev["surviving_claim_2_evidence_count"] == 0
+    )
