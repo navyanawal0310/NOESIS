@@ -32,16 +32,27 @@ export function useConflictAnnotations(workspaceId: WorkspaceId) {
   const workspaceMap = store[workspaceId] || {};
 
   const getAnnotation = useCallback(
-    (conflictId: string): ConflictAnnotationRecord =>
-      workspaceMap[conflictId] || {
-        conflictId,
-        status: 'Unreviewed',
-        notes: '',
-        attachedDocumentIds: [],
-        attachedExperimentIds: [],
-        attachedInvestigationQuestions: [],
-        updatedAt: '',
-      },
+    (conflictId: string): ConflictAnnotationRecord => {
+      const found = workspaceMap[conflictId];
+      if (!found) {
+        return {
+          conflictId,
+          status: 'Unreviewed',
+          notes: '',
+          attachedDocumentIds: [],
+          attachedExperimentIds: [],
+          attachedInvestigationQuestions: [],
+          attachedFindingIds: [],
+          historyLog: [],
+          updatedAt: '',
+        };
+      }
+      return {
+        ...found,
+        attachedFindingIds: found.attachedFindingIds || [],
+        historyLog: found.historyLog || [],
+      };
+    },
     [workspaceMap]
   );
 
@@ -54,7 +65,9 @@ export function useConflictAnnotations(workspaceId: WorkspaceId) {
         attachedDocumentIds: string[];
         attachedExperimentIds: string[];
         attachedInvestigationQuestions: string[];
-      }>
+        attachedFindingIds: string[];
+      }>,
+      historyEvent?: string
     ) => {
       const now = new Date().toISOString();
       setStore((prev) => {
@@ -66,8 +79,13 @@ export function useConflictAnnotations(workspaceId: WorkspaceId) {
           attachedDocumentIds: [],
           attachedExperimentIds: [],
           attachedInvestigationQuestions: [],
+          attachedFindingIds: [],
+          historyLog: [],
           updatedAt: now,
         };
+        const nextHistory = historyEvent
+          ? [{ timestamp: now, action: historyEvent }, ...(current.historyLog || [])].slice(0, 25)
+          : current.historyLog || [];
         return {
           ...prev,
           [workspaceId]: {
@@ -75,6 +93,7 @@ export function useConflictAnnotations(workspaceId: WorkspaceId) {
             [conflictId]: {
               ...current,
               ...patch,
+              historyLog: nextHistory,
               updatedAt: now,
             },
           },

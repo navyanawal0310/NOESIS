@@ -588,8 +588,10 @@ export const api = {
 
   async evaluateStressLabExperiment(payload: {
     query_plan: StructuredQueryPlan;
+    investigation_id?: string | null;
     target_entity_id?: string | null;
     excluded_document_ids?: string[];
+    excluded_evidence_ids?: string[];
     excluded_source_groups?: string[];
     included_only_document_ids?: string[] | null;
     exclude_opposing_evidence?: boolean;
@@ -631,6 +633,7 @@ export const api = {
     claim_1_id: string;
     claim_2_id: string;
     excluded_document_ids?: string[];
+    excluded_evidence_ids?: string[];
     excluded_source_groups?: string[];
     temporal_constraint?: string | null;
   }): Promise<ConflictCounterfactualResponse> {

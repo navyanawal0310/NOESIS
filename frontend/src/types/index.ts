@@ -74,6 +74,7 @@ export interface StructuredQueryPlan {
   max_hops: number;
   source_document_ids?: string[];
   excluded_document_ids?: string[];
+  excluded_evidence_ids?: string[];
   temporal_constraint?: string;
   unsupported_constraints?: string[];
   intent?: string;
@@ -1142,8 +1143,11 @@ export interface StressCriticalSourceDetail {
 }
 
 export interface StressExperimentResponse {
+  investigation_id: string;
   executed_at: string;
+  execution_duration_ms: number;
   graph_revision: string;
+  warnings: string[];
   original_plan: StructuredQueryPlan;
   modified_plan: StructuredQueryPlan;
   target_entity_id?: string | null;
@@ -1162,9 +1166,11 @@ export interface StressExperimentResponse {
     modified_answers: string[];
     original_paths_count: number;
     remaining_paths_count: number;
+    invalidated_paths_count?: number;
     original_eligible_evidence_count: number;
     remaining_eligible_evidence_count: number;
     excluded_document_ids: string[];
+    excluded_evidence_ids?: string[];
     excluded_source_groups: string[];
     original_conflicts_count: number;
     remaining_conflicts_count: number;
@@ -1174,6 +1180,19 @@ export interface StressExperimentResponse {
   modified_result: ReasoningResult;
   original_graph: { nodes: StressGraphNode[]; edges: StressGraphEdge[] };
   modified_graph: { nodes: StressGraphNode[]; edges: StressGraphEdge[] };
+  surviving_paths: Array<{
+    path_index: number;
+    claim_ids: string[];
+    entity_names: string[];
+    supporting_document_ids: string[];
+  }>;
+  invalidated_paths: Array<{
+    path_index: number;
+    claim_ids: string[];
+    entity_names: string[];
+    supporting_document_ids: string[];
+    reason: string;
+  }>;
   affected_claims: Array<{
     claim_id: string;
     subject_name: string;
@@ -1210,6 +1229,8 @@ export interface StressExperimentResponse {
     tested_single_source_removals: number;
     invalidating_single_removals: number;
     tested_group_removals: number;
+    opposing_removal_outcome?: string | null;
+    experiment_outcomes?: Record<string, number>;
     evidence_survival_numerator: number;
     evidence_survival_denominator: number;
     evidence_survival_ratio?: number | null;
@@ -1263,6 +1284,7 @@ export interface StressScenarioRecord {
   targetName: string;
   includedOnlyDocumentIds: string[] | null;
   excludedDocumentIds: string[];
+  excludedEvidenceIds?: string[];
   excludedSourceGroups: string[];
   excludeOpposingEvidence: boolean;
   temporalConstraint?: string | null;
@@ -1289,7 +1311,7 @@ export interface StressExperimentHistoryEntry {
 export type ConflictWorkflowStatus =
   | 'Unreviewed'
   | 'Under investigation'
-  | 'Requires additional evidence'
+  | 'Additional evidence required'
   | 'Reviewed';
 
 export interface ConflictAnnotationRecord {
@@ -1299,6 +1321,8 @@ export interface ConflictAnnotationRecord {
   attachedDocumentIds: string[];
   attachedExperimentIds: string[];
   attachedInvestigationQuestions: string[];
+  attachedFindingIds: string[];
+  historyLog: Array<{ timestamp: string; action: string }>;
   updatedAt: string;
 }
 
@@ -1344,7 +1368,7 @@ export interface ConflictBriefingItem {
   };
   timeline_items: Array<{
     item_id: string;
-    date_category: 'event_date' | 'validity_period' | 'document_published' | 'source_ingested' | string;
+    date_category: 'event_date' | 'validity_period' | 'document_published' | 'source_ingested' | 'unknown' | string;
     display_date: string;
     sort_year: number;
     end_year?: number | null;
@@ -1409,6 +1433,7 @@ export interface ConflictCounterfactualResponse {
   modified_classification: string;
   modified_status: string;
   excluded_document_ids: string[];
+  excluded_evidence_ids?: string[];
   excluded_source_groups: string[];
   temporal_constraint?: string | null;
   surviving_claim_1_evidence_count: number;

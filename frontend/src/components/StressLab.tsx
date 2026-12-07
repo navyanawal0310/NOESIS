@@ -104,9 +104,13 @@ export const StressLab: React.FC<StressLabProps> = ({
 
   // Experiment filter controls
   const [excludedDocs, setExcludedDocs] = useState<string[]>([]);
+  const [excludedEvidenceIds, setExcludedEvidenceIds] = useState<string[]>([]);
   const [excludedGroups, setExcludedGroups] = useState<string[]>([]);
   const [includedOnlyDocs, setIncludedOnlyDocs] = useState<string[] | null>(null);
   const [excludeOpposing, setExcludeOpposing] = useState<boolean>(false);
+  const [temporalOverrideInput, setTemporalOverrideInput] = useState<string>('');
+  const [temporalOverrideApplied, setTemporalOverrideApplied] = useState<string | null>(null);
+  const [expandedSourceQuotes, setExpandedSourceQuotes] = useState<Record<string, boolean>>({});
   const [selectedDocsForBulk, setSelectedDocsForBulk] = useState<string[]>([]);
 
   // Experiment data
@@ -142,21 +146,30 @@ export const StressLab: React.FC<StressLabProps> = ({
     async (opts: {
       base: typeof activeBase;
       exclDocs: string[];
+      exclEvs?: string[];
       exclGroups: string[];
       onlyDocs: string[] | null;
       exclOpp: boolean;
+      temporalOverride?: string | null;
       includeAblation?: boolean;
     }) => {
+      if (!opts.base?.plan || !opts.base.plan.start_entity) {
+        setErrorMsg('No structured query plan is loaded for this counterfactual experiment.');
+        return;
+      }
       setLoading(true);
       setErrorMsg(null);
       try {
         const res = await api.evaluateStressLabExperiment({
+          investigation_id: opts.base.id,
           query_plan: opts.base.plan,
           target_entity_id: opts.base.targetEntityId || undefined,
           excluded_document_ids: opts.exclDocs,
+          excluded_evidence_ids: opts.exclEvs ?? [],
           excluded_source_groups: opts.exclGroups,
           included_only_document_ids: opts.onlyDocs,
           exclude_opposing_evidence: opts.exclOpp,
+          temporal_override: opts.temporalOverride ?? null,
           include_ablation_matrix: opts.includeAblation ?? true,
         });
         setExperiment(res);
@@ -225,11 +238,15 @@ export const StressLab: React.FC<StressLabProps> = ({
       sourceModule: pendingStressScenario.sourceModule || 'investigation',
     };
     const initExcl = pendingStressScenario.excludedDocumentIds || pendingStressScenario.plan.excluded_document_ids || [];
+    const initExclEv = pendingStressScenario.plan.excluded_evidence_ids || [];
     setActiveBase(nextBase);
     setExcludedDocs(initExcl);
+    setExcludedEvidenceIds(initExclEv);
     setExcludedGroups([]);
     setIncludedOnlyDocs(null);
     setExcludeOpposing(false);
+    setTemporalOverrideApplied(null);
+    setTemporalOverrideInput(pendingStressScenario.plan.temporal_constraint || '');
     setScenarios([]);
     setActiveExperimentId(undefined);
     setInspectedEdge(null);
@@ -238,9 +255,11 @@ export const StressLab: React.FC<StressLabProps> = ({
     void runEvaluation({
       base: nextBase,
       exclDocs: initExcl,
+      exclEvs: initExclEv,
       exclGroups: [],
       onlyDocs: null,
       exclOpp: false,
+      temporalOverride: null,
       includeAblation: true,
     });
   }, [pendingStressScenario]);
@@ -248,25 +267,33 @@ export const StressLab: React.FC<StressLabProps> = ({
   // Debounced live recomputation helper when toggles change
   const recomputeWith = (patch: {
     exclDocs?: string[];
+    exclEvs?: string[];
     exclGroups?: string[];
     onlyDocs?: string[] | null;
     exclOpp?: boolean;
+    temporalOverride?: string | null;
   }) => {
     const nextExclDocs = patch.exclDocs !== undefined ? patch.exclDocs : excludedDocs;
+    const nextExclEvs = patch.exclEvs !== undefined ? patch.exclEvs : excludedEvidenceIds;
     const nextExclGroups = patch.exclGroups !== undefined ? patch.exclGroups : excludedGroups;
     const nextOnlyDocs = patch.onlyDocs !== undefined ? patch.onlyDocs : includedOnlyDocs;
     const nextExclOpp = patch.exclOpp !== undefined ? patch.exclOpp : excludeOpposing;
+    const nextTemporal = patch.temporalOverride !== undefined ? patch.temporalOverride : temporalOverrideApplied;
 
     setExcludedDocs(nextExclDocs);
+    setExcludedEvidenceIds(nextExclEvs);
     setExcludedGroups(nextExclGroups);
     setIncludedOnlyDocs(nextOnlyDocs);
     setExcludeOpposing(nextExclOpp);
+    setTemporalOverrideApplied(nextTemporal);
     void runEvaluation({
       base: activeBase,
       exclDocs: nextExclDocs,
+      exclEvs: nextExclEvs,
       exclGroups: nextExclGroups,
       onlyDocs: nextOnlyDocs,
       exclOpp: nextExclOpp,
+      temporalOverride: nextTemporal,
       includeAblation: true,
     });
   };
@@ -278,6 +305,13 @@ export const StressLab: React.FC<StressLabProps> = ({
     recomputeWith({ exclDocs: next, onlyDocs: null });
   };
 
+  const handleToggleEvidence = (evidenceId: string) => {
+    const next = excludedEvidenceIds.includes(evidenceId)
+      ? excludedEvidenceIds.filter((id) => id !== evidenceId)
+      : [...excludedEvidenceIds, evidenceId];
+    recomputeWith({ exclEvs: next, onlyDocs: null });
+  };
+
   const handleToggleGroupExclusion = (groupId: string) => {
     const next = excludedGroups.includes(groupId)
       ? excludedGroups.filter((g) => g !== groupId)
@@ -287,7 +321,15 @@ export const StressLab: React.FC<StressLabProps> = ({
 
   const handleRestoreAll = () => {
     setSelectedDocsForBulk([]);
-    recomputeWith({ exclDocs: [], exclGroups: [], onlyDocs: null, exclOpp: false });
+    setTemporalOverrideInput('');
+    recomputeWith({
+      exclDocs: [],
+      exclEvs: [],
+      exclGroups: [],
+      onlyDocs: null,
+      exclOpp: false,
+      temporalOverride: null,
+    });
   };
 
   // Scenario creation / management
@@ -300,8 +342,12 @@ export const StressLab: React.FC<StressLabProps> = ({
         scenarioTitleInput.trim() ||
         (excludedDocs.length > 0
           ? `Exclude ${excludedDocs.join(', ')}`
+          : excludedEvidenceIds.length > 0
+          ? `Exclude ${excludedEvidenceIds.length} evidence item(s)`
           : excludedGroups.length > 0
           ? `Exclude Group ${excludedGroups.join(', ')}`
+          : temporalOverrideApplied
+          ? `Temporal: ${temporalOverrideApplied}`
           : excludeOpposing
           ? 'Exclude Opposing Evidence'
           : `Baseline Snapshot #${scenarios.length + 1}`),
@@ -311,9 +357,10 @@ export const StressLab: React.FC<StressLabProps> = ({
       targetName: activeBase.targetName,
       includedOnlyDocumentIds: includedOnlyDocs,
       excludedDocumentIds: excludedDocs,
+      excludedEvidenceIds,
       excludedSourceGroups: excludedGroups,
       excludeOpposingEvidence: excludeOpposing,
-      temporalConstraint: activeBase.plan.temporal_constraint || null,
+      temporalConstraint: temporalOverrideApplied || activeBase.plan.temporal_constraint || null,
       graphRevision: experiment.graph_revision,
       executedAt: experiment.executed_at,
       result: experiment,
@@ -325,9 +372,16 @@ export const StressLab: React.FC<StressLabProps> = ({
 
   const handleLoadScenario = (sc: StressScenarioRecord) => {
     setExcludedDocs(sc.excludedDocumentIds);
+    setExcludedEvidenceIds(sc.excludedEvidenceIds || []);
     setExcludedGroups(sc.excludedSourceGroups);
     setIncludedOnlyDocs(sc.includedOnlyDocumentIds);
     setExcludeOpposing(sc.excludeOpposingEvidence);
+    const scTemp =
+      sc.temporalConstraint && sc.temporalConstraint !== activeBase.plan.temporal_constraint
+        ? sc.temporalConstraint
+        : null;
+    setTemporalOverrideApplied(scTemp);
+    setTemporalOverrideInput(sc.temporalConstraint || '');
     setExperiment(sc.result);
     setCenterMode('graphs');
   };
@@ -354,9 +408,10 @@ export const StressLab: React.FC<StressLabProps> = ({
                 targetName: activeBase.targetName,
                 includedOnlyDocumentIds: includedOnlyDocs,
                 excludedDocumentIds: excludedDocs,
+                excludedEvidenceIds,
                 excludedSourceGroups: excludedGroups,
                 excludeOpposingEvidence: excludeOpposing,
-                temporalConstraint: activeBase.plan.temporal_constraint || null,
+                temporalConstraint: temporalOverrideApplied || activeBase.plan.temporal_constraint || null,
                 graphRevision: experiment.graph_revision,
                 executedAt: experiment.executed_at,
                 result: experiment,
@@ -498,17 +553,22 @@ export const StressLab: React.FC<StressLabProps> = ({
               };
               setActiveBase(nextBase);
               setExcludedDocs([]);
+              setExcludedEvidenceIds([]);
               setExcludedGroups([]);
               setIncludedOnlyDocs(null);
               setExcludeOpposing(false);
+              setTemporalOverrideApplied(null);
+              setTemporalOverrideInput(found.plan.temporal_constraint || '');
               setScenarios([]);
               setCenterMode('graphs');
               void runEvaluation({
                 base: nextBase,
                 exclDocs: [],
+                exclEvs: [],
                 exclGroups: [],
                 onlyDocs: null,
                 exclOpp: false,
+                temporalOverride: null,
                 includeAblation: true,
               });
             }}
@@ -651,9 +711,11 @@ export const StressLab: React.FC<StressLabProps> = ({
                     onClick={handleRestoreAll}
                     disabled={
                       excludedDocs.length === 0 &&
+                      excludedEvidenceIds.length === 0 &&
                       excludedGroups.length === 0 &&
                       !includedOnlyDocs &&
-                      !excludeOpposing
+                      !excludeOpposing &&
+                      !temporalOverrideApplied
                     }
                     className="px-2 py-1 rounded bg-[#242422] hover:bg-[#30302C] disabled:opacity-40 text-[11px] text-[#F0EEE6] flex items-center gap-1"
                   >
@@ -671,6 +733,51 @@ export const StressLab: React.FC<StressLabProps> = ({
                     {excludeOpposing ? 'Opposing Excluded' : 'Exclude Opposing'}
                   </button>
                 </div>
+
+                {/* Temporal Constraint Override */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const trimmed = temporalOverrideInput.trim();
+                    recomputeWith({ temporalOverride: trimmed || null });
+                  }}
+                  className="p-2 rounded-lg border border-[#343430] bg-[#141413] space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-[#8C8A82]">
+                    <span>Temporal Override</span>
+                    {temporalOverrideApplied && (
+                      <span className="font-mono text-[#60A5FA] truncate">Active: {temporalOverrideApplied}</span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      aria-label="Temporal constraint override"
+                      value={temporalOverrideInput}
+                      onChange={(e) => setTemporalOverrideInput(e.target.value)}
+                      placeholder={activeBase.plan.temporal_constraint || 'e.g. 2024 or 2020-2023'}
+                      className="flex-1 min-w-0 px-2 py-1 rounded bg-[#1B1B19] border border-[#343430] text-[11px] text-[#F0EEE6]"
+                    />
+                    <button
+                      type="submit"
+                      className="px-2 py-1 rounded bg-[#242422] hover:bg-[#30302C] text-[11px] text-[#F0EEE6]"
+                    >
+                      Apply
+                    </button>
+                    {temporalOverrideApplied && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTemporalOverrideInput('');
+                          recomputeWith({ temporalOverride: null });
+                        }}
+                        className="px-1.5 py-1 rounded bg-[#1B1B19] border border-[#343430] text-[10.5px] text-[#A6A59F] hover:text-[#F0EEE6]"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </form>
 
                 {selectedDocsForBulk.length > 0 && (
                   <div className="p-2 rounded-lg border border-[#343430] bg-[#141413] flex flex-wrap gap-1.5 text-[10.5px]">
@@ -789,18 +896,80 @@ export const StressLab: React.FC<StressLabProps> = ({
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between pt-1">
-                        <button
-                          onClick={() => handleToggleSingleDoc(src.document_id)}
-                          className={`w-full py-1 rounded text-[11px] font-medium transition-colors ${
-                            src.is_excluded
-                              ? 'bg-[#34D399]/15 hover:bg-[#34D399]/25 text-[#A7F3D0]'
-                              : 'bg-[#242422] hover:bg-[#F43F5E]/20 hover:text-[#FDA4AF] text-[#E6E4DC]'
-                          }`}
-                        >
-                          {src.is_excluded ? 'Include Source Back' : 'Exclude Source'}
-                        </button>
-                      </div>
+                      {(() => {
+                        const uniqueQuotes = Array.from(
+                          new Map(
+                            [...src.supporting_quotes, ...src.opposing_quotes].map((q) => [q.evidence_id, q])
+                          ).values()
+                        );
+                        return (
+                          <>
+                            <div className="flex items-center justify-between pt-1 gap-1.5">
+                              <button
+                                onClick={() => handleToggleSingleDoc(src.document_id)}
+                                className={`flex-1 py-1 rounded text-[11px] font-medium transition-colors ${
+                                  src.is_excluded
+                                    ? 'bg-[#34D399]/15 hover:bg-[#34D399]/25 text-[#A7F3D0]'
+                                    : 'bg-[#242422] hover:bg-[#F43F5E]/20 hover:text-[#FDA4AF] text-[#E6E4DC]'
+                                }`}
+                              >
+                                {src.is_excluded ? 'Include Source Back' : 'Exclude Source'}
+                              </button>
+                              {uniqueQuotes.length > 0 && (
+                                <button
+                                  onClick={() =>
+                                    setExpandedSourceQuotes((prev) => ({
+                                      ...prev,
+                                      [src.document_id]: !prev[src.document_id],
+                                    }))
+                                  }
+                                  className="px-2 py-1 rounded bg-[#1B1B19] border border-[#343430] hover:border-[#D97757]/50 text-[10.5px] text-[#A6A59F]"
+                                >
+                                  {expandedSourceQuotes[src.document_id]
+                                    ? 'Hide Quotes'
+                                    : `Evidence (${uniqueQuotes.length})`}
+                                </button>
+                              )}
+                            </div>
+
+                            {expandedSourceQuotes[src.document_id] && (
+                              <div className="pt-1.5 border-t border-[#262623] space-y-1.5">
+                                {uniqueQuotes.map((q) => {
+                                  const evExcl = excludedEvidenceIds.includes(q.evidence_id);
+                                  return (
+                                    <div
+                                      key={q.evidence_id}
+                                      className={`p-1.5 rounded border text-[10.5px] space-y-1 ${
+                                        evExcl
+                                          ? 'border-[#F43F5E]/40 bg-[#F43F5E]/10'
+                                          : 'border-[#2E2E2A] bg-[#191917]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-1 font-mono text-[9.5px] text-[#A6A59F]">
+                                        <span>{q.predicate}</span>
+                                        <span>{q.evidence_id}</span>
+                                      </div>
+                                      <p className={evExcl ? 'line-through text-[#8C8A82]' : 'text-[#D6D4CC]'}>
+                                        &ldquo;{q.quote}&rdquo;
+                                      </p>
+                                      <button
+                                        onClick={() => handleToggleEvidence(q.evidence_id)}
+                                        className={`px-2 py-0.5 rounded text-[10px] font-medium ${
+                                          evExcl
+                                            ? 'bg-[#34D399]/20 text-[#A7F3D0]'
+                                            : 'bg-[#242422] hover:bg-[#F43F5E]/20 text-[#FDA4AF]'
+                                        }`}
+                                      >
+                                        {evExcl ? 'Restore Evidence' : 'Exclude Evidence'}
+                                      </button>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   );
                 })}
@@ -1076,6 +1245,11 @@ export const StressLab: React.FC<StressLabProps> = ({
                 <span>
                   Evidence: <strong className="text-[#F0EEE6]">{cmp.remaining_eligible_evidence_count}</strong>/{cmp.original_eligible_evidence_count}
                 </span>
+                {experiment && (
+                  <span>
+                    Eval: <strong className="text-[#F0EEE6]">{experiment.execution_duration_ms}</strong> ms
+                  </span>
+                )}
                 {loading && (
                   <span className="text-[#D97757] flex items-center gap-1">
                     <Activity className="w-3.5 h-3.5 animate-spin" />
@@ -1083,6 +1257,44 @@ export const StressLab: React.FC<StressLabProps> = ({
                   </span>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* Warnings & Stale Revision Guardrail Banner */}
+          {(experiment?.warnings?.length ||
+            (activeBase.graphRevision && health?.graph_revision && activeBase.graphRevision !== health.graph_revision)) && (
+            <div className="px-4 py-2 border-b border-[#E3B065]/30 bg-[#E3B065]/10 text-[11.5px] text-[#FDE68A] flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 text-[#E3B065] shrink-0" />
+                {experiment?.warnings?.map((w, idx) => (
+                  <span key={idx}>{w}</span>
+                ))}
+                {activeBase.graphRevision && health?.graph_revision && activeBase.graphRevision !== health.graph_revision && (
+                  <span>
+                    Graph changed since this base scenario was captured ({activeBase.graphRevision} → {health.graph_revision}).
+                  </span>
+                )}
+              </div>
+              {activeBase.graphRevision && health?.graph_revision && activeBase.graphRevision !== health.graph_revision && (
+                <button
+                  onClick={() => {
+                    const updatedBase = { ...activeBase, graphRevision: health.graph_revision };
+                    setActiveBase(updatedBase);
+                    void runEvaluation({
+                      base: updatedBase,
+                      exclDocs: excludedDocs,
+                      exclEvs: excludedEvidenceIds,
+                      exclGroups: excludedGroups,
+                      onlyDocs: includedOnlyDocs,
+                      exclOpp: excludeOpposing,
+                      temporalOverride: temporalOverrideApplied,
+                    });
+                  }}
+                  className="px-2 py-0.5 rounded bg-[#E3B065]/20 hover:bg-[#E3B065]/30 text-[11px] font-medium"
+                >
+                  Re-run on Current Graph
+                </button>
+              )}
             </div>
           )}
 
@@ -1193,43 +1405,67 @@ export const StressLab: React.FC<StressLabProps> = ({
                 )}
 
                 {experiment && (
-                  <div className="space-y-2">
-                    <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8C8A82]">
-                      Modified Claims Diff ({experiment.affected_claims.length})
-                    </div>
-                    {experiment.affected_claims.length === 0 ? (
-                      <div className="p-2.5 rounded-lg border border-[#2C2C28] bg-[#141413] text-[11px] text-[#8C8A82]">
-                        No claims changed under current evidence selection.
+                  <div className="space-y-3">
+                    <div className="space-y-2">
+                      <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8C8A82]">
+                        Invalidated Paths ({experiment.invalidated_paths.length}) · Surviving ({experiment.surviving_paths.length})
                       </div>
-                    ) : (
-                      experiment.affected_claims.map((ac) => (
-                        <div
-                          key={ac.claim_id}
-                          className="p-2.5 rounded-lg border border-[#343430] bg-[#141413] space-y-1 text-[11px]"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-mono text-[#D97757]">{ac.predicate}</span>
-                            <span
-                              className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded ${
-                                ac.diff_status === 'removed'
-                                  ? 'bg-[#F43F5E]/15 text-[#FDA4AF]'
-                                  : ac.diff_status === 'reduced_evidence'
-                                  ? 'bg-[#E3B065]/15 text-[#FDE68A]'
-                                  : 'bg-[#06B6D4]/15 text-[#A5F3FC]'
-                              }`}
-                            >
-                              {ac.diff_status}
-                            </span>
-                          </div>
-                          <div className="text-[#E6E4DC]">
-                            {ac.subject_name} → {ac.object_name}
-                          </div>
-                          <div className="text-[10px] font-mono text-[#8C8A82]">
-                            Evidence remaining: {ac.remaining_evidence_count} / {ac.original_evidence_count}
-                          </div>
+                      {experiment.invalidated_paths.length === 0 ? (
+                        <div className="p-2 rounded-lg border border-[#2C2C28] bg-[#141413] text-[11px] text-[#8C8A82]">
+                          All baseline reasoning paths survive under current filter scope.
                         </div>
-                      ))
-                    )}
+                      ) : (
+                        experiment.invalidated_paths.map((ip) => (
+                          <div
+                            key={ip.path_index}
+                            className="p-2 rounded-lg border border-[#F43F5E]/30 bg-[#F43F5E]/5 text-[10.5px] space-y-1"
+                          >
+                            <div className="font-mono text-[#FDA4AF]">Path #{ip.path_index + 1} Broken</div>
+                            <div className="text-[#E6E4DC]">{ip.entity_names.join(' → ')}</div>
+                            <div className="text-[#8C8A82]">{ip.reason}</div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8C8A82]">
+                        Modified Claims Diff ({experiment.affected_claims.length})
+                      </div>
+                      {experiment.affected_claims.length === 0 ? (
+                        <div className="p-2.5 rounded-lg border border-[#2C2C28] bg-[#141413] text-[11px] text-[#8C8A82]">
+                          No claims changed under current evidence selection.
+                        </div>
+                      ) : (
+                        experiment.affected_claims.map((ac) => (
+                          <div
+                            key={ac.claim_id}
+                            className="p-2.5 rounded-lg border border-[#343430] bg-[#141413] space-y-1 text-[11px]"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-mono text-[#D97757]">{ac.predicate}</span>
+                              <span
+                                className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded ${
+                                  ac.diff_status === 'removed'
+                                    ? 'bg-[#F43F5E]/15 text-[#FDA4AF]'
+                                    : ac.diff_status === 'reduced_evidence'
+                                    ? 'bg-[#E3B065]/15 text-[#FDE68A]'
+                                    : 'bg-[#06B6D4]/15 text-[#A5F3FC]'
+                                }`}
+                              >
+                                {ac.diff_status}
+                              </span>
+                            </div>
+                            <div className="text-[#E6E4DC]">
+                              {ac.subject_name} → {ac.object_name}
+                            </div>
+                            <div className="text-[10px] font-mono text-[#8C8A82]">
+                              Evidence remaining: {ac.remaining_evidence_count} / {ac.original_evidence_count}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
                   </div>
                 )}
               </>
@@ -1323,6 +1559,30 @@ export const StressLab: React.FC<StressLabProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {experiment.robustness_assessment.opposing_removal_outcome && (
+                  <div className="p-2.5 rounded-lg border border-[#343430] bg-[#141413] text-[11px] text-[#D6D4CC]">
+                    <span className="text-[#8C8A82]">Opposing removal check: </span>
+                    <strong className="text-[#F0EEE6]">
+                      {experiment.robustness_assessment.opposing_removal_outcome}
+                    </strong>
+                  </div>
+                )}
+
+                {experiment.robustness_assessment.experiment_outcomes &&
+                  Object.keys(experiment.robustness_assessment.experiment_outcomes).length > 0 && (
+                    <div className="p-2.5 rounded-lg border border-[#343430] bg-[#141413] space-y-1.5 text-[11px]">
+                      <div className="text-[10px] uppercase tracking-wider text-[#8C8A82]">
+                        Tested Outcome Distribution
+                      </div>
+                      {Object.entries(experiment.robustness_assessment.experiment_outcomes).map(([k, count]) => (
+                        <div key={k} className="flex items-center justify-between text-[#D6D4CC]">
+                          <span>{k}</span>
+                          <span className="font-mono text-[#F0EEE6]">{count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                 <div className="p-2.5 rounded-lg border border-[#343430] bg-[#141413] text-[11px] text-[#8C8A82]">
                   Analysis completeness:{' '}

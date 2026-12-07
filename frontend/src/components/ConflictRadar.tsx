@@ -8,9 +8,11 @@ import {
   FileText,
   FlaskConical,
   Network,
+  Plus,
   Scale,
   Search,
   ShieldAlert,
+  X,
 } from 'lucide-react';
 import {
   Claim,
@@ -18,10 +20,12 @@ import {
   ConflictCounterfactualResponse,
   ConflictWorkflowStatus,
   Entity,
+  SavedFinding,
 } from '../types';
 import { api } from '../services/api';
 import { useNoesis } from '../context/NoesisContext';
 import { useConflictAnnotations } from '../hooks/useConflictAnnotations';
+import { useStressExperiments } from '../hooks/useStressExperiments';
 import { ConflictRelationshipGraph } from './conflicts/ConflictRelationshipGraph';
 
 interface ConflictRadarProps {
@@ -61,7 +65,7 @@ const CATEGORY_LABELS: Record<string, { label: string; tone: string }> = {
 const WORKFLOW_STATUSES: ConflictWorkflowStatus[] = [
   'Unreviewed',
   'Under investigation',
-  'Requires additional evidence',
+  'Additional evidence required',
   'Reviewed',
 ];
 
@@ -70,6 +74,7 @@ const DATE_CATEGORY_LABEL: Record<string, string> = {
   validity_period: 'Validity Period',
   document_published: 'Document Published',
   source_ingested: 'Source Ingested',
+  unknown: 'Unknown Date',
 };
 
 function highlightTokens(quote: string, uniqueTokens: string[]): React.ReactNode {
@@ -98,6 +103,8 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
     health,
     entities,
     claims,
+    documents,
+    history: investigationHistory,
     launchInvestigation,
     challengeInStressLab,
     exploreInAtlas,
@@ -112,8 +119,10 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
 
   // Filters
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [entityFilter, setEntityFilter] = useState<string>('ALL');
   const [predicateFilter, setPredicateFilter] = useState<string>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [temporalFilter, setTemporalFilter] = useState<string>('ALL');
   const [sourceFilter, setSourceFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [eligibilityFilter, setEligibilityFilter] = useState<'ALL' | 'eligible_only'>('ALL');
@@ -123,12 +132,38 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
 
   // In-place counterfactual test controls
   const [cfExcludedDocs, setCfExcludedDocs] = useState<string[]>([]);
+  const [cfExcludedEvidence, setCfExcludedEvidence] = useState<string[]>([]);
   const [cfExcludedGroups, setCfExcludedGroups] = useState<string[]>([]);
   const [cfTemporalScope, setCfTemporalScope] = useState<string>('');
   const [cfResult, setCfResult] = useState<ConflictCounterfactualResponse | null>(null);
   const [cfLoading, setCfLoading] = useState<boolean>(false);
 
+  // Resolution workspace attachment inputs
+  const [attachDocPick, setAttachDocPick] = useState<string>('');
+  const [attachFindingPick, setAttachFindingPick] = useState<string>('');
+  const [attachExpPick, setAttachExpPick] = useState<string>('');
+  const [attachInvPick, setAttachInvPick] = useState<string>('');
+
   const { getAnnotation, updateAnnotation } = useConflictAnnotations(activeWorkspaceId || 'default');
+  const { experiments: stressExperiments } = useStressExperiments(
+    activeWorkspaceId || 'default',
+    health?.graph_revision || ''
+  );
+
+  const savedFindings = useMemo<SavedFinding[]>(() => {
+    try {
+      const raw = window.localStorage.getItem('noesis_saved_findings_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((f) => !f.workspaceId || f.workspaceId === (activeWorkspaceId || 'default'));
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    return [];
+  }, [activeWorkspaceId, selectedConflictId]);
 
   useEffect(() => {
     setLoading(true);
@@ -156,12 +191,26 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
   const entityMap = useMemo(() => new Map(entities.map((e) => [e.id, e])), [entities]);
   const claimMap = useMemo(() => new Map(claims.map((c) => [c.id, c])), [claims]);
 
+  const conflictEntities = useMemo(() => {
+    const map = new Map<string, string>();
+    briefings.forEach((b) => {
+      map.set(b.subject_id, b.subject_name);
+      map.set(b.claim_1.object_id, b.claim_1_target_name);
+      map.set(b.claim_2.object_id, b.claim_2_target_name);
+    });
+    return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+  }, [briefings]);
+
   const predicates = useMemo(
     () => Array.from(new Set(briefings.map((b) => b.predicate))).sort(),
     [briefings]
   );
   const categories = useMemo(
     () => Array.from(new Set(briefings.map((b) => b.conflict_classification))).sort(),
+    [briefings]
+  );
+  const temporalModes = useMemo(
+    () => Array.from(new Set(briefings.map((b) => b.temporal_compatibility))).sort(),
     [briefings]
   );
   const allSources = useMemo(
@@ -171,8 +220,17 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
 
   const filteredBriefings = useMemo(() => {
     return briefings.filter((b) => {
+      if (
+        entityFilter !== 'ALL' &&
+        b.subject_id !== entityFilter &&
+        b.claim_1.object_id !== entityFilter &&
+        b.claim_2.object_id !== entityFilter
+      ) {
+        return false;
+      }
       if (predicateFilter !== 'ALL' && b.predicate !== predicateFilter) return false;
       if (categoryFilter !== 'ALL' && b.conflict_classification !== categoryFilter) return false;
+      if (temporalFilter !== 'ALL' && b.temporal_compatibility !== temporalFilter) return false;
       if (sourceFilter !== 'ALL' && !b.source_document_ids.includes(sourceFilter)) return false;
       const ann = getAnnotation(b.conflict_id);
       if (statusFilter !== 'ALL' && ann.status !== statusFilter) return false;
@@ -195,8 +253,10 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
     });
   }, [
     briefings,
+    entityFilter,
     predicateFilter,
     categoryFilter,
+    temporalFilter,
     sourceFilter,
     statusFilter,
     eligibilityFilter,
@@ -214,6 +274,7 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
 
   useEffect(() => {
     setCfExcludedDocs([]);
+    setCfExcludedEvidence([]);
     setCfExcludedGroups([]);
     setCfTemporalScope('');
     setCfResult(null);
@@ -222,7 +283,8 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
   const handleRunConflictCounterfactual = async (
     exclDocs: string[],
     exclGroups: string[],
-    temporalOverride: string
+    temporalOverride: string,
+    exclEvs: string[] = cfExcludedEvidence
   ) => {
     if (!activeConflict) return;
     setCfLoading(true);
@@ -231,10 +293,16 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
         claim_1_id: activeConflict.claim_1.id,
         claim_2_id: activeConflict.claim_2.id,
         excluded_document_ids: exclDocs,
+        excluded_evidence_ids: exclEvs,
         excluded_source_groups: exclGroups,
         temporal_constraint: temporalOverride.trim() || null,
       });
       setCfResult(res);
+      updateAnnotation(
+        activeConflict.conflict_id,
+        {},
+        `Tested counterfactual subset (${exclDocs.length} docs, ${exclEvs.length} quotes, ${exclGroups.length} groups excluded)`
+      );
     } catch {
       setCfResult(null);
     } finally {
@@ -272,6 +340,20 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
         </div>
 
         <select
+          aria-label="Filter by entity"
+          value={entityFilter}
+          onChange={(e) => setEntityFilter(e.target.value)}
+          className="px-2 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[11.5px] text-[#F0EEE6] max-w-[160px]"
+        >
+          <option value="ALL">All entities</option>
+          {conflictEntities.map(([id, name]) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+
+        <select
           aria-label="Filter by predicate"
           value={predicateFilter}
           onChange={(e) => setPredicateFilter(e.target.value)}
@@ -295,6 +377,20 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
           {categories.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]?.label || c}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by temporal scope"
+          value={temporalFilter}
+          onChange={(e) => setTemporalFilter(e.target.value)}
+          className="px-2 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[11.5px] text-[#F0EEE6]"
+        >
+          <option value="ALL">All temporal</option>
+          {temporalModes.map((t) => (
+            <option key={t} value={t}>
+              {t}
             </option>
           ))}
         </select>
@@ -439,6 +535,11 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
                     <button
                       onClick={() => {
                         const h = activeConflict.stress_lab_handoff;
+                        updateAnnotation(
+                          activeConflict.conflict_id,
+                          {},
+                          `Launched Stress Lab challenge (${h.title})`
+                        );
                         challengeInStressLab({
                           id: h.id,
                           title: h.title,
@@ -459,12 +560,19 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
                       <span>Test in Stress Lab</span>
                     </button>
                     <button
-                      onClick={() =>
-                        launchInvestigation(
-                          `Investigate conflicting claims about ${activeConflict.subject_name} (${activeConflict.predicate})`,
-                          { autoExecute: true }
-                        )
-                      }
+                      onClick={() => {
+                        const q = `Investigate conflicting claims about ${activeConflict.subject_name} (${activeConflict.predicate})`;
+                        updateAnnotation(
+                          activeConflict.conflict_id,
+                          {
+                            attachedInvestigationQuestions: Array.from(
+                              new Set([...(activeAnnotation?.attachedInvestigationQuestions || []), q])
+                            ),
+                          },
+                          `Started Investigation: ${q}`
+                        );
+                        launchInvestigation(q, { autoExecute: true });
+                      }}
                       className="px-2.5 py-1.5 rounded-lg bg-[#242422] hover:bg-[#30302C] border border-[#343430] text-[12px] text-[#F0EEE6] flex items-center gap-1.5"
                     >
                       <Compass className="w-3.5 h-3.5 text-[#D97757]" />
@@ -517,6 +625,32 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
               {/* Tab Content */}
               {detailTab === 'comparison' && (
                 <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  {/* Source Dependency Summary Strip */}
+                  <div className="p-3 rounded-lg border border-[#343430] bg-[#181816] flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                    <div>
+                      <span className="text-[#8C8A82]">Estimated Independent Source Groups: </span>
+                      <strong className="text-[#F0EEE6]">
+                        {activeConflict.dependency_summary.estimated_independent_source_groups}
+                      </strong>{' '}
+                      <span className="text-[#8C8A82]">
+                        across {activeConflict.dependency_summary.total_supporting_documents} document(s)
+                      </span>
+                    </div>
+                    {activeConflict.dependency_summary.dependency_groups.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeConflict.dependency_summary.dependency_groups.map((grp) => (
+                          <span
+                            key={grp.group_id}
+                            title={grp.notes}
+                            className="px-2 py-0.5 rounded bg-[#60A5FA]/15 border border-[#60A5FA]/30 text-[#BFDBFE] font-mono text-[10px]"
+                          >
+                            {grp.group_id} ({grp.dependency_type}: {grp.document_ids.join(', ')})
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* Side A */}
                     <div className="p-4 rounded-xl border border-[#34D399]/30 bg-[#181816] space-y-3">
@@ -700,19 +834,36 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="p-4 rounded-xl border border-[#343430] bg-[#181816] space-y-3">
-                      <div className="text-[12px] font-semibold text-[#F0EEE6]">
-                        Exclude Conflict Sources &amp; Temporal Scope
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="text-[12px] font-semibold text-[#F0EEE6]">
+                          Exclude Conflict Sources &amp; Temporal Scope
+                        </div>
+                        {(cfExcludedDocs.length > 0 || cfExcludedEvidence.length > 0 || cfExcludedGroups.length > 0 || cfTemporalScope) && (
+                          <button
+                            onClick={() => {
+                              setCfExcludedDocs([]);
+                              setCfExcludedEvidence([]);
+                              setCfExcludedGroups([]);
+                              setCfTemporalScope('');
+                              setCfResult(null);
+                            }}
+                            className="text-[11px] text-[#D97757] hover:underline"
+                          >
+                            Reset
+                          </button>
+                        )}
                       </div>
+
                       <div className="space-y-1.5">
                         {activeConflict.source_document_ids.map((did) => {
                           const checked = cfExcludedDocs.includes(did);
                           const isA = activeConflict.claim_1_evidence.some((e) => e.document_id === did);
                           return (
-                            <label
+                            <div
                               key={did}
-                              className="flex items-center justify-between p-2 rounded bg-[#141413] border border-[#2C2C28] text-[12px] cursor-pointer"
+                              className="flex items-center justify-between p-2 rounded bg-[#141413] border border-[#2C2C28] text-[12px] gap-2"
                             >
-                              <span className="flex items-center gap-2">
+                              <label className="flex items-center gap-2 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={checked}
@@ -724,19 +875,122 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
                                     void handleRunConflictCounterfactual(
                                       next,
                                       cfExcludedGroups,
-                                      cfTemporalScope
+                                      cfTemporalScope,
+                                      cfExcludedEvidence
                                     );
                                   }}
                                   className="accent-[#D97757]"
                                 />
                                 <span className="font-mono">{did}</span>
-                              </span>
-                              <span className="text-[10px] font-mono text-[#8C8A82]">
-                                {isA ? 'Supports Claim A' : 'Supports Claim B'}
-                              </span>
-                            </label>
+                              </label>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] font-mono text-[#8C8A82]">
+                                  {isA ? 'Claim A' : 'Claim B'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nextExcl = activeConflict.source_document_ids.filter((id) => id !== did);
+                                    setCfExcludedDocs(nextExcl);
+                                    void handleRunConflictCounterfactual(
+                                      nextExcl,
+                                      cfExcludedGroups,
+                                      cfTemporalScope,
+                                      cfExcludedEvidence
+                                    );
+                                  }}
+                                  className="px-1.5 py-0.5 rounded bg-[#242422] hover:bg-[#30302C] text-[10px] text-[#BFDBFE]"
+                                >
+                                  Only This
+                                </button>
+                              </div>
+                            </div>
                           );
                         })}
+                      </div>
+
+                      {/* Dependency Group Removals */}
+                      {activeConflict.dependency_summary.dependency_groups.length > 0 && (
+                        <div className="space-y-1.5 pt-1 border-t border-[#2C2C28]">
+                          <div className="text-[10.5px] uppercase tracking-wider text-[#8C8A82]">
+                            Exclude Dependency Groups
+                          </div>
+                          {activeConflict.dependency_summary.dependency_groups.map((grp) => {
+                            const gChecked = cfExcludedGroups.includes(grp.group_id);
+                            return (
+                              <label
+                                key={grp.group_id}
+                                className="flex items-center justify-between p-2 rounded bg-[#141413] border border-[#2C2C28] text-[11.5px] cursor-pointer"
+                              >
+                                <span className="flex items-center gap-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={gChecked}
+                                    onChange={() => {
+                                      const next = gChecked
+                                        ? cfExcludedGroups.filter((g) => g !== grp.group_id)
+                                        : [...cfExcludedGroups, grp.group_id];
+                                      setCfExcludedGroups(next);
+                                      void handleRunConflictCounterfactual(
+                                        cfExcludedDocs,
+                                        next,
+                                        cfTemporalScope,
+                                        cfExcludedEvidence
+                                      );
+                                    }}
+                                    className="accent-[#D97757]"
+                                  />
+                                  <span className="font-mono text-[#BFDBFE]">{grp.group_id}</span>
+                                </span>
+                                <span className="text-[10px] text-[#8C8A82]">
+                                  {grp.document_ids.length} docs
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Specific Evidence Record Exclusion */}
+                      <div className="space-y-1.5 pt-1 border-t border-[#2C2C28]">
+                        <div className="text-[10.5px] uppercase tracking-wider text-[#8C8A82]">
+                          Exclude Individual Evidence Quotes
+                        </div>
+                        <div className="max-h-32 overflow-y-auto space-y-1">
+                          {[...activeConflict.claim_1_evidence, ...activeConflict.claim_2_evidence].map((ev) => {
+                            const evChecked = cfExcludedEvidence.includes(ev.evidence_id);
+                            return (
+                              <label
+                                key={ev.evidence_id}
+                                className="flex items-start gap-2 p-1.5 rounded bg-[#141413] border border-[#2C2C28] text-[11px] cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={evChecked}
+                                  onChange={() => {
+                                    const nextEv = evChecked
+                                      ? cfExcludedEvidence.filter((x) => x !== ev.evidence_id)
+                                      : [...cfExcludedEvidence, ev.evidence_id];
+                                    setCfExcludedEvidence(nextEv);
+                                    void handleRunConflictCounterfactual(
+                                      cfExcludedDocs,
+                                      cfExcludedGroups,
+                                      cfTemporalScope,
+                                      nextEv
+                                    );
+                                  }}
+                                  className="mt-0.5 accent-[#D97757]"
+                                />
+                                <span className="text-[#D6D4CC] line-clamp-2">
+                                  <span className="font-mono text-[9.5px] text-[#8C8A82] mr-1">
+                                    [{ev.document_id}]
+                                  </span>
+                                  &ldquo;{ev.quote}&rdquo;
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
                       </div>
 
                       <div className="space-y-1">
@@ -756,7 +1010,8 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
                               void handleRunConflictCounterfactual(
                                 cfExcludedDocs,
                                 cfExcludedGroups,
-                                cfTemporalScope
+                                cfTemporalScope,
+                                cfExcludedEvidence
                               )
                             }
                             className="px-3 py-1.5 rounded bg-[#D97757] text-[#141413] text-[12px] font-semibold"
@@ -817,11 +1072,14 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
                 <select
                   aria-label="Conflict review status"
                   value={activeAnnotation.status}
-                  onChange={(e) =>
-                    updateAnnotation(activeConflict.conflict_id, {
-                      status: e.target.value as ConflictWorkflowStatus,
-                    })
-                  }
+                  onChange={(e) => {
+                    const nextStatus = e.target.value as ConflictWorkflowStatus;
+                    updateAnnotation(
+                      activeConflict.conflict_id,
+                      { status: nextStatus },
+                      `Status changed to ${nextStatus}`
+                    );
+                  }}
                   className="w-full px-2.5 py-1.5 rounded-lg bg-[#141413] border border-[#343430] text-[12px] text-[#F0EEE6]"
                 >
                   {WORKFLOW_STATUSES.map((st) => (
@@ -844,10 +1102,311 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
                   onChange={(e) =>
                     updateAnnotation(activeConflict.conflict_id, { notes: e.target.value })
                   }
-                  rows={5}
+                  onBlur={() => {
+                    if (activeAnnotation.notes.trim()) {
+                      updateAnnotation(activeConflict.conflict_id, {}, 'Updated analyst notes');
+                    }
+                  }}
+                  rows={4}
                   placeholder="Record verification leads, missing evidence questions, or temporal caveats..."
                   className="w-full px-2.5 py-2 rounded-lg bg-[#141413] border border-[#343430] text-[12px] text-[#F0EEE6] placeholder-[#6E6C65]"
                 />
+              </div>
+
+              {/* Linked Documents, Saved Findings, Stress Lab Experiments & Investigations */}
+              <div className="p-3 rounded-lg border border-[#343430] bg-[#141413] space-y-3">
+                <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8C8A82]">
+                  Linked Workspace Artifacts
+                </div>
+
+                {/* Attach Supporting/Contextual Document */}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1">
+                    <select
+                      aria-label="Attach document to conflict"
+                      value={attachDocPick}
+                      onChange={(e) => setAttachDocPick(e.target.value)}
+                      className="flex-1 min-w-0 px-2 py-1 rounded bg-[#1B1B19] border border-[#343430] text-[11px] text-[#F0EEE6]"
+                    >
+                      <option value="">Attach document...</option>
+                      {documents.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.title || d.id}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!attachDocPick}
+                      onClick={() => {
+                        if (!attachDocPick) return;
+                        updateAnnotation(
+                          activeConflict.conflict_id,
+                          {
+                            attachedDocumentIds: Array.from(
+                              new Set([...activeAnnotation.attachedDocumentIds, attachDocPick])
+                            ),
+                          },
+                          `Attached document ${attachDocPick}`
+                        );
+                        setAttachDocPick('');
+                      }}
+                      className="p-1 rounded bg-[#242422] disabled:opacity-40 text-[#D97757]"
+                      title="Attach Document"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {activeAnnotation.attachedDocumentIds.map((docId) => (
+                      <span
+                        key={docId}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#1B1B19] border border-[#343430] text-[10px] font-mono text-[#E6E4DC]"
+                      >
+                        <button onClick={() => onSelectDocument(docId)} className="hover:text-[#D97757]">
+                          {docId}
+                        </button>
+                        <button
+                          onClick={() =>
+                            updateAnnotation(
+                              activeConflict.conflict_id,
+                              {
+                                attachedDocumentIds: activeAnnotation.attachedDocumentIds.filter(
+                                  (x) => x !== docId
+                                ),
+                              },
+                              `Removed document ${docId}`
+                            )
+                          }
+                          className="text-[#8C8A82] hover:text-[#F43F5E]"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Attach Saved Finding */}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1">
+                    <select
+                      aria-label="Attach saved finding"
+                      value={attachFindingPick}
+                      onChange={(e) => setAttachFindingPick(e.target.value)}
+                      className="flex-1 min-w-0 px-2 py-1 rounded bg-[#1B1B19] border border-[#343430] text-[11px] text-[#F0EEE6]"
+                    >
+                      <option value="">Attach saved finding...</option>
+                      {savedFindings.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.title || f.question}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!attachFindingPick}
+                      onClick={() => {
+                        if (!attachFindingPick) return;
+                        updateAnnotation(
+                          activeConflict.conflict_id,
+                          {
+                            attachedFindingIds: Array.from(
+                              new Set([...activeAnnotation.attachedFindingIds, attachFindingPick])
+                            ),
+                          },
+                          `Attached finding ${attachFindingPick}`
+                        );
+                        setAttachFindingPick('');
+                      }}
+                      className="p-1 rounded bg-[#242422] disabled:opacity-40 text-[#D97757]"
+                      title="Attach Finding"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {activeAnnotation.attachedFindingIds.map((fid) => (
+                      <span
+                        key={fid}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#1B1B19] border border-[#343430] text-[10px] text-[#E6E4DC]"
+                      >
+                        <span className="truncate max-w-[160px]">
+                          {savedFindings.find((f) => f.id === fid)?.title || fid}
+                        </span>
+                        <button
+                          onClick={() =>
+                            updateAnnotation(
+                              activeConflict.conflict_id,
+                              {
+                                attachedFindingIds: activeAnnotation.attachedFindingIds.filter((x) => x !== fid),
+                              },
+                              `Removed finding ${fid}`
+                            )
+                          }
+                          className="text-[#8C8A82] hover:text-[#F43F5E]"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Attach Stress Lab Experiment */}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1">
+                    <select
+                      aria-label="Attach stress experiment"
+                      value={attachExpPick}
+                      onChange={(e) => setAttachExpPick(e.target.value)}
+                      className="flex-1 min-w-0 px-2 py-1 rounded bg-[#1B1B19] border border-[#343430] text-[11px] text-[#F0EEE6]"
+                    >
+                      <option value="">Attach Stress Lab experiment...</option>
+                      {stressExperiments.map((exp) => (
+                        <option key={exp.experimentId} value={exp.experimentId}>
+                          {exp.title}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!attachExpPick}
+                      onClick={() => {
+                        if (!attachExpPick) return;
+                        updateAnnotation(
+                          activeConflict.conflict_id,
+                          {
+                            attachedExperimentIds: Array.from(
+                              new Set([...activeAnnotation.attachedExperimentIds, attachExpPick])
+                            ),
+                          },
+                          `Attached Stress Lab experiment ${attachExpPick}`
+                        );
+                        setAttachExpPick('');
+                      }}
+                      className="p-1 rounded bg-[#242422] disabled:opacity-40 text-[#D97757]"
+                      title="Attach Experiment"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {activeAnnotation.attachedExperimentIds.map((eid) => (
+                      <span
+                        key={eid}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#1B1B19] border border-[#343430] text-[10px] text-[#E6E4DC]"
+                      >
+                        <span className="truncate max-w-[160px]">
+                          {stressExperiments.find((e) => e.experimentId === eid)?.title || eid}
+                        </span>
+                        <button
+                          onClick={() =>
+                            updateAnnotation(
+                              activeConflict.conflict_id,
+                              {
+                                attachedExperimentIds: activeAnnotation.attachedExperimentIds.filter((x) => x !== eid),
+                              },
+                              `Removed experiment ${eid}`
+                            )
+                          }
+                          className="text-[#8C8A82] hover:text-[#F43F5E]"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Attach Investigation Question */}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1">
+                    <select
+                      aria-label="Attach investigation"
+                      value={attachInvPick}
+                      onChange={(e) => setAttachInvPick(e.target.value)}
+                      className="flex-1 min-w-0 px-2 py-1 rounded bg-[#1B1B19] border border-[#343430] text-[11px] text-[#F0EEE6]"
+                    >
+                      <option value="">Attach investigation...</option>
+                      {investigationHistory.map((inv) => (
+                        <option key={inv.id} value={inv.question}>
+                          {inv.question}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!attachInvPick}
+                      onClick={() => {
+                        if (!attachInvPick) return;
+                        updateAnnotation(
+                          activeConflict.conflict_id,
+                          {
+                            attachedInvestigationQuestions: Array.from(
+                              new Set([...activeAnnotation.attachedInvestigationQuestions, attachInvPick])
+                            ),
+                          },
+                          `Attached investigation`
+                        );
+                        setAttachInvPick('');
+                      }}
+                      className="p-1 rounded bg-[#242422] disabled:opacity-40 text-[#D97757]"
+                      title="Attach Investigation"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {activeAnnotation.attachedInvestigationQuestions.map((q) => (
+                      <span
+                        key={q}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#1B1B19] border border-[#343430] text-[10px] text-[#E6E4DC]"
+                      >
+                        <span className="truncate max-w-[160px]" title={q}>
+                          {q}
+                        </span>
+                        <button
+                          onClick={() =>
+                            updateAnnotation(
+                              activeConflict.conflict_id,
+                              {
+                                attachedInvestigationQuestions: activeAnnotation.attachedInvestigationQuestions.filter(
+                                  (x) => x !== q
+                                ),
+                              },
+                              'Removed linked investigation'
+                            )
+                          }
+                          className="text-[#8C8A82] hover:text-[#F43F5E]"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Conflict Investigation History */}
+              <div className="p-3 rounded-lg border border-[#343430] bg-[#141413] space-y-2">
+                <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8C8A82]">
+                  Conflict Investigation History ({activeAnnotation.historyLog.length})
+                </div>
+                {activeAnnotation.historyLog.length === 0 ? (
+                  <p className="text-[11px] text-[#7E7C75]">No workflow actions recorded yet.</p>
+                ) : (
+                  <div className="max-h-36 overflow-y-auto space-y-1.5">
+                    {activeAnnotation.historyLog.map((entry, idx) => (
+                      <div key={idx} className="text-[10.5px] border-l-2 border-[#D97757]/50 pl-2">
+                        <div className="text-[#D6D4CC]">{entry.action}</div>
+                        <div className="font-mono text-[9.5px] text-[#7E7C75]">
+                          {new Date(entry.timestamp).toLocaleString()}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="p-3 rounded-lg border border-[#343430] bg-[#141413] space-y-1.5">
