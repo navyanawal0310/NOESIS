@@ -197,6 +197,10 @@ interface NoesisContextValue {
   openTimelineForEntity: (entityId?: string) => void;
   challengeInStressLab: (scenario: PendingStressScenario) => void;
   runDemoPreset: (preset: DemoPresetQuestion) => Promise<void>;
+  guidedDemoStep: number | null;
+  startGuidedDemo: () => Promise<void>;
+  runGuidedDemoStep: (stepIndex: number) => Promise<void>;
+  stopGuidedDemo: () => void;
 
   // Saved & dismissed discoveries & entities (local preferences)
   savedDiscoveries: SavedDiscoverySnapshot[];
@@ -261,6 +265,7 @@ function normalizeInitialTab(): { tab: NavigationTab; subTab: SystemIntelligence
       'canvas',
       'hypotheses',
       'findings',
+      'reports',
       'discoveries',
       'atlas',
       'timeline',
@@ -314,6 +319,7 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const [onboardingOpen, setOnboardingOpen] = useState<boolean>(false);
   const [demoModalOpen, setDemoModalOpen] = useState<boolean>(false);
+  const [guidedDemoStep, setGuidedDemoStep] = useState<number | null>(null);
   const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
 
@@ -1032,6 +1038,71 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [activeWorkspaceId, setActiveTab]
   );
 
+  const stopGuidedDemo = useCallback(() => {
+    setGuidedDemoStep(null);
+  }, []);
+
+  const runGuidedDemoStep = useCallback(
+    async (stepIndex: number) => {
+      const clamped = Math.max(0, Math.min(6, stepIndex));
+      setGuidedDemoStep(clamped);
+      setDemoModalOpen(false);
+      if (backendOnline && activeWorkspaceIdRef.current !== 'demo-synthetic') {
+        await loadSyntheticDemoWorkspace();
+      }
+      if (clamped === 0) {
+        setActiveTab('discoveries');
+      } else if (clamped === 1) {
+        launchInvestigation(
+          'What technology was developed by the organization founded by the researcher who worked on Project Prometheus?',
+          { autoExecute: true }
+        );
+      } else if (clamped === 2) {
+        openDocumentInVault('DOC_001');
+      } else if (clamped === 3) {
+        exploreInAtlas({ entityId: 'ent_alyssa_vance', mode: 'explore', lens: 'evidence' });
+      } else if (clamped === 4) {
+        challengeInStressLab({
+          id: `guided_stress_${Date.now()}`,
+          title: 'Exclude Critical Primary Paper (DOC_001)',
+          question:
+            'What technology was developed by the organization founded by the researcher who worked on Project Prometheus?',
+          plan: {
+            start_entity: 'ent_proj_prometheus',
+            steps: [
+              { predicate: 'WORKED_ON', direction: 'incoming' },
+              { predicate: 'FOUNDED', direction: 'outgoing' },
+              { predicate: 'DEVELOPED', direction: 'outgoing' },
+            ],
+            max_hops: 3,
+            target_entity_id: 'ent_tech_synaptic_core',
+          },
+          targetEntityId: 'ent_tech_synaptic_core',
+          targetName: 'Synaptic Core Engine',
+          excludedDocumentIds: ['DOC_001'],
+          sourceModule: 'Guided Demo',
+        });
+      } else if (clamped === 5) {
+        setActiveTab('stress');
+      } else if (clamped === 6) {
+        setActiveTab('reports');
+      }
+    },
+    [
+      backendOnline,
+      challengeInStressLab,
+      exploreInAtlas,
+      launchInvestigation,
+      loadSyntheticDemoWorkspace,
+      openDocumentInVault,
+      setActiveTab,
+    ]
+  );
+
+  const startGuidedDemo = useCallback(async () => {
+    await runGuidedDemoStep(0);
+  }, [runGuidedDemoStep]);
+
   const runDemoPreset = useCallback(
     async (preset: DemoPresetQuestion) => {
       if (!health?.is_seeded_demo && backendOnline) {
@@ -1317,6 +1388,10 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     openTimelineForEntity,
     challengeInStressLab,
     runDemoPreset,
+    guidedDemoStep,
+    startGuidedDemo,
+    runGuidedDemoStep,
+    stopGuidedDemo,
     savedDiscoveries,
     dismissedDiscoveryIds,
     saveDiscovery,

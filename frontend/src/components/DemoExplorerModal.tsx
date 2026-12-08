@@ -17,6 +17,7 @@ export const DemoExplorerModal: React.FC = () => {
     backendOnline,
     activeWorkspaceId,
     loadSyntheticDemoWorkspace,
+    startGuidedDemo,
     isSwitchingWorkspace,
     runDemoPreset,
   } = useNoesis();
@@ -69,22 +70,34 @@ export const DemoExplorerModal: React.FC = () => {
             <div className="text-[#B0AEA6]">
               Notice: Demonstration records are curated synthetic scenarios, separate from user-uploaded real documents.
             </div>
-            {activeWorkspaceId !== 'demo-synthetic' ? (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={!backendOnline || isSwitchingWorkspace}
                 onClick={() => {
-                  void loadSyntheticDemoWorkspace();
+                  void startGuidedDemo();
                 }}
-                className="px-3 py-1.5 rounded-md bg-[#D97757] hover:bg-[#E08A6C] text-[#141413] font-medium text-[12px] disabled:opacity-50"
+                className="px-3 py-1.5 rounded-md bg-[#D97757] hover:bg-[#E08A6C] text-[#141413] font-semibold text-[12px] disabled:opacity-50"
               >
-                {isSwitchingWorkspace ? 'Loading corpus...' : 'Load Synthetic Demo'}
+                Start 7-Step Guided Demo
               </button>
-            ) : (
-              <span className="text-[11.5px] px-2.5 py-1 rounded bg-[#5E9E7C]/15 text-[#7BC29A] border border-[#5E9E7C]/30">
-                Synthetic demo active
-              </span>
-            )}
+              {activeWorkspaceId !== 'demo-synthetic' ? (
+                <button
+                  type="button"
+                  disabled={!backendOnline || isSwitchingWorkspace}
+                  onClick={() => {
+                    void loadSyntheticDemoWorkspace();
+                  }}
+                  className="px-3 py-1.5 rounded-md bg-[#242422] border border-[#343430] hover:border-[#D97757] text-[#F0EEE6] font-medium text-[12px] disabled:opacity-50"
+                >
+                  {isSwitchingWorkspace ? 'Loading corpus...' : 'Load Synthetic Demo'}
+                </button>
+              ) : (
+                <span className="text-[11.5px] px-2.5 py-1 rounded bg-[#5E9E7C]/15 text-[#7BC29A] border border-[#5E9E7C]/30">
+                  Synthetic demo active
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2">

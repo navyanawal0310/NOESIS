@@ -66,6 +66,7 @@ export const StressLab: React.FC<StressLabProps> = ({
   onSelectDocument,
 }) => {
   const {
+    setActiveTab,
     activeWorkspaceId,
     health,
     preferences,
@@ -1240,45 +1241,85 @@ export const StressLab: React.FC<StressLabProps> = ({
 
         {/* CENTER DOMINANT AREA: Conclusion Strip + Before/After Graphs or Impact or Compare */}
         <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#141413]">
-          {/* Concise Conclusion Comparison Banner */}
+          {/* Concise Conclusion Comparison Banner + Counterfactual Delta Strip */}
           {cmp && (
-            <div className="px-4 py-2.5 border-b border-[#343430] bg-[#181816] flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className={`px-2.5 py-1 rounded-md border text-[11.5px] font-semibold ${outcomeTone}`}>
-                  {cmp.outcome_category}
-                </span>
-                <div className="text-[12px]">
-                  <span className="text-[#8C8A82]">Original: </span>
-                  <span className="text-[#E6E4DC] font-medium">
-                    {cmp.original_answers.join(', ') || 'None'}
+            <div className="border-b border-[#343430] bg-[#181816] shrink-0 transition-all duration-300">
+              <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className={`px-2.5 py-1 rounded-md border text-[11.5px] font-semibold ${outcomeTone}`}>
+                    {cmp.outcome_category}
                   </span>
-                  <span className="mx-2 text-[#52524E]">→</span>
-                  <span className="text-[#8C8A82]">Modified: </span>
-                  <span className="text-[#F0EEE6] font-semibold">
-                    {cmp.modified_answers.join(', ') || 'No supported answer'}
+                  <div className="text-[12px]">
+                    <span className="text-[#8C8A82]">Original: </span>
+                    <span className="text-[#E6E4DC] font-medium">
+                      {cmp.original_answers.join(', ') || 'None'}
+                    </span>
+                    <span className="mx-2 text-[#52524E]">→</span>
+                    <span className="text-[#8C8A82]">Modified: </span>
+                    <span className="text-[#F0EEE6] font-semibold">
+                      {cmp.modified_answers.join(', ') || 'No supported answer'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 text-[11px] font-mono text-[#A6A59F]">
+                  <span>
+                    Paths: <strong className="text-[#F0EEE6]">{cmp.remaining_paths_count}</strong>/{cmp.original_paths_count}
                   </span>
+                  <span>
+                    Evidence: <strong className="text-[#F0EEE6]">{cmp.remaining_eligible_evidence_count}</strong>/{cmp.original_eligible_evidence_count}
+                  </span>
+                  {experiment && (
+                    <span>
+                      Eval: <strong className="text-[#F0EEE6]">{experiment.execution_duration_ms}</strong> ms
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('reports')}
+                    className="px-2 py-0.5 rounded bg-[#242422] border border-[#343430] hover:border-[#D97757] text-[#F0EEE6] font-sans"
+                  >
+                    Report
+                  </button>
+                  {loading && (
+                    <span className="text-[#D97757] flex items-center gap-1">
+                      <Activity className="w-3.5 h-3.5 animate-spin" />
+                      Recomputing...
+                    </span>
+                  )}
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 text-[11px] font-mono text-[#A6A59F]">
-                <span>
-                  Paths: <strong className="text-[#F0EEE6]">{cmp.remaining_paths_count}</strong>/{cmp.original_paths_count}
-                </span>
-                <span>
-                  Evidence: <strong className="text-[#F0EEE6]">{cmp.remaining_eligible_evidence_count}</strong>/{cmp.original_eligible_evidence_count}
-                </span>
-                {experiment && (
-                  <span>
-                    Eval: <strong className="text-[#F0EEE6]">{experiment.execution_duration_ms}</strong> ms
-                  </span>
-                )}
-                {loading && (
-                  <span className="text-[#D97757] flex items-center gap-1">
-                    <Activity className="w-3.5 h-3.5 animate-spin" />
-                    Recomputing...
-                  </span>
-                )}
-              </div>
+              {(cmp.excluded_document_ids.length > 0 ||
+                (cmp.excluded_evidence_ids?.length || 0) > 0 ||
+                cmp.excluded_source_groups.length > 0) && (
+                <div className="px-4 py-2 border-t border-[#343430]/70 bg-[#141413]/70 grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+                  <div className="px-2.5 py-1.5 rounded border border-[#343430] bg-[#1B1B19]">
+                    <span className="text-[#7E7C75]">Evidence Disappeared: </span>
+                    <strong className="text-[#E58A78]">
+                      {Math.max(0, cmp.original_eligible_evidence_count - cmp.remaining_eligible_evidence_count)}
+                    </strong>
+                    <span className="text-[#7E7C75]"> ({cmp.excluded_document_ids.length} src)</span>
+                  </div>
+                  <div className="px-2.5 py-1.5 rounded border border-[#343430] bg-[#1B1B19]">
+                    <span className="text-[#7E7C75]">Affected Claims: </span>
+                    <strong className="text-[#E3B065]">
+                      {experiment?.affected_claims.filter((c) => c.diff_status !== 'unchanged').length ?? 0}
+                    </strong>
+                    <span className="text-[#7E7C75]"> / {experiment?.affected_claims.length ?? 0}</span>
+                  </div>
+                  <div className="px-2.5 py-1.5 rounded border border-[#343430] bg-[#1B1B19]">
+                    <span className="text-[#7E7C75]">Path Survival: </span>
+                    <strong className={cmp.remaining_paths_count > 0 ? 'text-[#7BC29A]' : 'text-[#E58A78]'}>
+                      {cmp.remaining_paths_count} surviving / {cmp.invalidated_paths_count ?? 0} lost
+                    </strong>
+                  </div>
+                  <div className="px-2.5 py-1.5 rounded border border-[#343430] bg-[#1B1B19] truncate">
+                    <span className="text-[#7E7C75]">Verdict: </span>
+                    <strong className="text-[#F0EEE6]">{cmp.modified_status}</strong>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

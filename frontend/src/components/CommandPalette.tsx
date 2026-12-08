@@ -129,6 +129,15 @@ export const CommandPalette: React.FC = () => {
         onSelect: () => setActiveTab('stress'),
       },
       {
+        id: 'nav-reports',
+        group: 'Destinations',
+        title: 'Intelligence Reports',
+        subtitle: 'Compile evidence-backed Markdown, JSON, and print-ready PDF briefings',
+        badge: 'Output',
+        icon: <FileText className="w-4 h-4 text-[#D97757]" />,
+        onSelect: () => setActiveTab('reports'),
+      },
+      {
         id: 'nav-system',
         group: 'Destinations',
         title: 'System Intelligence',

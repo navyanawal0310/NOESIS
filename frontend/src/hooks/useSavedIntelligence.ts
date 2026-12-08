@@ -278,10 +278,10 @@ export function useSavedIntelligence(params: {
         title: m.title || exp.title,
         description: exp.originalQuestion,
         origin_module: 'Stress Lab',
-        referenced_entity_ids: [exp.plan.start_entity, exp.targetEntityId].filter(Boolean),
+        referenced_entity_ids: [exp.plan?.start_entity, exp.targetEntityId].filter(Boolean),
         referenced_claim_ids: [],
         referenced_evidence_ids: [],
-        referenced_document_ids: exp.plan.source_document_ids || [],
+        referenced_document_ids: exp.plan?.source_document_ids || [],
         original_result: exp,
         graph_revision: exp.graphRevision || '',
         created_at: exp.createdAt,
@@ -300,8 +300,8 @@ export function useSavedIntelligence(params: {
     const conflictReviews = conflictSource.filter(
       (cr) =>
         cr.status !== 'Unreviewed' ||
-        cr.notes.trim().length > 0 ||
-        cr.attachedDocumentIds.length > 0 ||
+        (cr.notes || '').trim().length > 0 ||
+        (cr.attachedDocumentIds || []).length > 0 ||
         (cr.attachedFindingIds || []).length > 0
     );
     for (const cr of conflictReviews) {
@@ -348,8 +348,8 @@ export function useSavedIntelligence(params: {
           String(c.claim_id)
         ),
         referenced_evidence_ids: [
-          ...h.supporting_evidence_ids,
-          ...h.opposing_evidence_ids,
+          ...(Array.isArray(h.supporting_evidence_ids) ? h.supporting_evidence_ids : []),
+          ...(Array.isArray(h.opposing_evidence_ids) ? h.opposing_evidence_ids : []),
         ],
         referenced_document_ids: [],
         original_result: h,
@@ -367,17 +367,19 @@ export function useSavedIntelligence(params: {
     for (const b of boards) {
       const m = metaMap[b.board_id] || {};
       if (m.removed) continue;
+      const bNodes = Array.isArray(b.nodes) ? b.nodes : [];
+      const bEdges = Array.isArray(b.edges) ? b.edges : [];
       out.push({
         item_id: b.board_id,
         item_type: 'canvas',
         workspace_id: workspaceId,
         title: m.title || b.title,
-        description: b.description || `${b.nodes.length} nodes · ${b.edges.length} connections`,
+        description: b.description || `${bNodes.length} nodes · ${bEdges.length} connections`,
         origin_module: 'Investigation Canvas',
-        referenced_entity_ids: Array.from(new Set(b.nodes.flatMap((n) => n.entity_ids))),
-        referenced_claim_ids: Array.from(new Set(b.nodes.flatMap((n) => n.claim_ids))),
-        referenced_evidence_ids: Array.from(new Set(b.nodes.flatMap((n) => n.evidence_ids))),
-        referenced_document_ids: Array.from(new Set(b.nodes.flatMap((n) => n.document_ids))),
+        referenced_entity_ids: Array.from(new Set(bNodes.flatMap((n) => n.entity_ids || []))),
+        referenced_claim_ids: Array.from(new Set(bNodes.flatMap((n) => n.claim_ids || []))),
+        referenced_evidence_ids: Array.from(new Set(bNodes.flatMap((n) => n.evidence_ids || []))),
+        referenced_document_ids: Array.from(new Set(bNodes.flatMap((n) => n.document_ids || []))),
         original_result: b,
         graph_revision: b.graph_revision || '',
         created_at: b.created_at,

@@ -44,6 +44,11 @@ const STATUS_BADGE: Record<
     dotClass: 'bg-[#5E9E7C]',
     textClass: 'text-[#5E9E7C]',
   },
+  partial: {
+    label: 'Partial',
+    dotClass: 'bg-[#E3B065]',
+    textClass: 'text-[#E3B065]',
+  },
   processing: {
     label: 'Processing',
     dotClass: 'bg-[#D97757]',

@@ -87,3 +87,37 @@ html.reduce-motion *, html.reduce-motion ::before, html.reduce-motion ::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Print-ready briefing styles */
+@media print {
+  body, html {
+    background: #ffffff !important;
+    color: #111111 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  aside[aria-label="Primary navigation"],
+  header,
+  .noesis-no-print {
+    display: none !important;
+  }
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .noesis-printable-report {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .noesis-printable-report * {
+    color: #111111 !important;
+    border-color: #d4d4d0 !important;
+    background: transparent !important;
+  }
+}

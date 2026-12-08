@@ -1,6 +1,6 @@
 import { Claim, Document, Entity, EntityType, Evidence, IngestionJob } from '../../types';
 
-export type VaultDocStatus = 'indexed' | 'processing' | 'failed' | 'uploaded';
+export type VaultDocStatus = 'indexed' | 'partial' | 'processing' | 'failed' | 'uploaded';
 
 export interface ValidatedEvidenceSpan {
   evidence: Evidence;
@@ -65,6 +65,7 @@ export function deriveDocumentStatus(
 
   const metaStatus = String(doc.metadata?.ingestion_status || '').toLowerCase();
   if (metaStatus === 'failed') return 'failed';
+  if (metaStatus === 'partial') return 'partial';
   if (['queued', 'parsing', 'chunking', 'extracting', 'validating', 'indexing'].includes(metaStatus)) {
     return 'processing';
   }

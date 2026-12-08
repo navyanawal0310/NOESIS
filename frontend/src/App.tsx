@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { Component, ErrorInfo, ReactNode, useRef } from 'react';
 import { api } from './services/api';
 import { NoesisProvider, useNoesis } from './context/NoesisContext';
 import { NavigationSidebar } from './components/NavigationSidebar';
@@ -8,6 +8,7 @@ import { InvestigationWorkspace } from './components/InvestigationWorkspace';
 import { InvestigationCanvas } from './components/InvestigationCanvas';
 import { HypothesisManager } from './components/HypothesisManager';
 import { SavedFindingsLibrary } from './components/SavedFindingsLibrary';
+import { ReportsView } from './components/ReportsView';
 import { AddToCanvasModal } from './components/AddToCanvasModal';
 import { DiscoveriesPage } from './components/DiscoveriesPage';
 import { KnowledgeGraphExplorer } from './components/KnowledgeGraphExplorer';
@@ -23,7 +24,70 @@ import { EntityDetailModal } from './components/EntityDetailModal';
 import { CommandPalette } from './components/CommandPalette';
 import { OnboardingModal } from './components/OnboardingModal';
 import { DemoExplorerModal } from './components/DemoExplorerModal';
+import { GuidedDemoBar } from './components/GuidedDemoBar';
 import { IngestionJob, StructuredQueryPlan } from './types';
+
+class ViewErrorBoundary extends Component<
+  { activeTab: string; onResetTab: () => void; children: ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error): { error: Error } {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[NOESIS ViewErrorBoundary]', this.props.activeTab, error, info);
+  }
+
+  componentDidUpdate(prevProps: { activeTab: string }) {
+    if (prevProps.activeTab !== this.props.activeTab && this.state.error) {
+      this.setState({ error: null });
+    }
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="p-8 max-w-2xl mx-auto">
+          <div className="rounded-xl border border-[#D96B57]/40 bg-[#242422] p-6 space-y-3">
+            <h2 className="text-[16px] font-semibold text-[#F0EEE6]">View encountered an unexpected error</h2>
+            <p className="text-[13px] text-[#B0AEA6]">
+              The rest of NOESIS remains operational. Error in <code className="text-[#E58A78]">{this.props.activeTab}</code>:{' '}
+              {this.state.error.message}
+            </p>
+            {this.state.error.stack && (
+              <pre className="text-[11px] font-mono text-[#7E7C75] bg-[#141413] p-2.5 rounded border border-[#343430] overflow-x-auto whitespace-pre-wrap">
+                {this.state.error.stack.split('\n').slice(0, 5).join('\n')}
+              </pre>
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => this.setState({ error: null })}
+                className="px-3 py-1.5 rounded-md bg-[#D97757] text-[#141413] text-[12px] font-medium"
+              >
+                Retry View
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ error: null });
+                  this.props.onResetTab();
+                }}
+                className="px-3 py-1.5 rounded-md bg-[#1B1B19] border border-[#343430] text-[#F0EEE6] text-[12px]"
+              >
+                Return Home
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const NoesisShell: React.FC = () => {
   const {
@@ -94,6 +158,7 @@ const NoesisShell: React.FC = () => {
     activeTab === 'canvas' ||
     activeTab === 'hypotheses' ||
     activeTab === 'findings' ||
+    activeTab === 'reports' ||
     activeTab === 'discoveries' ||
     activeTab === 'atlas' ||
     activeTab === 'timeline' ||
@@ -117,6 +182,7 @@ const NoesisShell: React.FC = () => {
               : 'overflow-y-auto'
           }`}
         >
+          <ViewErrorBoundary activeTab={activeTab} onResetTab={() => setActiveTab('home')}>
           {activeTab === 'home' && <HomePage />}
 
           {activeTab === 'inside' && (
@@ -145,6 +211,8 @@ const NoesisShell: React.FC = () => {
           {activeTab === 'hypotheses' && <HypothesisManager />}
 
           {activeTab === 'findings' && <SavedFindingsLibrary />}
+
+          {activeTab === 'reports' && <ReportsView />}
 
           {activeTab === 'discoveries' && <DiscoveriesPage />}
 
@@ -211,6 +279,7 @@ const NoesisShell: React.FC = () => {
             activeTab === 'validation') && <SystemIntelligence />}
 
           {activeTab === 'settings' && <SettingsView />}
+          </ViewErrorBoundary>
         </main>
       </div>
 
@@ -218,6 +287,7 @@ const NoesisShell: React.FC = () => {
       <CommandPalette />
       <OnboardingModal />
       <DemoExplorerModal />
+      <GuidedDemoBar />
 
       <EvidenceInspectorDrawer
         claim={selectedClaim}

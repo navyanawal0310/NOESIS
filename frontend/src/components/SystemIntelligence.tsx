@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   BarChart3,
   Cpu,
   Database,
   RefreshCw,
+  ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import { useNoesis } from '../context/NoesisContext';
+import { api } from '../services/api';
+import type { AutomatedValidationReport, StorageStatusResponse } from '../types';
 import { ResearchBench } from './ResearchBench';
 import { ValidationCenter } from './ValidationCenter';
 
@@ -20,9 +23,19 @@ export const SystemIntelligence: React.FC = () => {
     llmStatus,
     refreshAll,
     isRefreshing,
+    activeWorkspace,
     activeWorkspaceId,
     contradictionsCount,
   } = useNoesis();
+
+  const [autoValidation, setAutoValidation] = useState<AutomatedValidationReport | null>(null);
+  const [storageStatus, setStorageStatus] = useState<StorageStatusResponse | null>(null);
+
+  useEffect(() => {
+    if (!backendOnline) return;
+    api.getAutomatedProductValidation().then(setAutoValidation).catch(() => {});
+    api.getStorageStatus().then(setStorageStatus).catch(() => {});
+  }, [backendOnline, health?.graph_revision]);
 
   const llmOnline = Boolean(backendOnline && llmStatus?.available);
 
@@ -127,12 +140,14 @@ export const SystemIntelligence: React.FC = () => {
                 <div className="text-[18px] font-semibold text-[#F0EEE6]">
                   {!backendOnline
                     ? 'Unavailable'
+                    : health?.storage_mode === 'sqlite'
+                    ? 'SQLite Persistent (WAL)'
                     : health?.storage_mode === 'neo4j'
                     ? 'Neo4j Persistent'
                     : 'In-Memory Native Graph'}
                 </div>
                 <p className="text-[12px] text-[#7E7C75]">
-                  Workspace: {activeWorkspaceId === 'demo-synthetic' ? 'Synthetic Demo Corpus' : 'Clean Research Workspace'} ·{' '}
+                  Workspace: {activeWorkspace?.name || activeWorkspaceId} ·{' '}
                   {health?.total_claims ?? 0} claims / {contradictionsCount} conflicts
                 </p>
               </div>
@@ -163,6 +178,68 @@ export const SystemIntelligence: React.FC = () => {
                   <div className="text-[11px] text-[#7E7C75]">Conflicts</div>
                   <div className="text-[20px] font-semibold text-[#F0EEE6] mt-0.5">{contradictionsCount}</div>
                 </div>
+              </div>
+            </div>
+
+            {/* Consolidated Verification & Known Limitations */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="p-5 rounded-xl border border-[#343430] bg-[#1B1B19] space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[15px] font-medium text-[#F0EEE6] flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#5E9E7C]" />
+                    Measured System Verification
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setSystemSubTab('validation')}
+                    className="text-[12px] text-[#D97757] hover:underline"
+                  >
+                    Inspect details →
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5 text-[12px]">
+                  <div className="p-3 rounded-lg bg-[#141413] border border-[#343430]">
+                    <div className="text-[#7E7C75] text-[11px]">Playwright Automated Journeys</div>
+                    <div className="text-[15px] font-semibold text-[#F0EEE6] mt-0.5">
+                      {autoValidation
+                        ? `${autoValidation.passed_journeys} / ${autoValidation.executed_journeys} passed`
+                        : 'Pending'}
+                    </div>
+                    <div className="text-[10.5px] text-[#7E7C75]">Automated software simulation only</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#141413] border border-[#343430]">
+                    <div className="text-[#7E7C75] text-[11px]">Durable Workspace Store</div>
+                    <div className="text-[15px] font-semibold text-[#F0EEE6] mt-0.5">
+                      {storageStatus
+                        ? `${storageStatus.workspace_count} workspaces (v${storageStatus.schema_version})`
+                        : health?.storage_mode || 'Unavailable'}
+                    </div>
+                    <div className="text-[10.5px] text-[#7E7C75]">Isolated per-workspace WAL SQLite</div>
+                  </div>
+                </div>
+                <p className="text-[12px] text-[#B0AEA6] leading-relaxed">
+                  All claims ingested into NOESIS pass deterministic exact-quotation and character-offset checks (lexically verified against source text). Use Research Bench and Validation Center sub-tabs for measured evaluation outputs and pending NIC-50 human protocol.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-xl border border-[#343430] bg-[#1B1B19] space-y-2.5">
+                <h2 className="text-[15px] font-medium text-[#F0EEE6]">
+                  Transparent Known Limitations
+                </h2>
+                <ul className="space-y-1.5 text-[12.5px] text-[#B0AEA6] list-disc pl-4 leading-relaxed">
+                  <li>
+                    <strong className="text-[#F0EEE6]">Local AI Availability:</strong> Freeform claim extraction and open-ended NL planning require local Ollama ({llmStatus?.configured_model || 'qwen3:4b'}); deterministic traversal, Atlas, Source Vault, Conflict Radar, and Stress Lab stay functional offline.
+                  </li>
+                  <li>
+                    <strong className="text-[#F0EEE6]">Evidence Gate Scope:</strong> Offset checks confirm exact textual presence of quotes in a document; they do not establish real-world truth without human scrutiny.
+                  </li>
+                  <li>
+                    <strong className="text-[#F0EEE6]">Scanned PDFs:</strong> Image-only documents lacking extractable text require external OCR before ingestion.
+                  </li>
+                  <li>
+                    <strong className="text-[#F0EEE6]">Validation Distinction:</strong> Automated Playwright scenarios verify end-to-end UI workflows across personas and are strictly separated from pending human participant studies.
+                  </li>
+                </ul>
               </div>
             </div>
           </div>

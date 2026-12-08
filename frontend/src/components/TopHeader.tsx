@@ -40,6 +40,10 @@ const PAGE_META: Record<NavigationTab, { title: string; subtitle: string }> = {
     title: 'Saved Findings Library',
     subtitle: 'Unified intelligence items, collections, research tasks, and investigation journal',
   },
+  reports: {
+    title: 'Intelligence Reports',
+    subtitle: 'Compile evidence-linked briefings and export to Markdown, JSON, or print-ready PDF',
+  },
   discoveries: {
     title: 'Discoveries',
     subtitle: 'Proactive connections, structural bridges, conflicts, and evidence fragility',
@@ -334,7 +338,7 @@ export const TopHeader: React.FC = () => {
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-          className="h-8 px-2.5 rounded-md border border-[#343430] bg-[#141413] hover:border-[#494842] text-[12px] text-[#B0AEA6] hover:text-[#F0EEE6] flex items-center gap-2 transition-colors"
+          className="h-8 px-2.5 rounded-md border border-[#343430] bg-[#141413] hover:border-[#494842] text-[12px] text-[#B0AEA6] hover:text-[#F0EEE6] flex items-center gap-2 transition-colors whitespace-nowrap"
           title="Open global command palette (Ctrl+K)"
           aria-label="Open global command palette"
         >
@@ -354,7 +358,7 @@ export const TopHeader: React.FC = () => {
               setShowWorkspaceMenu(false);
               setShowNotifications(false);
             }}
-            className={`h-8 px-2.5 rounded-md border text-[12px] flex items-center gap-1.5 transition-colors ${
+            className={`h-8 px-2.5 rounded-md border text-[12px] flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               !backendOnline
                 ? 'border-[#D96B57]/50 bg-[#D96B57]/10 text-[#E58A78]'
                 : llmOnline

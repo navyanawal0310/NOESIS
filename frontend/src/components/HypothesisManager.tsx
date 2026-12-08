@@ -333,7 +333,7 @@ export const HypothesisManager: React.FC = () => {
                     <div className="text-[10.5px] text-[#8C8A82] flex items-center justify-between">
                       <span>Workflow: {h.status}</span>
                       <span>
-                        {h.supporting_evidence_ids.length} sup · {h.opposing_evidence_ids.length} opp
+                        {(h.supporting_evidence_ids || []).length} sup · {(h.opposing_evidence_ids || []).length} opp
                       </span>
                     </div>
                   </div>
@@ -382,13 +382,13 @@ export const HypothesisManager: React.FC = () => {
                             <div className="p-2 rounded bg-[#141413] border border-[#2E2E2A]">
                               <div className="text-[#8C8A82]">Supporting Ev</div>
                               <div className="text-[#34D399] font-semibold">
-                                {h.supporting_evidence_ids.length}
+                                {(h.supporting_evidence_ids || []).length}
                               </div>
                             </div>
                             <div className="p-2 rounded bg-[#141413] border border-[#2E2E2A]">
                               <div className="text-[#8C8A82]">Opposing Ev</div>
                               <div className="text-[#FDA4AF] font-semibold">
-                                {h.opposing_evidence_ids.length}
+                                {(h.opposing_evidence_ids || []).length}
                               </div>
                             </div>
                             <div className="p-2 rounded bg-[#141413] border border-[#2E2E2A]">
@@ -447,7 +447,7 @@ export const HypothesisManager: React.FC = () => {
                   const rows = activeBoardEvidence.filter((ev) => {
                     const assigned = scopeAssignments.get(ev.evidence_id)?.category;
                     if (assigned) return assigned === cat;
-                    const isOpp = activeHypothesis.opposing_evidence_ids.includes(ev.evidence_id);
+                    const isOpp = (activeHypothesis.opposing_evidence_ids || []).includes(ev.evidence_id);
                     return isOpp ? cat === 'Opposing' : cat === 'Supporting';
                   });
                   return (
@@ -606,7 +606,7 @@ export const HypothesisManager: React.FC = () => {
                             activeHypothesis.proposed_subject,
                             activeHypothesis.proposed_object,
                           ].filter((x): x is string => Boolean(x)),
-                          evidenceIds: activeHypothesis.supporting_evidence_ids,
+                          evidenceIds: activeHypothesis.supporting_evidence_ids || [],
                           notes: activeHypothesis.analyst_notes,
                         })
                       }
@@ -692,7 +692,7 @@ export const HypothesisManager: React.FC = () => {
                   </div>
 
                   {/* Knowledge Gaps */}
-                  {activeHypothesis.evaluation_result.knowledge_gaps.length > 0 && (
+                  {(activeHypothesis.evaluation_result.knowledge_gaps || []).length > 0 && (
                     <div className="p-4 rounded-xl border border-[#E3B065]/35 bg-[#E3B065]/10 space-y-2">
                       <div className="text-[11px] uppercase tracking-wider font-semibold text-[#FDE68A] flex items-center justify-between">
                         <span>Identified Knowledge Gaps</span>
@@ -722,9 +722,9 @@ export const HypothesisManager: React.FC = () => {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div className="p-4 rounded-xl border border-[#34D399]/30 bg-[#181816] space-y-2.5">
                       <div className="text-[11px] uppercase font-mono text-[#34D399] font-semibold">
-                        Supporting Quotations ({activeHypothesis.evaluation_result.supporting_evidence.length})
+                        Supporting Quotations ({(activeHypothesis.evaluation_result.supporting_evidence || []).length})
                       </div>
-                      {activeHypothesis.evaluation_result.supporting_evidence.length === 0 ? (
+                      {(activeHypothesis.evaluation_result.supporting_evidence || []).length === 0 ? (
                         <p className="text-[12px] text-[#8C8A82]">No direct supporting quotations found.</p>
                       ) : (
                         activeHypothesis.evaluation_result.supporting_evidence.map((ev) => (
@@ -753,10 +753,10 @@ export const HypothesisManager: React.FC = () => {
                       <div className="text-[11px] uppercase font-mono text-[#FDA4AF] font-semibold flex items-center gap-1.5">
                         <ShieldAlert className="w-3.5 h-3.5" />
                         <span>
-                          Opposing &amp; Competing Records ({activeHypothesis.evaluation_result.opposing_evidence.length})
+                          Opposing &amp; Competing Records ({(activeHypothesis.evaluation_result.opposing_evidence || []).length})
                         </span>
                       </div>
-                      {activeHypothesis.evaluation_result.opposing_evidence.length === 0 ? (
+                      {(activeHypothesis.evaluation_result.opposing_evidence || []).length === 0 ? (
                         <p className="text-[12px] text-[#8C8A82]">No opposing quotations detected.</p>
                       ) : (
                         activeHypothesis.evaluation_result.opposing_evidence.map((ev) => (
@@ -783,10 +783,10 @@ export const HypothesisManager: React.FC = () => {
                   </div>
 
                   {/* Alternative Paths */}
-                  {activeHypothesis.evaluation_result.alternative_paths.length > 0 && (
+                  {(activeHypothesis.evaluation_result.alternative_paths || []).length > 0 && (
                     <div className="p-4 rounded-xl border border-[#343430] bg-[#181816] space-y-2">
                       <div className="text-[11px] uppercase font-semibold text-[#8C8A82]">
-                        Alternative &amp; Indirect Reasoning Paths ({activeHypothesis.evaluation_result.alternative_paths.length})
+                        Alternative &amp; Indirect Reasoning Paths ({(activeHypothesis.evaluation_result.alternative_paths || []).length})
                       </div>
                       {activeHypothesis.evaluation_result.alternative_paths.map((p, idx) => (
                         <div

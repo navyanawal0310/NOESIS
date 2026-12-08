@@ -30,6 +30,7 @@ export const HomePage: React.FC = () => {
     openDocumentInVault,
     inspectClaimById,
     setDemoModalOpen,
+    startGuidedDemo,
     setOnboardingOpen,
     switchToCleanWorkspace,
     loadSyntheticDemoWorkspace,
@@ -197,10 +198,20 @@ export const HomePage: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setDemoModalOpen(true)}
-                className="px-3 py-1.5 rounded-md border border-[#D97757]/45 bg-[#D97757]/12 hover:bg-[#D97757]/20 text-[#F0EEE6] text-[12.5px] font-medium flex items-center gap-1.5 transition-colors"
+                disabled={isSwitchingWorkspace}
+                onClick={() => {
+                  void startGuidedDemo();
+                }}
+                className="px-3.5 py-1.5 rounded-md bg-[#D97757] hover:bg-[#E08A6C] text-[#141413] text-[12.5px] font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#D97757]" />
+                <Sparkles className="w-3.5 h-3.5" />
+                Start Guided Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => setDemoModalOpen(true)}
+                className="px-3 py-1.5 rounded-md border border-[#343430] bg-[#242422] hover:border-[#D97757]/50 text-[#F0EEE6] text-[12.5px] font-medium flex items-center gap-1.5 transition-colors"
+              >
                 Explore Demo
               </button>
               <button
@@ -216,10 +227,10 @@ export const HomePage: React.FC = () => {
 
           <div className="space-y-2 max-w-3xl">
             <h2 className="text-[24px] lg:text-[28px] font-semibold text-[#F0EEE6] tracking-tight leading-tight">
-              What would you like to investigate?
+              NOESIS — Intelligence you can investigate, verify and challenge.
             </h2>
             <p className="text-[13.5px] lg:text-[14px] text-[#B0AEA6] leading-relaxed">
-              Ask multi-hop questions across your sources, inspect the reasoning path, verify exact quotations, detect conflicting claims, and test how dependent conclusions are on each document.
+              NOESIS constructs reusable, evidence-linked knowledge from your sources — trace multi-hop paths, inspect verbatim quotations, surface contradictions, and challenge conclusions non-destructively.
             </p>
           </div>
 

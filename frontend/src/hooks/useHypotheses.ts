@@ -26,9 +26,34 @@ function makeHypId(): string {
   return `hyp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function normalizeHypothesisRecord(raw: Partial<HypothesisRecord>, fallbackWorkspaceId: WorkspaceId): HypothesisRecord {
+  return {
+    hypothesis_id: String(raw.hypothesis_id || makeHypId()),
+    workspace_id: raw.workspace_id || fallbackWorkspaceId,
+    title: String(raw.title || 'Untitled Hypothesis'),
+    description: String(raw.description || ''),
+    proposed_subject: raw.proposed_subject ?? null,
+    proposed_predicate: raw.proposed_predicate ?? null,
+    proposed_object: raw.proposed_object ?? null,
+    structured_query_plan: raw.structured_query_plan ?? null,
+    status: (raw.status as HypothesisWorkflowStatus) || 'Draft',
+    machine_status: raw.machine_status || 'Not yet investigated',
+    evaluation_result: raw.evaluation_result ?? null,
+    supporting_evidence_ids: Array.isArray(raw.supporting_evidence_ids) ? raw.supporting_evidence_ids : [],
+    opposing_evidence_ids: Array.isArray(raw.opposing_evidence_ids) ? raw.opposing_evidence_ids : [],
+    related_findings: Array.isArray(raw.related_findings) ? raw.related_findings : [],
+    related_discoveries: Array.isArray(raw.related_discoveries) ? raw.related_discoveries : [],
+    related_experiments: Array.isArray(raw.related_experiments) ? raw.related_experiments : [],
+    analyst_notes: String(raw.analyst_notes || ''),
+    graph_revision: String(raw.graph_revision || ''),
+    created_at: raw.created_at || new Date().toISOString(),
+    updated_at: raw.updated_at || raw.created_at || new Date().toISOString(),
+  };
+}
+
 export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string) {
   const [allHypotheses, setAllHypotheses] = useState<HypothesisRecord[]>(() =>
-    hypothesesStorage.load([])
+    hypothesesStorage.load([]).map((h) => normalizeHypothesisRecord(h, workspaceId))
   );
   const [evidenceAssignments, setEvidenceAssignments] = useState<EvidenceBoardAssignment[]>(() =>
     evidenceBoardStorage.load([])
@@ -45,10 +70,9 @@ export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string)
     ])
       .then(([hypRows, evRows]) => {
         if (!active) return;
-        const remoteHyps = hypRows.map((r) => ({
-          ...(r.payload as HypothesisRecord),
-          workspace_id: workspaceId,
-        }));
+        const remoteHyps = hypRows.map((r) =>
+          normalizeHypothesisRecord(r.payload as Partial<HypothesisRecord>, workspaceId)
+        );
         setAllHypotheses((prev) => {
           const otherWs = prev.filter((h) => h.workspace_id !== workspaceId);
           return [...remoteHyps, ...otherWs];

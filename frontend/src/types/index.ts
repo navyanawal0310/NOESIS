@@ -504,6 +504,7 @@ export type NavigationTab =
   | 'canvas'
   | 'hypotheses'
   | 'findings'
+  | 'reports'
   | 'discoveries'
   | 'atlas'
   | 'timeline'

@@ -81,9 +81,7 @@ export const NavigationSidebar: React.FC = () => {
       heading: 'OUTPUT',
       items: [
         { id: 'findings', label: 'Saved Findings', icon: Bookmark },
-        ...(preferences.enableDevFeatureFlags
-          ? [{ id: 'settings' as NavigationTab, label: 'Reports', icon: FileSpreadsheet, futureOnly: true, disabledNote: 'P-08' }]
-          : []),
+        { id: 'reports', label: 'Reports', icon: FileSpreadsheet },
       ],
     },
     {
