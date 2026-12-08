@@ -1,0 +1,698 @@
+{
+  "live_comparison": {
+    "executed": true,
+    "model": "qwen3:4b",
+    "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "selected_budget": 10,
+    "cold_warm_extraction_3docs": {
+      "docs_measured": [
+        "DOC_001",
+        "DOC_002",
+        "DOC_003"
+      ],
+      "cold_3docs_ms": 166834.44,
+      "mean_per_doc_cold_ms": 55611.48,
+      "estimated_15doc_cold_ms": 834172.2,
+      "warm_cache_3docs_ms": 535.13,
+      "cold_llm_calls": 3,
+      "cold_model_load_ms": 24774.42,
+      "cold_prompt_tokens": 2185,
+      "cold_completion_tokens": 2039,
+      "graph_build_existing_15docs_ms": 0.0
+    },
+    "rag_index_init_ms": 4.489,
+    "summaries": {
+      "A_bm25_rag": {
+        "supported_evaluated": 8,
+        "unsupported_skipped": 2,
+        "exact_match": 1.0,
+        "exact_match_count": 8,
+        "llm_calls": 8,
+        "mean_latency_ms": 2310.02,
+        "median_latency_ms": 2332.7,
+        "ms_per_correct_answer": 2310.02
+      },
+      "B_noesis_asqc_on_rag_supported": {
+        "supported_evaluated": 8,
+        "exact_match": 1.0,
+        "exact_match_count": 8,
+        "llm_calls": 1,
+        "template_reuse_hits": 1,
+        "mean_latency_ms": 862.96,
+        "median_latency_ms": 28.71,
+        "ms_per_correct_answer": 862.96
+      },
+      "B_noesis_asqc_all_selected": {
+        "evaluated": 10,
+        "exact_match": 1.0,
+        "exact_match_count": 10,
+        "llm_calls": 1,
+        "template_reuse_hits": 1
+      },
+      "C_noesis_no_det_routing": {
+        "evaluated": 3,
+        "exact_match": 1.0,
+        "exact_match_count": 3,
+        "llm_calls": 3,
+        "mean_latency_ms": 6999.18
+      }
+    },
+    "break_even_projected_15doc_cold": {
+      "noesis_init_ms": 834172.2,
+      "rag_init_ms": 4.49,
+      "noesis_mean_query_ms": 862.96,
+      "rag_mean_query_ms": 2310.02,
+      "observed_q_count": 8,
+      "observed_break_even_q": null,
+      "projected_break_even_q": 577,
+      "projection_assumption_note": "PROJECTED (not observed within executed budget): assumes constant mean per-query latencies (noesis=862.96ms/q, rag=2310.02ms/q) and constant corpus.",
+      "checkpoints": [
+        {
+          "q": 1,
+          "t_noesis_ms": 834387.7,
+          "t_rag_ms": 2443.88,
+          "delta_ms": -831943.82,
+          "observed": true
+        },
+        {
+          "q": 5,
+          "t_noesis_ms": 840297.39,
+          "t_rag_ms": 11651.25,
+          "delta_ms": -828646.14,
+          "observed": true
+        },
+        {
+          "q": 8,
+          "t_noesis_ms": 841075.88,
+          "t_rag_ms": 18484.62,
+          "delta_ms": -822591.26,
+          "observed": true
+        }
+      ]
+    },
+    "break_even_measured_3doc_cold": {
+      "noesis_init_ms": 166834.44,
+      "rag_init_ms": 4.49,
+      "noesis_mean_query_ms": 862.96,
+      "rag_mean_query_ms": 2310.02,
+      "observed_q_count": 8,
+      "observed_break_even_q": null,
+      "projected_break_even_q": 116,
+      "projection_assumption_note": "PROJECTED (not observed within executed budget): assumes constant mean per-query latencies (noesis=862.96ms/q, rag=2310.02ms/q) and constant corpus.",
+      "checkpoints": [
+        {
+          "q": 1,
+          "t_noesis_ms": 167049.94,
+          "t_rag_ms": 2443.88,
+          "delta_ms": -164606.06,
+          "observed": true
+        },
+        {
+          "q": 5,
+          "t_noesis_ms": 172959.63,
+          "t_rag_ms": 11651.25,
+          "delta_ms": -161308.38,
+          "observed": true
+        },
+        {
+          "q": 8,
+          "t_noesis_ms": 173738.12,
+          "t_rag_ms": 18484.62,
+          "delta_ms": -155253.5,
+          "observed": true
+        }
+      ]
+    },
+    "records": {
+      "A_bm25_rag": [
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-001",
+          "category": "direct",
+          "question": "Who founded Synapse Bio?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Marcus Chen"
+          ],
+          "expected": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 649,
+          "completion_tokens": 17,
+          "model_load_ms": 75.92,
+          "neural_ms": 2332.81,
+          "retrieval_ms": 0.176,
+          "latency_ms": 2439.39,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-016",
+          "category": "multi_hop",
+          "question": "What technology was developed by the organization founded by Dr. Marcus Chen?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Synaptic Core Engine"
+          ],
+          "expected": [
+            "Synaptic Core Engine"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 666,
+          "completion_tokens": 19,
+          "model_load_ms": 75.55,
+          "neural_ms": 1976.33,
+          "retrieval_ms": 0.305,
+          "latency_ms": 2080.76,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-038",
+          "category": "paraphrased_template",
+          "question": "Which researchers were involved in Project Aegis?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Elena Rostova"
+          ],
+          "expected": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 694,
+          "completion_tokens": 21,
+          "model_load_ms": 83.26,
+          "neural_ms": 2273.19,
+          "retrieval_ms": 0.79,
+          "latency_ms": 2365.97,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-039",
+          "category": "paraphrased_template",
+          "question": "Which researchers were involved in Project Orion?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Valeria Moretti"
+          ],
+          "expected": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 712,
+          "completion_tokens": 19,
+          "model_load_ms": 57.56,
+          "neural_ms": 2023.87,
+          "retrieval_ms": 0.132,
+          "latency_ms": 2073.64,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-041",
+          "category": "temporal",
+          "question": "Who worked on Project Prometheus in 2021?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "expected": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 711,
+          "completion_tokens": 25,
+          "model_load_ms": 133.57,
+          "neural_ms": 2478.34,
+          "retrieval_ms": 0.215,
+          "latency_ms": 2687.0,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-002",
+          "category": "direct",
+          "question": "What technology did Helix Compute Foundry develop?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "QuantumMesh Engine"
+          ],
+          "expected": [
+            "QuantumMesh Engine"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 629,
+          "completion_tokens": 19,
+          "model_load_ms": 29.42,
+          "neural_ms": 2017.62,
+          "retrieval_ms": 0.16,
+          "latency_ms": 2159.51,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-024",
+          "category": "multi_hop",
+          "question": "What technology was developed by the organization funded by Cygnus Systems?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "QuantumMesh Engine"
+          ],
+          "expected": [
+            "QuantumMesh Engine"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 748,
+          "completion_tokens": 19,
+          "model_load_ms": 31.39,
+          "neural_ms": 2316.1,
+          "retrieval_ms": 0.262,
+          "latency_ms": 2374.43,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-046",
+          "category": "contradiction",
+          "question": "What organization was founded by Dr. Alyssa Vance?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Cognitive Dynamics"
+          ],
+          "expected": [
+            "Cognitive Dynamics"
+          ],
+          "route": "BM25_RAG_LLM",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 650,
+          "completion_tokens": 18,
+          "model_load_ms": 59.69,
+          "neural_ms": 2151.56,
+          "retrieval_ms": 0.301,
+          "latency_ms": 2299.43,
+          "gpu_used_mb": null,
+          "ram_rss_mb": null,
+          "error": null
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-051",
+          "category": "source_restricted",
+          "question": "Where is Cognitive Dynamics located excluding DOC_008?",
+          "supported": false,
+          "exact_match": null,
+          "predicted": [],
+          "expected": [
+            "Zurich Innovation Center"
+          ],
+          "route": "UNSUPPORTED_CAPABILITY",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "retrieval_ms": 0.0,
+          "latency_ms": 0.08,
+          "error": "RAG baseline lacks native support for source_restricted"
+        },
+        {
+          "system": "A_bm25_rag",
+          "case_id": "NAP-056",
+          "category": "counterfactual",
+          "question": "Can Dr. Marcus Chen still be verified as founder of Synapse Bio if DOC_003 is removed?",
+          "supported": false,
+          "exact_match": null,
+          "predicted": [],
+          "expected": [
+            "DOC_003"
+          ],
+          "route": "UNSUPPORTED_CAPABILITY",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "retrieval_ms": 0.0,
+          "latency_ms": 0.71,
+          "error": "RAG baseline lacks native support for counterfactual"
+        }
+      ],
+      "B_noesis_asqc": [
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-001",
+          "category": "direct",
+          "question": "Who founded Synapse Bio?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Marcus Chen"
+          ],
+          "expected": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 215.5,
+          "gpu_used_mb": 2321.0,
+          "ram_rss_mb": 44.0,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-016",
+          "category": "multi_hop",
+          "question": "What technology was developed by the organization founded by Dr. Marcus Chen?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Synaptic Core Engine"
+          ],
+          "expected": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 35.48,
+          "gpu_used_mb": 2321.0,
+          "ram_rss_mb": 44.211,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-038",
+          "category": "paraphrased_template",
+          "question": "Which researchers were involved in Project Aegis?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Elena Rostova"
+          ],
+          "expected": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "HYBRID",
+          "template_reuse": false,
+          "llm_calls": 1,
+          "prompt_tokens": 473,
+          "completion_tokens": 82,
+          "model_load_ms": 71.34,
+          "neural_ms": 5474.94,
+          "latency_ms": 5862.89,
+          "gpu_used_mb": 2321.0,
+          "ram_rss_mb": 44.363,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-039",
+          "category": "paraphrased_template",
+          "question": "Which researchers were involved in Project Orion?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Valeria Moretti"
+          ],
+          "expected": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "HYBRID",
+          "template_reuse": true,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 4.45,
+          "gpu_used_mb": 2321.0,
+          "ram_rss_mb": 44.422,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-041",
+          "category": "temporal",
+          "question": "Who worked on Project Prometheus in 2021?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "expected": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 6.87,
+          "gpu_used_mb": 2333.0,
+          "ram_rss_mb": 44.566,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-002",
+          "category": "direct",
+          "question": "What technology did Helix Compute Foundry develop?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "QuantumMesh Engine"
+          ],
+          "expected": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 12.38,
+          "gpu_used_mb": 2333.0,
+          "ram_rss_mb": 44.582,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-024",
+          "category": "multi_hop",
+          "question": "What technology was developed by the organization funded by Cygnus Systems?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "QuantumMesh Engine"
+          ],
+          "expected": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 21.94,
+          "gpu_used_mb": 2333.0,
+          "ram_rss_mb": 44.617,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-046",
+          "category": "contradiction",
+          "question": "What organization was founded by Dr. Alyssa Vance?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Cognitive Dynamics"
+          ],
+          "expected": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 744.17,
+          "gpu_used_mb": 2333.0,
+          "ram_rss_mb": 44.75,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-051",
+          "category": "source_restricted",
+          "question": "Where is Cognitive Dynamics located excluding DOC_008?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Zurich Innovation Center"
+          ],
+          "expected": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 11.3,
+          "gpu_used_mb": 2333.0,
+          "ram_rss_mb": 44.875,
+          "error": null
+        },
+        {
+          "system": "B_noesis_asqc",
+          "case_id": "NAP-056",
+          "category": "counterfactual",
+          "question": "Can Dr. Marcus Chen still be verified as founder of Synapse Bio if DOC_003 is removed?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "DOC_003"
+          ],
+          "expected": [
+            "DOC_003"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "template_reuse": false,
+          "llm_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "model_load_ms": 0.0,
+          "neural_ms": 0.0,
+          "latency_ms": 31.59,
+          "gpu_used_mb": 2333.0,
+          "ram_rss_mb": 45.0,
+          "error": null
+        }
+      ],
+      "C_noesis_no_det_routing": [
+        {
+          "system": "C_noesis_no_det_routing",
+          "case_id": "NAP-001",
+          "category": "direct",
+          "question": "Who founded Synapse Bio?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Marcus Chen"
+          ],
+          "expected": [
+            "Dr. Marcus Chen"
+          ],
+          "llm_calls": 1,
+          "prompt_tokens": 472,
+          "completion_tokens": 82,
+          "latency_ms": 6596.58,
+          "error": null
+        },
+        {
+          "system": "C_noesis_no_det_routing",
+          "case_id": "NAP-016",
+          "category": "multi_hop",
+          "question": "What technology was developed by the organization founded by Dr. Marcus Chen?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Synaptic Core Engine"
+          ],
+          "expected": [
+            "Synaptic Core Engine"
+          ],
+          "llm_calls": 1,
+          "prompt_tokens": 486,
+          "completion_tokens": 122,
+          "latency_ms": 8895.88,
+          "error": null
+        },
+        {
+          "system": "C_noesis_no_det_routing",
+          "case_id": "NAP-038",
+          "category": "paraphrased_template",
+          "question": "Which researchers were involved in Project Aegis?",
+          "supported": true,
+          "exact_match": true,
+          "predicted": [
+            "Dr. Elena Rostova"
+          ],
+          "expected": [
+            "Dr. Elena Rostova"
+          ],
+          "llm_calls": 1,
+          "prompt_tokens": 473,
+          "completion_tokens": 82,
+          "latency_ms": 5505.07,
+          "error": null
+        }
+      ]
+    }
+  }
+}

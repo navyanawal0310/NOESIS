@@ -1,0 +1,27 @@
+{
+  "entities": [
+    {
+      "canonical_name": "Dr. Eva Lindqvist",
+      "entity_type": "PERSON",
+      "aliases": []
+    },
+    {
+      "canonical_name": "Nordic Systems",
+      "entity_type": "ORGANIZATION",
+      "aliases": []
+    }
+  ],
+  "claims": [
+    {
+      "subject_name": "Dr. Eva Lindqvist",
+      "predicate": "EMPLOYED_BY",
+      "object_name": "Nordic Systems",
+      "exact_quote": "Dr. Eva Lindqvist was employed by Nordic Systems from 2019 to 2023.",
+      "polarity": "negated",
+      "modality": "certain",
+      "temporal_scope": "2019-2023"
+    }
+  ],
+  "unsupported_claims": [],
+  "model": "qwen3:4b"
+}

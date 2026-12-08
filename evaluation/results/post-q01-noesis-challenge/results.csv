@@ -1,0 +1,31 @@
+case_id,system_name,category,split,difficulty,is_exact_match,precision,recall,f1,predicted_entities,expected_entities,contradiction_detected,expected_contradiction,abstained,expected_abstention,latency_ms,graph_traversal_ms,planning_ms,llm_calls
+CH-001,noesis,single_hop,challenge,easy,True,1.0,1.0,1.0,Dr. Mateo Alvarez,Dr. Mateo Alvarez,False,False,False,False,0.31,0.22,0.0,0
+CH-002,noesis,single_hop,challenge,easy,True,1.0,1.0,1.0,Kestrel Foundry,Kestrel Foundry,False,False,False,False,0.79,0.61,0.0,0
+CH-003,noesis,single_hop,challenge,medium,True,1.0,1.0,1.0,Helios Quantum Lab; Solaris Microelectronics,Helios Quantum Lab; Solaris Microelectronics,False,False,False,False,0.36,0.25,0.0,0
+CH-004,noesis,symmetry,challenge,medium,True,1.0,1.0,1.0,Dr. Henrik Solberg,Dr. Henrik Solberg,False,False,False,False,0.28,0.18,0.0,0
+CH-005,noesis,symmetry,challenge,medium,True,1.0,1.0,1.0,Dr. Henrik Solberg,Dr. Henrik Solberg,False,False,False,False,0.21,0.14,0.0,0
+CH-006,noesis,symmetry,challenge,medium,True,1.0,1.0,1.0,Kestrel Foundry,Kestrel Foundry,False,False,False,False,0.42,0.27,0.0,0
+CH-007,noesis,symmetry,challenge,hard,True,1.0,1.0,1.0,CryoBus Runtime,CryoBus Runtime,False,False,False,False,0.33,0.23,0.0,0
+CH-008,noesis,symmetry,challenge,hard,True,1.0,1.0,1.0,Dr. Nadia Okafor; Dr. Sofia Silva,Dr. Nadia Okafor; Dr. Sofia Silva,False,False,False,False,0.37,0.27,0.0,0
+CH-009,noesis,unanswerable,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.42,0.17,0.0,0
+CH-010,noesis,unanswerable,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.31,0.13,0.0,0
+CH-011,noesis,unanswerable,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.3,0.14,0.0,0
+CH-012,noesis,temporal,challenge,medium,True,1.0,1.0,1.0,NordWave Computing,NordWave Computing,False,False,False,False,0.45,0.29,0.0,0
+CH-013,noesis,temporal,challenge,easy,True,1.0,1.0,1.0,Project Vesper,Project Vesper,False,False,False,False,0.41,0.27,0.0,0
+CH-014,noesis,temporal,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.46,0.31,0.0,0
+CH-015,noesis,temporal,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.22,0.13,0.0,0
+CH-016,noesis,target_constraint,challenge,easy,True,1.0,1.0,1.0,FluxGate Router,FluxGate Router,False,False,False,False,0.21,0.13,0.0,0
+CH-017,noesis,target_constraint,challenge,hard,True,1.0,1.0,1.0,,,False,False,True,True,0.22,0.12,0.0,0
+CH-018,noesis,target_constraint,challenge,hard,True,1.0,1.0,1.0,,,False,False,True,True,0.33,0.13,0.0,0
+CH-019,noesis,ablation,challenge,hard,True,1.0,1.0,1.0,StrataLink Protocol,StrataLink Protocol,False,False,False,False,0.42,0.27,0.0,0
+CH-020,noesis,ablation,challenge,hard,True,1.0,1.0,1.0,,,False,False,True,True,0.2,0.09,0.0,0
+CH-021,noesis,ablation,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.25,0.11,0.0,0
+CH-022,noesis,ablation,challenge,hard,True,1.0,1.0,1.0,Solaris Microelectronics,Solaris Microelectronics,False,False,False,False,0.35,0.23,0.0,0
+CH-023,noesis,ablation,challenge,hard,True,1.0,1.0,1.0,Dr. Nadia Okafor,Dr. Nadia Okafor,False,False,False,False,0.21,0.14,0.0,0
+CH-024,noesis,contradiction,challenge,medium,True,1.0,1.0,1.0,Dr. Nadia Okafor,Dr. Nadia Okafor,True,True,False,False,0.21,0.13,0.0,0
+CH-025,noesis,contradiction,challenge,medium,True,1.0,1.0,1.0,Munich Photonics Hub; Osaka Bay Cluster,Munich Photonics Hub; Osaka Bay Cluster,True,True,False,False,0.31,0.21,0.0,0
+CH-026,noesis,single_hop,challenge,medium,True,1.0,1.0,1.0,IonGrid Labs; Kestrel Foundry,Kestrel Foundry; IonGrid Labs,False,False,False,False,0.26,0.16,0.0,0
+CH-027,noesis,multi_hop,challenge,medium,True,1.0,1.0,1.0,Dr. Nadia Okafor; Dr. Mateo Alvarez,Dr. Nadia Okafor; Dr. Mateo Alvarez,False,False,False,False,0.39,0.28,0.0,0
+CH-028,noesis,multi_hop,challenge,hard,True,1.0,1.0,1.0,Dr. Nadia Okafor; Dr. Mateo Alvarez,Dr. Nadia Okafor; Dr. Mateo Alvarez,False,False,False,False,0.33,0.23,0.0,0
+CH-029,noesis,adversarial,challenge,hard,True,1.0,1.0,1.0,,,False,False,True,True,0.38,0.2,0.0,0
+CH-030,noesis,adversarial,challenge,hard,True,1.0,1.0,1.0,,,False,False,True,True,0.22,0.07,0.0,0

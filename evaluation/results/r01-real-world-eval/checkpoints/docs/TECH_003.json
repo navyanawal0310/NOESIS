@@ -1,0 +1,38 @@
+{
+  "document": {
+    "id": "TECH_003",
+    "title": "CUDA",
+    "source_type": "txt",
+    "publication_date": "2026-11-30T20:21:43Z",
+    "source_uri": "https://en.wikipedia.org/wiki/CUDA",
+    "content_hash": "5d1a08f38922fade96330a0b5c476f024f66bfcab2bd0928d1f6db57f2e44ce4",
+    "ingestion_timestamp": "2026-12-01T20:43:04.310232+00:00",
+    "raw_text": "CUDA (originally an acronym for Compute Unified Device Architecture) is a proprietary parallel computing platform and application programming interface (API) developed by Nvidia that allows software to use certain types of graphics processing units (GPUs) for accelerated general-purpose processing, significantly broadening their utility in artificial intelligence, scientific and high-performance computing. CUDA was created in 2004 and was officially released in 2007. \nCUDA is both a software layer that manages data, giving direct access to the GPU and CPU as necessary, and a library of APIs that enable parallel computation. In addition to drivers and runtime kernels, the CUDA platform includes compilers, libraries and developer tools to help programmers.\nCUDA is written in the C programming language, but is designed to work with other programming languages including C++, Fortran, Python and Julia. This accessibility makes it easier for specialists in parallel programming to use GPU resources, in contrast to prior APIs like Direct3D and OpenGL, which require advanced skills in graphics programming. CUDA-powered GPUs support programming frameworks such as OpenMP, OpenACC and OpenCL.",
+    "metadata": {
+      "domain": "technology"
+    }
+  },
+  "entities": [],
+  "claims": [],
+  "evidence": [],
+  "ingestion_summary": {
+    "document_id": "TECH_003",
+    "status": "failed",
+    "error_type": "LLMInferenceError",
+    "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048.",
+    "entities_created": 0,
+    "claims_created": 0,
+    "claims_rejected": 0,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "telemetry_model_calls": 1,
+    "telemetry_failed_model_calls": 1,
+    "telemetry_retry_calls": 0,
+    "telemetry_prompt_tokens": 761,
+    "telemetry_completion_tokens": 1024
+  },
+  "elapsed_ms": 95025.41,
+  "ingestion_status": "failed",
+  "error_type": "LLMInferenceError",
+  "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048."
+}

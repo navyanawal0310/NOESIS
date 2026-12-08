@@ -1,0 +1,34 @@
+{
+  "experiment_id": "q05-offline-eval",
+  "timestamp_utc": "2026-12-01T18:48:31.168864+00:00",
+  "git_commit": "af1677b",
+  "nap60_sha256": "8170a0952526bfff96b8ac6cf2b1a2d5b6f2e990d4b44d84ba276092242787a6",
+  "mode": "offline",
+  "live_budget": 10,
+  "runtime": {
+    "python_version": "3.11.0",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel"
+  },
+  "model_config": {
+    "model": "qwen3:4b",
+    "context_length": 2048,
+    "temperature": 0.0,
+    "think": false,
+    "timeout_seconds": 180.0
+  },
+  "hardware_snapshot": {
+    "process_rss_mb": 42.48,
+    "process_peak_ram_mb": 43.332,
+    "cpu_time_ms": 765.625,
+    "cpu_utilization_pct": null,
+    "gpu_memory_used_mb": null,
+    "gpu_memory_total_mb": null,
+    "graph_memory_estimate_kb": null,
+    "telemetry_notes": [
+      "GPU telemetry unavailable: Command '['nvidia-smi', '--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits']' timed out after 1.5 seconds"
+    ]
+  },
+  "timing_methodology": "time.perf_counter() wall-clock milliseconds plus Ollama server duration telemetry",
+  "reproduction_command": "python evaluation/performance_eval.py --mode offline --live-budget 10 --output q05-offline-eval"
+}

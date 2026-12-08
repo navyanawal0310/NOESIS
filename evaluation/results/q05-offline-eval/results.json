@@ -1,0 +1,3430 @@
+{
+  "distinct_query_reuse_nap60": {
+    "D_noesis_no_plan_cache": {
+      "summary": {
+        "condition": "D_noesis_no_plan_cache",
+        "nl_cases_total": 55,
+        "counterfactual_cases_total": 5,
+        "total_cases": 60,
+        "nl_exact_match_count": 53,
+        "nl_exact_match": 0.9636,
+        "counterfactual_correct": 5,
+        "overall_accuracy": 0.9667,
+        "deterministic_zero_llm_count": 53,
+        "deterministic_routing_coverage": 0.9636,
+        "template_reuse_hits": 0,
+        "template_reuse_rate": 0.0,
+        "plan_cache_hits": 0,
+        "plan_cache_hit_rate": 0.0,
+        "llm_calls_total": 0,
+        "llm_calls_per_correct_answer": 0.0,
+        "requires_llm_count": 2,
+        "median_latency_ms": 1.058,
+        "mean_latency_ms": 1.65,
+        "p95_latency_ms": 3.667,
+        "total_cumulative_ms": 98.97,
+        "throughput_qps": 606.24,
+        "quality_adjusted_ms_per_correct": 1.706
+      },
+      "records": [
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-001",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 15.64,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-002",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.219,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-003",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "expected_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.442,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-004",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.663,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-005",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "DeepLogic Labs"
+          ],
+          "expected_answers": [
+            "DeepLogic Labs"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.999,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-006",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Daniel Kim"
+          ],
+          "expected_answers": [
+            "Dr. Daniel Kim"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.916,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-007",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "QubitSync Protocol"
+          ],
+          "expected_answers": [
+            "QubitSync Protocol"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.787,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-008",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "expected_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.873,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-009",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Qubit Dynamics Group"
+          ],
+          "expected_answers": [
+            "Qubit Dynamics Group"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.036,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-010",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.022,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-011",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.908,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-012",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Turing Institute of Bengaluru"
+          ],
+          "expected_answers": [
+            "Turing Institute of Bengaluru"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.881,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-013",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.685,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-014",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "expected_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.661,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-015",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Neural Mesh v2"
+          ],
+          "expected_answers": [
+            "Neural Mesh v2"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.908,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-016",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.835,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-017",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.557,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-018",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.159,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-019",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "TensorStream Runtime"
+          ],
+          "expected_answers": [
+            "TensorStream Runtime"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.358,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-020",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "TensorStream Runtime"
+          ],
+          "expected_answers": [
+            "TensorStream Runtime"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.571,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-021",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.989,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-022",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.813,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-023",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.106,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-024",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.058,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-025",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.933,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-026",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.606,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-027",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.4,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-028",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.135,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-029",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Axiom Semantic Reasoner",
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Axiom Semantic Reasoner",
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.749,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-030",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.078,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-031",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.936,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-032",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.057,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-033",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.174,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-034",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.758,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-035",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "HoloVector Architecture"
+          ],
+          "expected_answers": [
+            "HoloVector Architecture"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.686,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-036",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.941,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-037",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.714,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-038",
+          "category": "paraphrased_template",
+          "exact_match": false,
+          "predicted_answers": [],
+          "expected_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "UNKNOWN",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.614,
+          "error": "LLMUnavailableError: No LLM provider configured for natural-language query planning."
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-039",
+          "category": "paraphrased_template",
+          "exact_match": false,
+          "predicted_answers": [],
+          "expected_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "UNKNOWN",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.294,
+          "error": "LLMUnavailableError: No LLM provider configured for natural-language query planning."
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-040",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.452,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-041",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.463,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-042",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.882,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-043",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.884,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-044",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "expected_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.813,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-045",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.795,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-046",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.746,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-047",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.293,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-048",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.118,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-049",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "DeepLogic Labs"
+          ],
+          "expected_answers": [
+            "DeepLogic Labs"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.688,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-050",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.353,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-051",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.953,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-052",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.064,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-053",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.495,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-054",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "HoloVector Architecture"
+          ],
+          "expected_answers": [
+            "HoloVector Architecture"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.55,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-055",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.72,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-056",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_003"
+          ],
+          "expected_answers": [
+            "DOC_003"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.833,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-057",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 5.665,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-058",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_011"
+          ],
+          "expected_answers": [
+            "DOC_011"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.6,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-059",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_005"
+          ],
+          "expected_answers": [
+            "DOC_005"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.842,
+          "error": null
+        },
+        {
+          "condition": "D_noesis_no_plan_cache",
+          "case_id": "NAP-060",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_004"
+          ],
+          "expected_answers": [
+            "DOC_004"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.6,
+          "error": null
+        }
+      ]
+    },
+    "E_noesis_template_reuse": {
+      "summary": {
+        "condition": "E_noesis_template_reuse",
+        "nl_cases_total": 55,
+        "counterfactual_cases_total": 5,
+        "total_cases": 60,
+        "nl_exact_match_count": 53,
+        "nl_exact_match": 0.9636,
+        "counterfactual_correct": 5,
+        "overall_accuracy": 0.9667,
+        "deterministic_zero_llm_count": 53,
+        "deterministic_routing_coverage": 0.9636,
+        "template_reuse_hits": 17,
+        "template_reuse_rate": 0.3091,
+        "plan_cache_hits": 0,
+        "plan_cache_hit_rate": 0.0,
+        "llm_calls_total": 0,
+        "llm_calls_per_correct_answer": 0.0,
+        "requires_llm_count": 2,
+        "median_latency_ms": 0.7,
+        "mean_latency_ms": 1.487,
+        "p95_latency_ms": 4.316,
+        "total_cumulative_ms": 89.241,
+        "throughput_qps": 672.34,
+        "quality_adjusted_ms_per_correct": 1.539
+      },
+      "records": [
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-001",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.346,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-002",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.651,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-003",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "expected_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.76,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-004",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.56,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-005",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "DeepLogic Labs"
+          ],
+          "expected_answers": [
+            "DeepLogic Labs"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.092,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-006",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Daniel Kim"
+          ],
+          "expected_answers": [
+            "Dr. Daniel Kim"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.538,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-007",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "QubitSync Protocol"
+          ],
+          "expected_answers": [
+            "QubitSync Protocol"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.746,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-008",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "expected_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.7,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-009",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Qubit Dynamics Group"
+          ],
+          "expected_answers": [
+            "Qubit Dynamics Group"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.67,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-010",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.838,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-011",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 14.752,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-012",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Turing Institute of Bengaluru"
+          ],
+          "expected_answers": [
+            "Turing Institute of Bengaluru"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.762,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-013",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.486,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-014",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "expected_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.607,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-015",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Neural Mesh v2"
+          ],
+          "expected_answers": [
+            "Neural Mesh v2"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.523,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-016",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.799,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-017",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.087,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-018",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.991,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-019",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "TensorStream Runtime"
+          ],
+          "expected_answers": [
+            "TensorStream Runtime"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.639,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-020",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "TensorStream Runtime"
+          ],
+          "expected_answers": [
+            "TensorStream Runtime"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.781,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-021",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.11,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-022",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.634,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-023",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.599,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-024",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.215,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-025",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.564,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-026",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.7,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-027",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.478,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-028",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.408,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-029",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Axiom Semantic Reasoner",
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Axiom Semantic Reasoner",
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.117,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-030",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.471,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-031",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.905,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-032",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.626,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-033",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.653,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-034",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.467,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-035",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "HoloVector Architecture"
+          ],
+          "expected_answers": [
+            "HoloVector Architecture"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.483,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-036",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.509,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-037",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.592,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-038",
+          "category": "paraphrased_template",
+          "exact_match": false,
+          "predicted_answers": [],
+          "expected_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "UNKNOWN",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.28,
+          "error": "LLMUnavailableError: No LLM provider configured for natural-language query planning."
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-039",
+          "category": "paraphrased_template",
+          "exact_match": false,
+          "predicted_answers": [],
+          "expected_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "UNKNOWN",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.299,
+          "error": "LLMUnavailableError: No LLM provider configured for natural-language query planning."
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-040",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.08,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-041",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.667,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-042",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.8,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-043",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.824,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-044",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "expected_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.671,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-045",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.586,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-046",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.606,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-047",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 0.595,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-048",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.558,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-049",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "DeepLogic Labs"
+          ],
+          "expected_answers": [
+            "DeepLogic Labs"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.625,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-050",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": true,
+          "llm_calls": 0,
+          "latency_ms": 2.451,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-051",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.563,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-052",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 4.282,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-053",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 4.958,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-054",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "HoloVector Architecture"
+          ],
+          "expected_answers": [
+            "HoloVector Architecture"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.736,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-055",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.438,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-056",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_003"
+          ],
+          "expected_answers": [
+            "DOC_003"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.067,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-057",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 10.28,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-058",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_011"
+          ],
+          "expected_answers": [
+            "DOC_011"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.516,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-059",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_005"
+          ],
+          "expected_answers": [
+            "DOC_005"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.774,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_template_reuse",
+          "case_id": "NAP-060",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_004"
+          ],
+          "expected_answers": [
+            "DOC_004"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.726,
+          "error": null
+        }
+      ]
+    },
+    "E_noesis_warm_caches": {
+      "summary": {
+        "condition": "E_noesis_warm_caches",
+        "nl_cases_total": 55,
+        "counterfactual_cases_total": 5,
+        "total_cases": 60,
+        "nl_exact_match_count": 53,
+        "nl_exact_match": 0.9636,
+        "counterfactual_correct": 5,
+        "overall_accuracy": 0.9667,
+        "deterministic_zero_llm_count": 0,
+        "deterministic_routing_coverage": 0.0,
+        "template_reuse_hits": 0,
+        "template_reuse_rate": 0.0,
+        "plan_cache_hits": 53,
+        "plan_cache_hit_rate": 0.9636,
+        "llm_calls_total": 0,
+        "llm_calls_per_correct_answer": 0.0,
+        "requires_llm_count": 2,
+        "median_latency_ms": 1.432,
+        "mean_latency_ms": 2.138,
+        "p95_latency_ms": 5.494,
+        "total_cumulative_ms": 128.283,
+        "throughput_qps": 467.72,
+        "quality_adjusted_ms_per_correct": 2.212
+      },
+      "records": [
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-001",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.804,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-002",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.777,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-003",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "expected_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.907,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-004",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.838,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-005",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "DeepLogic Labs"
+          ],
+          "expected_answers": [
+            "DeepLogic Labs"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.871,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-006",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Daniel Kim"
+          ],
+          "expected_answers": [
+            "Dr. Daniel Kim"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.588,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-007",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "QubitSync Protocol"
+          ],
+          "expected_answers": [
+            "QubitSync Protocol"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.794,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-008",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "expected_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.96,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-009",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Qubit Dynamics Group"
+          ],
+          "expected_answers": [
+            "Qubit Dynamics Group"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.889,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-010",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.619,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-011",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.418,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-012",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Turing Institute of Bengaluru"
+          ],
+          "expected_answers": [
+            "Turing Institute of Bengaluru"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.574,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-013",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.783,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-014",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "expected_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.955,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-015",
+          "category": "direct",
+          "exact_match": true,
+          "predicted_answers": [
+            "Neural Mesh v2"
+          ],
+          "expected_answers": [
+            "Neural Mesh v2"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.628,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-016",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.951,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-017",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.807,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-018",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.127,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-019",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "TensorStream Runtime"
+          ],
+          "expected_answers": [
+            "TensorStream Runtime"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.783,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-020",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "TensorStream Runtime"
+          ],
+          "expected_answers": [
+            "TensorStream Runtime"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 4.131,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-021",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.345,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-022",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.234,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-023",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 5.62,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-024",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.69,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-025",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.7,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-026",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.067,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-027",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.627,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-028",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.454,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-029",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [
+            "Axiom Semantic Reasoner",
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Axiom Semantic Reasoner",
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 5.102,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-030",
+          "category": "multi_hop",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.105,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-031",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations",
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 5.143,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-032",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.961,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-033",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "QuantumMesh Engine"
+          ],
+          "expected_answers": [
+            "QuantumMesh Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.332,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-034",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synaptic Core Engine"
+          ],
+          "expected_answers": [
+            "Synaptic Core Engine"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 3.03,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-035",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "HoloVector Architecture"
+          ],
+          "expected_answers": [
+            "HoloVector Architecture"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.944,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-036",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.544,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-037",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.829,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-038",
+          "category": "paraphrased_template",
+          "exact_match": false,
+          "predicted_answers": [],
+          "expected_answers": [
+            "Dr. Elena Rostova"
+          ],
+          "route": "UNKNOWN",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.981,
+          "error": "LLMUnavailableError: No LLM provider configured for natural-language query planning."
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-039",
+          "category": "paraphrased_template",
+          "exact_match": false,
+          "predicted_answers": [],
+          "expected_answers": [
+            "Dr. Valeria Moretti"
+          ],
+          "route": "UNKNOWN",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.234,
+          "error": "LLMUnavailableError: No LLM provider configured for natural-language query planning."
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-040",
+          "category": "paraphrased_template",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.48,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-041",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "expected_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.446,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-042",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Synapse Bio"
+          ],
+          "expected_answers": [
+            "Synapse Bio"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 5.267,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-043",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.697,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-044",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "expected_answers": [
+            "Dr. Sarah Jenkins"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 5.637,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-045",
+          "category": "temporal",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.393,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-046",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.926,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-047",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.083,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-048",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.882,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-049",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "DeepLogic Labs"
+          ],
+          "expected_answers": [
+            "DeepLogic Labs"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.549,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-050",
+          "category": "contradiction",
+          "exact_match": true,
+          "predicted_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Bengaluru Tech Corridor",
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.509,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-051",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Zurich Innovation Center"
+          ],
+          "expected_answers": [
+            "Zurich Innovation Center"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.173,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-052",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Cognitive Dynamics"
+          ],
+          "expected_answers": [
+            "Cognitive Dynamics"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.832,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-053",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "expected_answers": [
+            "Nexus Bio Innovations"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.818,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-054",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "HoloVector Architecture"
+          ],
+          "expected_answers": [
+            "HoloVector Architecture"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 0.634,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-055",
+          "category": "source_restricted",
+          "exact_match": true,
+          "predicted_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "expected_answers": [
+            "Nexus Advanced Research Institute"
+          ],
+          "route": "DETERMINISTIC",
+          "plan_cache_hit": true,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.604,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-056",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_003"
+          ],
+          "expected_answers": [
+            "DOC_003"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 2.959,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-057",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [],
+          "expected_answers": [],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 10.313,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-058",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_011"
+          ],
+          "expected_answers": [
+            "DOC_011"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.207,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-059",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_005"
+          ],
+          "expected_answers": [
+            "DOC_005"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 1.241,
+          "error": null
+        },
+        {
+          "condition": "E_noesis_warm_caches",
+          "case_id": "NAP-060",
+          "category": "counterfactual",
+          "exact_match": true,
+          "predicted_answers": [
+            "DOC_004"
+          ],
+          "expected_answers": [
+            "DOC_004"
+          ],
+          "route": "SYMBOLIC_ABLATION",
+          "plan_cache_hit": false,
+          "template_reuse_hit": false,
+          "llm_calls": 0,
+          "latency_ms": 5.487,
+          "error": null
+        }
+      ]
+    }
+  },
+  "incremental_update_experiment": {
+    "initial_ingestion_ms": 25.056,
+    "incremental_ingestion_ms": 11.151,
+    "reused_entities": 5,
+    "new_entities": 2,
+    "new_claims": 3,
+    "updated_claims": 1,
+    "evidence_added": 4,
+    "contradictions_flagged": 1,
+    "revisions_before": {
+      "entity_revision": 5,
+      "claim_revision": 4,
+      "evidence_revision": 4,
+      "document_revision": 2,
+      "dependency_revision": 6,
+      "contradiction_revision": 0,
+      "global": "e5_c4_ev4_d2_dep6_ct0"
+    },
+    "revisions_after": {
+      "entity_revision": 7,
+      "claim_revision": 8,
+      "evidence_revision": 8,
+      "document_revision": 3,
+      "dependency_revision": 11,
+      "contradiction_revision": 1,
+      "global": "e7_c8_ev8_d3_dep11_ct1"
+    },
+    "pre_update_cache_hit_confirmed": true,
+    "post_update_stale_cache_invalidated": true,
+    "q1_before_status": "success",
+    "q1_after_status": "contradiction_detected",
+    "q2_before_answers": [],
+    "q2_after_answers": [
+      "Hyperion Kernel"
+    ],
+    "q3_before_answers": [],
+    "q3_after_answers": [
+      "Northern AI Labs"
+    ],
+    "all_conclusions_updated_correctly": true
+  },
+  "scalability_experiment": [
+    {
+      "claims_count": 100,
+      "entities_count": 33,
+      "documents_count": 5,
+      "branching_factor_approx": 3.03,
+      "graph_init_ms": 13.61,
+      "graph_memory_kb": 333.12,
+      "process_rss_mb": 46.988,
+      "entity_resolution_index_cold_ms": 3.551,
+      "entity_resolution_indexed_warm_ms": 0.153,
+      "traversal_1_hop_ms": 3.75,
+      "traversal_3_hop_ms": 6.29,
+      "traversal_5_hop_ms": 20.296,
+      "contradiction_lookup_ms": 0.004,
+      "source_ablation_ms": 1.908
+    },
+    {
+      "claims_count": 500,
+      "entities_count": 166,
+      "documents_count": 20,
+      "branching_factor_approx": 3.01,
+      "graph_init_ms": 49.63,
+      "graph_memory_kb": 1608.67,
+      "process_rss_mb": 50.582,
+      "entity_resolution_index_cold_ms": 18.451,
+      "entity_resolution_indexed_warm_ms": 0.218,
+      "traversal_1_hop_ms": 3.878,
+      "traversal_3_hop_ms": 15.969,
+      "traversal_5_hop_ms": 34.519,
+      "contradiction_lookup_ms": 0.009,
+      "source_ablation_ms": 2.343
+    },
+    {
+      "claims_count": 1000,
+      "entities_count": 333,
+      "documents_count": 40,
+      "branching_factor_approx": 3.0,
+      "graph_init_ms": 104.35,
+      "graph_memory_kb": 3265.29,
+      "process_rss_mb": 56.191,
+      "entity_resolution_index_cold_ms": 31.996,
+      "entity_resolution_indexed_warm_ms": 0.422,
+      "traversal_1_hop_ms": 3.73,
+      "traversal_3_hop_ms": 16.665,
+      "traversal_5_hop_ms": 55.503,
+      "contradiction_lookup_ms": 0.021,
+      "source_ablation_ms": 2.385
+    },
+    {
+      "claims_count": 5000,
+      "entities_count": 1666,
+      "documents_count": 60,
+      "branching_factor_approx": 3.0,
+      "graph_init_ms": 552.45,
+      "graph_memory_kb": 16181.77,
+      "process_rss_mb": 81.617,
+      "entity_resolution_index_cold_ms": 252.44,
+      "entity_resolution_indexed_warm_ms": 3.365,
+      "traversal_1_hop_ms": 7.876,
+      "traversal_3_hop_ms": 52.075,
+      "traversal_5_hop_ms": 122.709,
+      "contradiction_lookup_ms": 0.088,
+      "source_ablation_ms": 6.527
+    },
+    {
+      "claims_count": 10000,
+      "entities_count": 3333,
+      "documents_count": 60,
+      "branching_factor_approx": 3.0,
+      "graph_init_ms": 1507.61,
+      "graph_memory_kb": 30980.89,
+      "process_rss_mb": 129.801,
+      "entity_resolution_index_cold_ms": 400.852,
+      "entity_resolution_indexed_warm_ms": 7.187,
+      "traversal_1_hop_ms": 10.967,
+      "traversal_3_hop_ms": 93.98,
+      "traversal_5_hop_ms": 273.49,
+      "contradiction_lookup_ms": 0.225,
+      "source_ablation_ms": 11.471
+    }
+  ]
+}

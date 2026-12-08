@@ -1,0 +1,2440 @@
+{
+  "experiment_id": "post-q05-nei40-regression",
+  "dataset": "NEI-40",
+  "nei40_sha256": "221b24f8b029b11c61b71c160fe3473afc9594195ca7905b914cbca76263edae",
+  "total_cases": 40,
+  "conditions": {
+    "A_q03_baseline": {
+      "summary": {
+        "condition": "A_q03_baseline",
+        "cases_evaluated": 40,
+        "contradiction_precision": 0.8333,
+        "contradiction_recall": 0.625,
+        "contradiction_f1": 0.7143,
+        "contradiction_counts": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 3
+        },
+        "false_contradiction_rate": 0.0312,
+        "false_contradiction_counts": {
+          "fp": 1,
+          "negative_cases": 32
+        },
+        "temporal_compatibility_accuracy": 0.6667,
+        "temporal_compatibility_counts": {
+          "hits": 4,
+          "total": 6
+        },
+        "source_dependency_precision": 0.0,
+        "source_dependency_recall": 0.0,
+        "source_dependency_pair_counts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 10
+        },
+        "evidence_eligibility_accuracy": 0.95,
+        "evidence_eligibility_counts": {
+          "hits": 38,
+          "total": 40
+        },
+        "critical_source_accuracy": 0.9524,
+        "critical_source_counts": {
+          "hits": 20,
+          "total": 21
+        },
+        "single_source_ablation_correctness": 1.0,
+        "single_source_ablation_counts": {
+          "hits": 6,
+          "total": 6
+        },
+        "group_ablation_correctness": 0.5,
+        "group_ablation_counts": {
+          "hits": 2,
+          "total": 4
+        },
+        "alternative_path_correctness": 1.0,
+        "alternative_path_counts": {
+          "hits": 4,
+          "total": 4
+        },
+        "unsupported_conclusion_rate": 0.0,
+        "unsupported_conclusion_counts": {
+          "accepted": 0,
+          "opportunities": 5
+        },
+        "evidence_provenance_completeness": 1.0,
+        "evidence_provenance_counts": {
+          "hits": 40,
+          "total": 40
+        },
+        "latency_median_ms": 1.558,
+        "latency_mean_ms": 1.895
+      },
+      "cases": [
+        {
+          "case_id": "NEI-001",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_bor"
+          ],
+          "predicted_answers": [
+            "e_bor"
+          ],
+          "latency_ms": 6.056
+        },
+        {
+          "case_id": "NEI-002",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.676
+        },
+        {
+          "case_id": "NEI-003",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_ql"
+          ],
+          "predicted_answers": [
+            "e_ql"
+          ],
+          "latency_ms": 3.413
+        },
+        {
+          "case_id": "NEI-004",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_berg"
+          ],
+          "predicted_answers": [
+            "e_berg"
+          ],
+          "latency_ms": 3.816
+        },
+        {
+          "case_id": "NEI-005",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.727
+        },
+        {
+          "case_id": "NEI-006",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_orion"
+          ],
+          "predicted_answers": [
+            "e_orion"
+          ],
+          "latency_ms": 3.03
+        },
+        {
+          "case_id": "NEI-007",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mat"
+          ],
+          "predicted_answers": [
+            "e_mat"
+          ],
+          "latency_ms": 2.733
+        },
+        {
+          "case_id": "NEI-008",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_aether"
+          ],
+          "predicted_answers": [
+            "e_aether"
+          ],
+          "latency_ms": 2.352
+        },
+        {
+          "case_id": "NEI-009",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_helix"
+          ],
+          "predicted_answers": [
+            "e_helix"
+          ],
+          "latency_ms": 3.031
+        },
+        {
+          "case_id": "NEI-010",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.503
+        },
+        {
+          "case_id": "NEI-011",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_zur"
+          ],
+          "predicted_answers": [
+            "e_zur"
+          ],
+          "latency_ms": 2.615
+        },
+        {
+          "case_id": "NEI-012",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_dawn"
+          ],
+          "predicted_answers": [
+            "e_dawn"
+          ],
+          "latency_ms": 2.976
+        },
+        {
+          "case_id": "NEI-013",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "predicted_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "latency_ms": 2.08
+        },
+        {
+          "case_id": "NEI-014",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "predicted_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "latency_ms": 2.498
+        },
+        {
+          "case_id": "NEI-015",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "predicted_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "latency_ms": 1.935
+        },
+        {
+          "case_id": "NEI-016",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "predicted_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "latency_ms": 1.573
+        },
+        {
+          "case_id": "NEI-017",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "predicted_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "latency_ms": 1.475
+        },
+        {
+          "case_id": "NEI-018",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "predicted_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "latency_ms": 2.182
+        },
+        {
+          "case_id": "NEI-019",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 0.972
+        },
+        {
+          "case_id": "NEI-020",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 0.609
+        },
+        {
+          "case_id": "NEI-021",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cryo"
+          ],
+          "predicted_answers": [
+            "e_cryo"
+          ],
+          "latency_ms": 0.922
+        },
+        {
+          "case_id": "NEI-022",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nim"
+          ],
+          "predicted_answers": [
+            "e_nim"
+          ],
+          "latency_ms": 0.585
+        },
+        {
+          "case_id": "NEI-023",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_qm"
+          ],
+          "predicted_answers": [
+            "e_qm"
+          ],
+          "latency_ms": 0.698
+        },
+        {
+          "case_id": "NEI-024",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tb"
+          ],
+          "predicted_answers": [
+            "e_tb"
+          ],
+          "latency_ms": 1.962
+        },
+        {
+          "case_id": "NEI-025",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 1.062
+        },
+        {
+          "case_id": "NEI-026",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp"
+          ],
+          "predicted_answers": [
+            "e_alp"
+          ],
+          "latency_ms": 1.969
+        },
+        {
+          "case_id": "NEI-027",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tide_o"
+          ],
+          "predicted_answers": [
+            "e_tide_o"
+          ],
+          "latency_ms": 4.1
+        },
+        {
+          "case_id": "NEI-028",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_obio"
+          ],
+          "predicted_answers": [
+            "e_obio"
+          ],
+          "latency_ms": 1.543
+        },
+        {
+          "case_id": "NEI-029",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 1.381
+        },
+        {
+          "case_id": "NEI-030",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.334
+        },
+        {
+          "case_id": "NEI-031",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [
+            "e_op"
+          ],
+          "latency_ms": 0.546
+        },
+        {
+          "case_id": "NEI-032",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_llb"
+          ],
+          "predicted_answers": [
+            "e_llb"
+          ],
+          "latency_ms": 1.124
+        },
+        {
+          "case_id": "NEI-033",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [
+            "e_star"
+          ],
+          "latency_ms": 0.921
+        },
+        {
+          "case_id": "NEI-034",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mk"
+          ],
+          "predicted_answers": [
+            "e_mk"
+          ],
+          "latency_ms": 0.705
+        },
+        {
+          "case_id": "NEI-035",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 4.206
+        },
+        {
+          "case_id": "NEI-036",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 5.196
+        },
+        {
+          "case_id": "NEI-037",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 0.934
+        },
+        {
+          "case_id": "NEI-038",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_sc"
+          ],
+          "predicted_answers": [
+            "e_sc"
+          ],
+          "latency_ms": 1.838
+        },
+        {
+          "case_id": "NEI-039",
+          "category": "uncertain_attributed_claims",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.229
+        },
+        {
+          "case_id": "NEI-040",
+          "category": "uncertain_attributed_claims",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.273
+        }
+      ]
+    },
+    "B_q04_improved": {
+      "summary": {
+        "condition": "B_q04_improved",
+        "cases_evaluated": 40,
+        "contradiction_precision": 1.0,
+        "contradiction_recall": 1.0,
+        "contradiction_f1": 1.0,
+        "contradiction_counts": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        "false_contradiction_rate": 0.0,
+        "false_contradiction_counts": {
+          "fp": 0,
+          "negative_cases": 32
+        },
+        "temporal_compatibility_accuracy": 1.0,
+        "temporal_compatibility_counts": {
+          "hits": 6,
+          "total": 6
+        },
+        "source_dependency_precision": 1.0,
+        "source_dependency_recall": 1.0,
+        "source_dependency_pair_counts": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "evidence_eligibility_accuracy": 1.0,
+        "evidence_eligibility_counts": {
+          "hits": 40,
+          "total": 40
+        },
+        "critical_source_accuracy": 0.9524,
+        "critical_source_counts": {
+          "hits": 20,
+          "total": 21
+        },
+        "single_source_ablation_correctness": 1.0,
+        "single_source_ablation_counts": {
+          "hits": 6,
+          "total": 6
+        },
+        "group_ablation_correctness": 1.0,
+        "group_ablation_counts": {
+          "hits": 4,
+          "total": 4
+        },
+        "alternative_path_correctness": 1.0,
+        "alternative_path_counts": {
+          "hits": 4,
+          "total": 4
+        },
+        "unsupported_conclusion_rate": 0.0,
+        "unsupported_conclusion_counts": {
+          "accepted": 0,
+          "opportunities": 5
+        },
+        "evidence_provenance_completeness": 1.0,
+        "evidence_provenance_counts": {
+          "hits": 40,
+          "total": 40
+        },
+        "latency_median_ms": 2.165,
+        "latency_mean_ms": 3.076
+      },
+      "cases": [
+        {
+          "case_id": "NEI-001",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_bor"
+          ],
+          "predicted_answers": [
+            "e_bor"
+          ],
+          "latency_ms": 2.801
+        },
+        {
+          "case_id": "NEI-002",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.224
+        },
+        {
+          "case_id": "NEI-003",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_ql"
+          ],
+          "predicted_answers": [
+            "e_ql"
+          ],
+          "latency_ms": 2.226
+        },
+        {
+          "case_id": "NEI-004",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_berg"
+          ],
+          "predicted_answers": [
+            "e_berg"
+          ],
+          "latency_ms": 2.237
+        },
+        {
+          "case_id": "NEI-005",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.61
+        },
+        {
+          "case_id": "NEI-006",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_orion"
+          ],
+          "predicted_answers": [
+            "e_orion"
+          ],
+          "latency_ms": 24.461
+        },
+        {
+          "case_id": "NEI-007",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mat"
+          ],
+          "predicted_answers": [
+            "e_mat"
+          ],
+          "latency_ms": 3.181
+        },
+        {
+          "case_id": "NEI-008",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_aether"
+          ],
+          "predicted_answers": [
+            "e_aether"
+          ],
+          "latency_ms": 3.496
+        },
+        {
+          "case_id": "NEI-009",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_helix"
+          ],
+          "predicted_answers": [
+            "e_helix"
+          ],
+          "latency_ms": 1.57
+        },
+        {
+          "case_id": "NEI-010",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.477
+        },
+        {
+          "case_id": "NEI-011",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_zur"
+          ],
+          "predicted_answers": [
+            "e_zur"
+          ],
+          "latency_ms": 4.617
+        },
+        {
+          "case_id": "NEI-012",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_dawn"
+          ],
+          "predicted_answers": [
+            "e_dawn"
+          ],
+          "latency_ms": 2.265
+        },
+        {
+          "case_id": "NEI-013",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "predicted_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "latency_ms": 3.628
+        },
+        {
+          "case_id": "NEI-014",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "predicted_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "latency_ms": 1.89
+        },
+        {
+          "case_id": "NEI-015",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "predicted_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "latency_ms": 1.76
+        },
+        {
+          "case_id": "NEI-016",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "predicted_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "latency_ms": 4.361
+        },
+        {
+          "case_id": "NEI-017",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "predicted_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "latency_ms": 1.999
+        },
+        {
+          "case_id": "NEI-018",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "predicted_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "latency_ms": 3.058
+        },
+        {
+          "case_id": "NEI-019",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 1.583
+        },
+        {
+          "case_id": "NEI-020",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 1.146
+        },
+        {
+          "case_id": "NEI-021",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cryo"
+          ],
+          "predicted_answers": [
+            "e_cryo"
+          ],
+          "latency_ms": 2.103
+        },
+        {
+          "case_id": "NEI-022",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nim"
+          ],
+          "predicted_answers": [
+            "e_nim"
+          ],
+          "latency_ms": 1.939
+        },
+        {
+          "case_id": "NEI-023",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_qm"
+          ],
+          "predicted_answers": [
+            "e_qm"
+          ],
+          "latency_ms": 2.241
+        },
+        {
+          "case_id": "NEI-024",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tb"
+          ],
+          "predicted_answers": [
+            "e_tb"
+          ],
+          "latency_ms": 2.281
+        },
+        {
+          "case_id": "NEI-025",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 2.019
+        },
+        {
+          "case_id": "NEI-026",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp"
+          ],
+          "predicted_answers": [
+            "e_alp"
+          ],
+          "latency_ms": 5.189
+        },
+        {
+          "case_id": "NEI-027",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tide_o"
+          ],
+          "predicted_answers": [
+            "e_tide_o"
+          ],
+          "latency_ms": 8.889
+        },
+        {
+          "case_id": "NEI-028",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_obio"
+          ],
+          "predicted_answers": [
+            "e_obio"
+          ],
+          "latency_ms": 3.286
+        },
+        {
+          "case_id": "NEI-029",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 3.432
+        },
+        {
+          "case_id": "NEI-030",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.441
+        },
+        {
+          "case_id": "NEI-031",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.575
+        },
+        {
+          "case_id": "NEI-032",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_llb"
+          ],
+          "predicted_answers": [
+            "e_llb"
+          ],
+          "latency_ms": 1.429
+        },
+        {
+          "case_id": "NEI-033",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.69
+        },
+        {
+          "case_id": "NEI-034",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mk"
+          ],
+          "predicted_answers": [
+            "e_mk"
+          ],
+          "latency_ms": 1.465
+        },
+        {
+          "case_id": "NEI-035",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 7.058
+        },
+        {
+          "case_id": "NEI-036",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 7.257
+        },
+        {
+          "case_id": "NEI-037",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 1.75
+        },
+        {
+          "case_id": "NEI-038",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_sc"
+          ],
+          "predicted_answers": [
+            "e_sc"
+          ],
+          "latency_ms": 2.708
+        },
+        {
+          "case_id": "NEI-039",
+          "category": "uncertain_attributed_claims",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.228
+        },
+        {
+          "case_id": "NEI-040",
+          "category": "uncertain_attributed_claims",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.46
+        }
+      ]
+    },
+    "C_q04_no_dependency": {
+      "summary": {
+        "condition": "C_q04_no_dependency",
+        "cases_evaluated": 40,
+        "contradiction_precision": 1.0,
+        "contradiction_recall": 1.0,
+        "contradiction_f1": 1.0,
+        "contradiction_counts": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        "false_contradiction_rate": 0.0,
+        "false_contradiction_counts": {
+          "fp": 0,
+          "negative_cases": 32
+        },
+        "temporal_compatibility_accuracy": 1.0,
+        "temporal_compatibility_counts": {
+          "hits": 6,
+          "total": 6
+        },
+        "source_dependency_precision": 0.0,
+        "source_dependency_recall": 0.0,
+        "source_dependency_pair_counts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 10
+        },
+        "evidence_eligibility_accuracy": 0.95,
+        "evidence_eligibility_counts": {
+          "hits": 38,
+          "total": 40
+        },
+        "critical_source_accuracy": 0.9524,
+        "critical_source_counts": {
+          "hits": 20,
+          "total": 21
+        },
+        "single_source_ablation_correctness": 1.0,
+        "single_source_ablation_counts": {
+          "hits": 6,
+          "total": 6
+        },
+        "group_ablation_correctness": 0.5,
+        "group_ablation_counts": {
+          "hits": 2,
+          "total": 4
+        },
+        "alternative_path_correctness": 1.0,
+        "alternative_path_counts": {
+          "hits": 4,
+          "total": 4
+        },
+        "unsupported_conclusion_rate": 0.0,
+        "unsupported_conclusion_counts": {
+          "accepted": 0,
+          "opportunities": 5
+        },
+        "evidence_provenance_completeness": 1.0,
+        "evidence_provenance_counts": {
+          "hits": 40,
+          "total": 40
+        },
+        "latency_median_ms": 1.694,
+        "latency_mean_ms": 1.876
+      },
+      "cases": [
+        {
+          "case_id": "NEI-001",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_bor"
+          ],
+          "predicted_answers": [
+            "e_bor"
+          ],
+          "latency_ms": 1.687
+        },
+        {
+          "case_id": "NEI-002",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.223
+        },
+        {
+          "case_id": "NEI-003",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_ql"
+          ],
+          "predicted_answers": [
+            "e_ql"
+          ],
+          "latency_ms": 2.639
+        },
+        {
+          "case_id": "NEI-004",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_berg"
+          ],
+          "predicted_answers": [
+            "e_berg"
+          ],
+          "latency_ms": 2.555
+        },
+        {
+          "case_id": "NEI-005",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.464
+        },
+        {
+          "case_id": "NEI-006",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_orion"
+          ],
+          "predicted_answers": [
+            "e_orion"
+          ],
+          "latency_ms": 2.818
+        },
+        {
+          "case_id": "NEI-007",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mat"
+          ],
+          "predicted_answers": [
+            "e_mat"
+          ],
+          "latency_ms": 3.028
+        },
+        {
+          "case_id": "NEI-008",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_aether"
+          ],
+          "predicted_answers": [
+            "e_aether"
+          ],
+          "latency_ms": 2.436
+        },
+        {
+          "case_id": "NEI-009",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_helix"
+          ],
+          "predicted_answers": [
+            "e_helix"
+          ],
+          "latency_ms": 2.771
+        },
+        {
+          "case_id": "NEI-010",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.471
+        },
+        {
+          "case_id": "NEI-011",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_zur"
+          ],
+          "predicted_answers": [
+            "e_zur"
+          ],
+          "latency_ms": 2.384
+        },
+        {
+          "case_id": "NEI-012",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_dawn"
+          ],
+          "predicted_answers": [
+            "e_dawn"
+          ],
+          "latency_ms": 2.668
+        },
+        {
+          "case_id": "NEI-013",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "predicted_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "latency_ms": 3.198
+        },
+        {
+          "case_id": "NEI-014",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "predicted_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "latency_ms": 1.464
+        },
+        {
+          "case_id": "NEI-015",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "predicted_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "latency_ms": 3.686
+        },
+        {
+          "case_id": "NEI-016",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "predicted_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "latency_ms": 2.22
+        },
+        {
+          "case_id": "NEI-017",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "predicted_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "latency_ms": 1.285
+        },
+        {
+          "case_id": "NEI-018",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "predicted_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "latency_ms": 2.352
+        },
+        {
+          "case_id": "NEI-019",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 1.352
+        },
+        {
+          "case_id": "NEI-020",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 1.072
+        },
+        {
+          "case_id": "NEI-021",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cryo"
+          ],
+          "predicted_answers": [
+            "e_cryo"
+          ],
+          "latency_ms": 0.851
+        },
+        {
+          "case_id": "NEI-022",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nim"
+          ],
+          "predicted_answers": [
+            "e_nim"
+          ],
+          "latency_ms": 0.618
+        },
+        {
+          "case_id": "NEI-023",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_qm"
+          ],
+          "predicted_answers": [
+            "e_qm"
+          ],
+          "latency_ms": 0.952
+        },
+        {
+          "case_id": "NEI-024",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tb"
+          ],
+          "predicted_answers": [
+            "e_tb"
+          ],
+          "latency_ms": 1.908
+        },
+        {
+          "case_id": "NEI-025",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 1.088
+        },
+        {
+          "case_id": "NEI-026",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp"
+          ],
+          "predicted_answers": [
+            "e_alp"
+          ],
+          "latency_ms": 2.06
+        },
+        {
+          "case_id": "NEI-027",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tide_o"
+          ],
+          "predicted_answers": [
+            "e_tide_o"
+          ],
+          "latency_ms": 3.935
+        },
+        {
+          "case_id": "NEI-028",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_obio"
+          ],
+          "predicted_answers": [
+            "e_obio"
+          ],
+          "latency_ms": 1.701
+        },
+        {
+          "case_id": "NEI-029",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 1.796
+        },
+        {
+          "case_id": "NEI-030",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.241
+        },
+        {
+          "case_id": "NEI-031",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [
+            "e_op"
+          ],
+          "latency_ms": 0.663
+        },
+        {
+          "case_id": "NEI-032",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_llb"
+          ],
+          "predicted_answers": [
+            "e_llb"
+          ],
+          "latency_ms": 1.468
+        },
+        {
+          "case_id": "NEI-033",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [
+            "e_star"
+          ],
+          "latency_ms": 0.98
+        },
+        {
+          "case_id": "NEI-034",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mk"
+          ],
+          "predicted_answers": [
+            "e_mk"
+          ],
+          "latency_ms": 0.521
+        },
+        {
+          "case_id": "NEI-035",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 4.698
+        },
+        {
+          "case_id": "NEI-036",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 6.461
+        },
+        {
+          "case_id": "NEI-037",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 1.145
+        },
+        {
+          "case_id": "NEI-038",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_sc"
+          ],
+          "predicted_answers": [
+            "e_sc"
+          ],
+          "latency_ms": 2.499
+        },
+        {
+          "case_id": "NEI-039",
+          "category": "uncertain_attributed_claims",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.237
+        },
+        {
+          "case_id": "NEI-040",
+          "category": "uncertain_attributed_claims",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.446
+        }
+      ]
+    },
+    "D_q04_no_pred_temporal": {
+      "summary": {
+        "condition": "D_q04_no_pred_temporal",
+        "cases_evaluated": 40,
+        "contradiction_precision": 0.8333,
+        "contradiction_recall": 0.625,
+        "contradiction_f1": 0.7143,
+        "contradiction_counts": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 3
+        },
+        "false_contradiction_rate": 0.0312,
+        "false_contradiction_counts": {
+          "fp": 1,
+          "negative_cases": 32
+        },
+        "temporal_compatibility_accuracy": 0.6667,
+        "temporal_compatibility_counts": {
+          "hits": 4,
+          "total": 6
+        },
+        "source_dependency_precision": 1.0,
+        "source_dependency_recall": 1.0,
+        "source_dependency_pair_counts": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "evidence_eligibility_accuracy": 1.0,
+        "evidence_eligibility_counts": {
+          "hits": 40,
+          "total": 40
+        },
+        "critical_source_accuracy": 0.9524,
+        "critical_source_counts": {
+          "hits": 20,
+          "total": 21
+        },
+        "single_source_ablation_correctness": 1.0,
+        "single_source_ablation_counts": {
+          "hits": 6,
+          "total": 6
+        },
+        "group_ablation_correctness": 1.0,
+        "group_ablation_counts": {
+          "hits": 4,
+          "total": 4
+        },
+        "alternative_path_correctness": 1.0,
+        "alternative_path_counts": {
+          "hits": 4,
+          "total": 4
+        },
+        "unsupported_conclusion_rate": 0.0,
+        "unsupported_conclusion_counts": {
+          "accepted": 0,
+          "opportunities": 5
+        },
+        "evidence_provenance_completeness": 1.0,
+        "evidence_provenance_counts": {
+          "hits": 40,
+          "total": 40
+        },
+        "latency_median_ms": 0.971,
+        "latency_mean_ms": 1.188
+      },
+      "cases": [
+        {
+          "case_id": "NEI-001",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_bor"
+          ],
+          "predicted_answers": [
+            "e_bor"
+          ],
+          "latency_ms": 1.336
+        },
+        {
+          "case_id": "NEI-002",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.184
+        },
+        {
+          "case_id": "NEI-003",
+          "category": "explicit_negation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_ql"
+          ],
+          "predicted_answers": [
+            "e_ql"
+          ],
+          "latency_ms": 1.072
+        },
+        {
+          "case_id": "NEI-004",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_berg"
+          ],
+          "predicted_answers": [
+            "e_berg"
+          ],
+          "latency_ms": 1.288
+        },
+        {
+          "case_id": "NEI-005",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.237
+        },
+        {
+          "case_id": "NEI-006",
+          "category": "explicit_negation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_orion"
+          ],
+          "predicted_answers": [
+            "e_orion"
+          ],
+          "latency_ms": 0.954
+        },
+        {
+          "case_id": "NEI-007",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mat"
+          ],
+          "predicted_answers": [
+            "e_mat"
+          ],
+          "latency_ms": 0.831
+        },
+        {
+          "case_id": "NEI-008",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_aether"
+          ],
+          "predicted_answers": [
+            "e_aether"
+          ],
+          "latency_ms": 0.75
+        },
+        {
+          "case_id": "NEI-009",
+          "category": "temporal_compatibility",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_helix"
+          ],
+          "predicted_answers": [
+            "e_helix"
+          ],
+          "latency_ms": 1.063
+        },
+        {
+          "case_id": "NEI-010",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.223
+        },
+        {
+          "case_id": "NEI-011",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_zur"
+          ],
+          "predicted_answers": [
+            "e_zur"
+          ],
+          "latency_ms": 1.05
+        },
+        {
+          "case_id": "NEI-012",
+          "category": "temporal_compatibility",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_dawn"
+          ],
+          "predicted_answers": [
+            "e_dawn"
+          ],
+          "latency_ms": 0.974
+        },
+        {
+          "case_id": "NEI-013",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "predicted_answers": [
+            "e_nm",
+            "e_pr"
+          ],
+          "latency_ms": 1.132
+        },
+        {
+          "case_id": "NEI-014",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "predicted_answers": [
+            "e_alp",
+            "e_mer"
+          ],
+          "latency_ms": 1.065
+        },
+        {
+          "case_id": "NEI-015",
+          "category": "predicate_specific_contradiction",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "predicted_answers": [
+            "e_del",
+            "e_sol"
+          ],
+          "latency_ms": 0.961
+        },
+        {
+          "case_id": "NEI-016",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "predicted_answers": [
+            "e_ber",
+            "e_lyo"
+          ],
+          "latency_ms": 1.041
+        },
+        {
+          "case_id": "NEI-017",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "predicted_answers": [
+            "e_aus",
+            "e_zpk"
+          ],
+          "latency_ms": 1.188
+        },
+        {
+          "case_id": "NEI-018",
+          "category": "predicate_specific_contradiction",
+          "split": "test",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "predicted_answers": [
+            "e_hel",
+            "e_ott"
+          ],
+          "latency_ms": 0.968
+        },
+        {
+          "case_id": "NEI-019",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 0.586
+        },
+        {
+          "case_id": "NEI-020",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cob"
+          ],
+          "predicted_answers": [
+            "e_cob"
+          ],
+          "latency_ms": 0.721
+        },
+        {
+          "case_id": "NEI-021",
+          "category": "duplicate_dependent_sources",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_cryo"
+          ],
+          "predicted_answers": [
+            "e_cryo"
+          ],
+          "latency_ms": 1.093
+        },
+        {
+          "case_id": "NEI-022",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_nim"
+          ],
+          "predicted_answers": [
+            "e_nim"
+          ],
+          "latency_ms": 0.637
+        },
+        {
+          "case_id": "NEI-023",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_qm"
+          ],
+          "predicted_answers": [
+            "e_qm"
+          ],
+          "latency_ms": 0.79
+        },
+        {
+          "case_id": "NEI-024",
+          "category": "duplicate_dependent_sources",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tb"
+          ],
+          "predicted_answers": [
+            "e_tb"
+          ],
+          "latency_ms": 0.916
+        },
+        {
+          "case_id": "NEI-025",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.683
+        },
+        {
+          "case_id": "NEI-026",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_alp"
+          ],
+          "predicted_answers": [
+            "e_alp"
+          ],
+          "latency_ms": 2.111
+        },
+        {
+          "case_id": "NEI-027",
+          "category": "single_source_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_tide_o"
+          ],
+          "predicted_answers": [
+            "e_tide_o"
+          ],
+          "latency_ms": 3.858
+        },
+        {
+          "case_id": "NEI-028",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_obio"
+          ],
+          "predicted_answers": [
+            "e_obio"
+          ],
+          "latency_ms": 1.361
+        },
+        {
+          "case_id": "NEI-029",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 1.548
+        },
+        {
+          "case_id": "NEI-030",
+          "category": "single_source_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.385
+        },
+        {
+          "case_id": "NEI-031",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.247
+        },
+        {
+          "case_id": "NEI-032",
+          "category": "multi_source_group_ablation",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_llb"
+          ],
+          "predicted_answers": [
+            "e_llb"
+          ],
+          "latency_ms": 1.032
+        },
+        {
+          "case_id": "NEI-033",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.542
+        },
+        {
+          "case_id": "NEI-034",
+          "category": "multi_source_group_ablation",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_mk"
+          ],
+          "predicted_answers": [
+            "e_mk"
+          ],
+          "latency_ms": 0.567
+        },
+        {
+          "case_id": "NEI-035",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 4.603
+        },
+        {
+          "case_id": "NEI-036",
+          "category": "alternative_reasoning_paths",
+          "split": "dev",
+          "expected_conflict": true,
+          "predicted_conflict": true,
+          "expected_answers": [
+            "e_halo_o"
+          ],
+          "predicted_answers": [
+            "e_halo_o"
+          ],
+          "latency_ms": 5.143
+        },
+        {
+          "case_id": "NEI-037",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_acho"
+          ],
+          "predicted_answers": [
+            "e_acho"
+          ],
+          "latency_ms": 0.986
+        },
+        {
+          "case_id": "NEI-038",
+          "category": "alternative_reasoning_paths",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [
+            "e_sc"
+          ],
+          "predicted_answers": [
+            "e_sc"
+          ],
+          "latency_ms": 2.826
+        },
+        {
+          "case_id": "NEI-039",
+          "category": "uncertain_attributed_claims",
+          "split": "dev",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.293
+        },
+        {
+          "case_id": "NEI-040",
+          "category": "uncertain_attributed_claims",
+          "split": "test",
+          "expected_conflict": false,
+          "predicted_conflict": false,
+          "expected_answers": [],
+          "predicted_answers": [],
+          "latency_ms": 0.288
+        }
+      ]
+    }
+  }
+}

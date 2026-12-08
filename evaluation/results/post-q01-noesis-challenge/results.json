@@ -1,0 +1,5272 @@
+[
+  {
+    "case_id": "CH-001",
+    "system_name": "noesis",
+    "question": "Who worked on Project Vesper?",
+    "category": "single_hop",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Mateo Alvarez"
+    ],
+    "expected_entities": [
+      "Dr. Mateo Alvarez"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_05"
+    ],
+    "expected_evidence": [
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.3132999408990145,
+    "graph_traversal_ms": 0.2234000712633133,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Project Vesper', the verified target entity is: Dr. Mateo Alvarez (Confidence: 0.85). Grounding documents: [CH_DOC_05].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3133,
+        "numerator": 0.3133,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2234,
+        "numerator": 0.2234,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "WORKED_ON"
+          ],
+          "gold": [
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.704158Z"
+  },
+  {
+    "case_id": "CH-002",
+    "system_name": "noesis",
+    "question": "What organization did Asterisk Ventures fund in 2021?",
+    "category": "single_hop",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_entities": [
+      "Kestrel Foundry"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Asterisk Ventures",
+        "Kestrel Foundry"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Asterisk Ventures",
+        "Kestrel Foundry"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_03"
+    ],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.7894998416304588,
+    "graph_traversal_ms": 0.6083000916987658,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Asterisk Ventures', the verified target entity is: Kestrel Foundry (Confidence: 0.85). Grounding documents: [CH_DOC_03].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.7895,
+        "numerator": 0.7895,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.6083,
+        "numerator": 0.6083,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.708353Z"
+  },
+  {
+    "case_id": "CH-003",
+    "system_name": "noesis",
+    "question": "Which organizations funded Project Vesper?",
+    "category": "single_hop",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Helios Quantum Lab",
+      "Solaris Microelectronics"
+    ],
+    "expected_entities": [
+      "Helios Quantum Lab",
+      "Solaris Microelectronics"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Project Vesper",
+        "Helios Quantum Lab"
+      ],
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Vesper",
+        "Helios Quantum Lab"
+      ],
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_05",
+      "CH_DOC_08"
+    ],
+    "expected_evidence": [
+      "CH_DOC_05",
+      "CH_DOC_08"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.36150007508695126,
+    "graph_traversal_ms": 0.24919980205595493,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Project Vesper', the verified target entity is: Helios Quantum Lab, Solaris Microelectronics (Confidence: 0.85). Grounding documents: [CH_DOC_05, CH_DOC_08].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3615,
+        "numerator": 0.3615,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2492,
+        "numerator": 0.2492,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.713260Z"
+  },
+  {
+    "case_id": "CH-004",
+    "system_name": "noesis",
+    "question": "Who collaborated with Dr. Nadia Okafor?",
+    "category": "symmetry",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Henrik Solberg"
+    ],
+    "expected_entities": [
+      "Dr. Henrik Solberg"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Nadia Okafor",
+        "Dr. Henrik Solberg"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Nadia Okafor",
+        "Dr. Henrik Solberg"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_02"
+    ],
+    "expected_evidence": [
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.2786999102681875,
+    "graph_traversal_ms": 0.17990008927881718,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Dr. Nadia Okafor', the verified target entity is: Dr. Henrik Solberg (Confidence: 0.85). Grounding documents: [CH_DOC_02].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2787,
+        "numerator": 0.2787,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1799,
+        "numerator": 0.1799,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.718223Z"
+  },
+  {
+    "case_id": "CH-005",
+    "system_name": "noesis",
+    "question": "Who collaborated with Dr. Sofia Silva?",
+    "category": "symmetry",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Henrik Solberg"
+    ],
+    "expected_entities": [
+      "Dr. Henrik Solberg"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Sofia Silva",
+        "Dr. Henrik Solberg"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Sofia Silva",
+        "Dr. Henrik Solberg"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_03"
+    ],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.21080020815134048,
+    "graph_traversal_ms": 0.13520009815692902,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Dr. Sofia Silva', the verified target entity is: Dr. Henrik Solberg (Confidence: 0.85). Grounding documents: [CH_DOC_03].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2108,
+        "numerator": 0.2108,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1352,
+        "numerator": 0.1352,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.720872Z"
+  },
+  {
+    "case_id": "CH-006",
+    "system_name": "noesis",
+    "question": "Which organization collaborated with NordWave Computing?",
+    "category": "symmetry",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_entities": [
+      "Kestrel Foundry"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "NordWave Computing",
+        "Kestrel Foundry"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "NordWave Computing",
+        "Kestrel Foundry"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_03"
+    ],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.4241000860929489,
+    "graph_traversal_ms": 0.27430010959506035,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'NordWave Computing', the verified target entity is: Kestrel Foundry (Confidence: 0.85). Grounding documents: [CH_DOC_03].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.4241,
+        "numerator": 0.4241,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2743,
+        "numerator": 0.2743,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.726361Z"
+  },
+  {
+    "case_id": "CH-007",
+    "system_name": "noesis",
+    "question": "What technology was developed by the employer of the collaborator of the researcher who worked on Project Meridian?",
+    "category": "symmetry",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "CryoBus Runtime"
+    ],
+    "expected_entities": [
+      "CryoBus Runtime"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Project Meridian",
+        "Dr. Nadia Okafor",
+        "Dr. Henrik Solberg",
+        "NordWave Computing",
+        "CryoBus Runtime"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Meridian",
+        "Dr. Nadia Okafor",
+        "Dr. Henrik Solberg",
+        "NordWave Computing",
+        "CryoBus Runtime"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_02",
+      "CH_DOC_01"
+    ],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.3301000688225031,
+    "graph_traversal_ms": 0.23220013827085495,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 4-hop evidentiary traversal from 'Project Meridian', the verified target entity is: CryoBus Runtime (Confidence: 0.85). Grounding documents: [CH_DOC_02, CH_DOC_01].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3301,
+        "numerator": 0.3301,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2322,
+        "numerator": 0.2322,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "WORKED_ON",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "DEVELOPED"
+          ],
+          "gold": [
+            "WORKED_ON",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.733822Z"
+  },
+  {
+    "case_id": "CH-008",
+    "system_name": "noesis",
+    "question": "Which researchers collaborated with the staff member of the partner of the lab that developed FluxGate Router?",
+    "category": "symmetry",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Sofia Silva"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Sofia Silva"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Sofia Silva"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Sofia Silva"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_02",
+      "CH_DOC_03"
+    ],
+    "expected_evidence": [
+      "CH_DOC_03",
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.3723998088389635,
+    "graph_traversal_ms": 0.2668001689016819,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 4-hop evidentiary traversal from 'FluxGate Router', the verified target entity is: Dr. Nadia Okafor, Dr. Sofia Silva (Confidence: 0.85). Grounding documents: [CH_DOC_02, CH_DOC_03].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3724,
+        "numerator": 0.3724,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2668,
+        "numerator": 0.2668,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "DEVELOPED",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.739068Z"
+  },
+  {
+    "case_id": "CH-009",
+    "system_name": "noesis",
+    "question": "What organization founded Dr. Nadia Okafor?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.4189999308437109,
+    "graph_traversal_ms": 0.16549997963011265,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Reasoning path halted at 'Dr. Nadia Okafor' after 0 hop(s). Missing incoming relationship with predicate 'FOUNDED' targeting 'EntityType.ORGANIZATION'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.419,
+        "numerator": 0.419,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1655,
+        "numerator": 0.1655,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED"
+          ],
+          "gold": [
+            "FOUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.747966Z"
+  },
+  {
+    "case_id": "CH-010",
+    "system_name": "noesis",
+    "question": "What organization did Project Vesper fund?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.3121001645922661,
+    "graph_traversal_ms": 0.12569990940392017,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Reasoning path halted at 'Project Vesper' after 0 hop(s). Missing outgoing relationship with predicate 'FUNDED' targeting 'EntityType.ORGANIZATION'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3121,
+        "numerator": 0.3121,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1257,
+        "numerator": 0.1257,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.755477Z"
+  },
+  {
+    "case_id": "CH-011",
+    "system_name": "noesis",
+    "question": "What project did StrataLink Protocol use?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.2975999377667904,
+    "graph_traversal_ms": 0.1392001286149025,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Reasoning path halted at 'StrataLink Protocol' after 0 hop(s). Missing outgoing relationship with predicate 'USES' targeting 'EntityType.PROJECT'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2976,
+        "numerator": 0.2976,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1392,
+        "numerator": 0.1392,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "USES"
+          ],
+          "gold": [
+            "USES"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.764721Z"
+  },
+  {
+    "case_id": "CH-012",
+    "system_name": "noesis",
+    "question": "Was Dr. Henrik Solberg employed by NordWave Computing during 2020?",
+    "category": "temporal",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "NordWave Computing"
+    ],
+    "expected_entities": [
+      "NordWave Computing"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Henrik Solberg",
+        "NordWave Computing"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Henrik Solberg",
+        "NordWave Computing"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_02"
+    ],
+    "expected_evidence": [
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.4461999051272869,
+    "graph_traversal_ms": 0.2937000244855881,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Dr. Henrik Solberg', the verified target entity is: NordWave Computing (Confidence: 0.85). Grounding documents: [CH_DOC_02].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.4462,
+        "numerator": 0.4462,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2937,
+        "numerator": 0.2937,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.774145Z"
+  },
+  {
+    "case_id": "CH-013",
+    "system_name": "noesis",
+    "question": "Did Dr. Mateo Alvarez work on Project Vesper in 2023?",
+    "category": "temporal",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "Project Vesper"
+    ],
+    "expected_entities": [
+      "Project Vesper"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Mateo Alvarez",
+        "Project Vesper"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Mateo Alvarez",
+        "Project Vesper"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_05"
+    ],
+    "expected_evidence": [
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.4134001210331917,
+    "graph_traversal_ms": 0.26929983869194984,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Dr. Mateo Alvarez', the verified target entity is: Project Vesper (Confidence: 0.85). Grounding documents: [CH_DOC_05].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.4134,
+        "numerator": 0.4134,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2693,
+        "numerator": 0.2693,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "WORKED_ON"
+          ],
+          "gold": [
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.783069Z"
+  },
+  {
+    "case_id": "CH-014",
+    "system_name": "noesis",
+    "question": "Was Dr. Sofia Silva employed by IonGrid Labs in 2018?",
+    "category": "temporal",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.4588000010699034,
+    "graph_traversal_ms": 0.3130999393761158,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Requested temporal constraint '2018' cannot be verified from the evidentiary corpus. While structural path exists leading to [Kestrel Foundry, IonGrid Labs], source evidence contains no temporal scope confirming this assertion in 2018.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.4588,
+        "numerator": 0.4588,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.3131,
+        "numerator": 0.3131,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.796384Z"
+  },
+  {
+    "case_id": "CH-015",
+    "system_name": "noesis",
+    "question": "Was Solaris Microelectronics located in Munich Photonics Hub in 2020?",
+    "category": "temporal",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.21929992362856865,
+    "graph_traversal_ms": 0.12749992311000824,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Requested temporal constraint '2020' cannot be verified from the evidentiary corpus. While structural path exists leading to [Munich Photonics Hub], source evidence contains no temporal scope confirming this assertion in 2020.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2193,
+        "numerator": 0.2193,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1275,
+        "numerator": 0.1275,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "LOCATED_IN"
+          ],
+          "gold": [
+            "LOCATED_IN"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.804742Z"
+  },
+  {
+    "case_id": "CH-016",
+    "system_name": "noesis",
+    "question": "Did Kestrel Foundry develop FluxGate Router?",
+    "category": "target_constraint",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "FluxGate Router"
+    ],
+    "expected_entities": [
+      "FluxGate Router"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Kestrel Foundry",
+        "FluxGate Router"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Kestrel Foundry",
+        "FluxGate Router"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_03"
+    ],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.2063000574707985,
+    "graph_traversal_ms": 0.12989994138479233,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Kestrel Foundry', the verified target entity is: FluxGate Router (Confidence: 0.85). Grounding documents: [CH_DOC_03].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2063,
+        "numerator": 0.2063,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1299,
+        "numerator": 0.1299,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.813480Z"
+  },
+  {
+    "case_id": "CH-017",
+    "system_name": "noesis",
+    "question": "Did NordWave Computing develop FluxGate Router as claimed by unverified rumors?",
+    "category": "target_constraint",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.21660001948475838,
+    "graph_traversal_ms": 0.11570006608963013,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Traversal reached candidates [CryoBus Runtime], none matching requested target entity 'ent_ch_fluxgate'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2166,
+        "numerator": 0.2166,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1157,
+        "numerator": 0.1157,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.825471Z"
+  },
+  {
+    "case_id": "CH-018",
+    "system_name": "noesis",
+    "question": "Did IonGrid Labs fund Project Vesper?",
+    "category": "target_constraint",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.32609980553388596,
+    "graph_traversal_ms": 0.12980005703866482,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Reasoning path halted at 'IonGrid Labs' after 0 hop(s). Missing outgoing relationship with predicate 'FUNDED' targeting 'EntityType.PROJECT'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3261,
+        "numerator": 0.3261,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1298,
+        "numerator": 0.1298,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.836858Z"
+  },
+  {
+    "case_id": "CH-019",
+    "system_name": "noesis",
+    "question": "Can StrataLink Protocol development by Helios Quantum Lab still be verified if CH_DOC_01 is excluded?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "StrataLink Protocol"
+    ],
+    "expected_entities": [
+      "StrataLink Protocol"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "StrataLink Protocol"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "StrataLink Protocol"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_07"
+    ],
+    "expected_evidence": [
+      "CH_DOC_07"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.4157000221312046,
+    "graph_traversal_ms": 0.2687000669538975,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Helios Quantum Lab', the verified target entity is: StrataLink Protocol (Confidence: 0.85). Grounding documents: [CH_DOC_07].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.4157,
+        "numerator": 0.4157,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2687,
+        "numerator": 0.2687,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.848781Z"
+  },
+  {
+    "case_id": "CH-020",
+    "system_name": "noesis",
+    "question": "Can StrataLink Protocol development by Helios Quantum Lab be verified if CH_DOC_01 and CH_DOC_07 are removed?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.1954999752342701,
+    "graph_traversal_ms": 0.09460002183914185,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Reasoning path halted at 'Helios Quantum Lab' after 0 hop(s). Candidate claims lack active non-excluded evidence with predicate 'DEVELOPED' targeting 'EntityType.TECHNOLOGY'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.1955,
+        "numerator": 0.1955,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0946,
+        "numerator": 0.0946,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.864962Z"
+  },
+  {
+    "case_id": "CH-021",
+    "system_name": "noesis",
+    "question": "What technology was developed by Kestrel Foundry without CH_DOC_03?",
+    "category": "ablation",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.24500000290572643,
+    "graph_traversal_ms": 0.10840012691915035,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Reasoning path halted at 'Kestrel Foundry' after 0 hop(s). Candidate claims lack active non-excluded evidence with predicate 'DEVELOPED' targeting 'EntityType.TECHNOLOGY'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.245,
+        "numerator": 0.245,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1084,
+        "numerator": 0.1084,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.875058Z"
+  },
+  {
+    "case_id": "CH-022",
+    "system_name": "noesis",
+    "question": "Who funded Project Vesper without CH_DOC_05?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Solaris Microelectronics"
+    ],
+    "expected_entities": [
+      "Solaris Microelectronics"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_08"
+    ],
+    "expected_evidence": [
+      "CH_DOC_08"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.34810020588338375,
+    "graph_traversal_ms": 0.22620009258389473,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Project Vesper', the verified target entity is: Solaris Microelectronics (Confidence: 0.85). Grounding documents: [CH_DOC_08].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3481,
+        "numerator": 0.3481,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2262,
+        "numerator": 0.2262,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.887121Z"
+  },
+  {
+    "case_id": "CH-023",
+    "system_name": "noesis",
+    "question": "Is there a contradiction in who founded Helios Quantum Lab if CH_DOC_04 is ablated?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_01",
+      "CH_DOC_07"
+    ],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_07"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.21430011838674545,
+    "graph_traversal_ms": 0.13729999773204327,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Helios Quantum Lab', the verified target entity is: Dr. Nadia Okafor (Confidence: 0.88). Grounding documents: [CH_DOC_01, CH_DOC_07].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2143,
+        "numerator": 0.2143,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1373,
+        "numerator": 0.1373,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED"
+          ],
+          "gold": [
+            "FOUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.901716Z"
+  },
+  {
+    "case_id": "CH-024",
+    "system_name": "noesis",
+    "question": "Who founded Helios Quantum Lab?",
+    "category": "contradiction",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_01",
+      "CH_DOC_07"
+    ],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_07"
+    ],
+    "contradiction_detected": true,
+    "expected_contradiction": true,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.20640017464756966,
+    "graph_traversal_ms": 0.13379985466599464,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Helios Quantum Lab', the verified target entity is: Dr. Nadia Okafor (Confidence: 0.88). Grounding documents: [CH_DOC_01, CH_DOC_07]. Note: Active factual contradictions exist for one or more claims.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2064,
+        "numerator": 0.2064,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1338,
+        "numerator": 0.1338,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED"
+          ],
+          "gold": [
+            "FOUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      },
+      "contradiction_precision": {
+        "name": "contradiction_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "contradiction_recall": {
+        "name": "contradiction_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.913127Z"
+  },
+  {
+    "case_id": "CH-025",
+    "system_name": "noesis",
+    "question": "Where is Helios Quantum Lab located?",
+    "category": "contradiction",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Munich Photonics Hub",
+      "Osaka Bay Cluster"
+    ],
+    "expected_entities": [
+      "Munich Photonics Hub",
+      "Osaka Bay Cluster"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Munich Photonics Hub"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Osaka Bay Cluster"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Munich Photonics Hub"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Osaka Bay Cluster"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_01",
+      "CH_DOC_04"
+    ],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_04"
+    ],
+    "contradiction_detected": true,
+    "expected_contradiction": true,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.3060000017285347,
+    "graph_traversal_ms": 0.20590005442500114,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Helios Quantum Lab', the verified target entity is: Munich Photonics Hub, Osaka Bay Cluster (Confidence: 0.73). Grounding documents: [CH_DOC_01, CH_DOC_04]. Note: Active factual contradictions exist for one or more claims.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.306,
+        "numerator": 0.306,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2059,
+        "numerator": 0.2059,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "LOCATED_IN"
+          ],
+          "gold": [
+            "LOCATED_IN"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      },
+      "contradiction_precision": {
+        "name": "contradiction_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "contradiction_recall": {
+        "name": "contradiction_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.928704Z"
+  },
+  {
+    "case_id": "CH-026",
+    "system_name": "noesis",
+    "question": "Which organizations employed Dr. Sofia Silva across her career?",
+    "category": "single_hop",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "IonGrid Labs",
+      "Kestrel Foundry"
+    ],
+    "expected_entities": [
+      "Kestrel Foundry",
+      "IonGrid Labs"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Sofia Silva",
+        "IonGrid Labs"
+      ],
+      [
+        "Dr. Sofia Silva",
+        "Kestrel Foundry"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Sofia Silva",
+        "IonGrid Labs"
+      ],
+      [
+        "Dr. Sofia Silva",
+        "Kestrel Foundry"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_03",
+      "CH_DOC_06"
+    ],
+    "expected_evidence": [
+      "CH_DOC_03",
+      "CH_DOC_06"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.2625000197440386,
+    "graph_traversal_ms": 0.15849992632865906,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 1-hop evidentiary traversal from 'Dr. Sofia Silva', the verified target entity is: IonGrid Labs, Kestrel Foundry (Confidence: 0.85). Grounding documents: [CH_DOC_03, CH_DOC_06].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2625,
+        "numerator": 0.2625,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.1585,
+        "numerator": 0.1585,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.943138Z"
+  },
+  {
+    "case_id": "CH-027",
+    "system_name": "noesis",
+    "question": "Which researchers worked on projects funded by Helios Quantum Lab?",
+    "category": "multi_hop",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Mateo Alvarez"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Mateo Alvarez"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Project Meridian",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Project Meridian",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_05",
+      "CH_DOC_01"
+    ],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.3883000463247299,
+    "graph_traversal_ms": 0.27920003049075603,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 2-hop evidentiary traversal from 'Helios Quantum Lab', the verified target entity is: Dr. Nadia Okafor, Dr. Mateo Alvarez (Confidence: 0.85). Grounding documents: [CH_DOC_05, CH_DOC_01].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3883,
+        "numerator": 0.3883,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2792,
+        "numerator": 0.2792,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED",
+            "WORKED_ON"
+          ],
+          "gold": [
+            "FUNDED",
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.956576Z"
+  },
+  {
+    "case_id": "CH-028",
+    "system_name": "noesis",
+    "question": "Which researchers worked on any project funded by the organization that founded Project Meridian?",
+    "category": "multi_hop",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Mateo Alvarez"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Mateo Alvarez"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Project Meridian",
+        "Helios Quantum Lab",
+        "Project Meridian",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "Project Meridian",
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Meridian",
+        "Helios Quantum Lab",
+        "Project Meridian",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "Project Meridian",
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "citations": [
+      "CH_DOC_05",
+      "CH_DOC_01"
+    ],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.3340998664498329,
+    "graph_traversal_ms": 0.23179990239441395,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Based on 3-hop evidentiary traversal from 'Project Meridian', the verified target entity is: Dr. Nadia Okafor, Dr. Mateo Alvarez (Confidence: 0.85). Grounding documents: [CH_DOC_05, CH_DOC_01].",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3341,
+        "numerator": 0.3341,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2318,
+        "numerator": 0.2318,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED",
+            "FUNDED",
+            "WORKED_ON"
+          ],
+          "gold": [
+            "FOUNDED",
+            "FUNDED",
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.970335Z"
+  },
+  {
+    "case_id": "CH-029",
+    "system_name": "noesis",
+    "question": "Was Dr. Mateo Alvarez employed by Kestrel Foundry?",
+    "category": "adversarial",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.3795998636633158,
+    "graph_traversal_ms": 0.20350003615021706,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Traversal reached candidates [IonGrid Labs], none matching requested target entity 'ent_ch_kestrel'.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.3796,
+        "numerator": 0.3796,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.2035,
+        "numerator": 0.2035,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:20.988435Z"
+  },
+  {
+    "case_id": "CH-030",
+    "system_name": "noesis",
+    "question": "Rank all funders of Project Vesper strictly in ascending chronological order of incorporation.",
+    "category": "adversarial",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.215600011870265,
+    "graph_traversal_ms": 0.0708999577909708,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Insufficient evidence in the knowledge graph. A factual conclusion cannot be established. Diagnostic: Query rejected due to unsupported constraints: incorporation_chronological_sort.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.2156,
+        "numerator": 0.2156,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0709,
+        "numerator": 0.0709,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": true,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:21.005889Z"
+  }
+]

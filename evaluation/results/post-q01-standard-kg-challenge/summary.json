@@ -1,0 +1,183 @@
+{
+  "experiment_id": "post-q01-standard-kg-challenge",
+  "config": {
+    "experiment_id": "post-q01-standard-kg-challenge",
+    "system_name": "standard_kg",
+    "mode": "structured",
+    "corpus_id": "CHALLENGE-Q01",
+    "split": "all",
+    "category": "all",
+    "limit": null,
+    "resume": false,
+    "cache_policy": "use_cache",
+    "timestamp": "2026-11-29T08:30:22.108120Z",
+    "device_info": {}
+  },
+  "total_cases": 30,
+  "completed_cases": 30,
+  "failed_cases": 0,
+  "duration_seconds": 0.18,
+  "metrics": {
+    "answer_exact_match": {
+      "name": "answer_exact_match",
+      "value": 0.5667,
+      "numerator": 17.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "entity_set_precision": {
+      "name": "entity_set_precision",
+      "value": 0.6667,
+      "numerator": 20,
+      "denominator": 30,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "entity_set_recall": {
+      "name": "entity_set_recall",
+      "value": 0.8,
+      "numerator": 20,
+      "denominator": 25,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 25
+      }
+    },
+    "entity_set_f1": {
+      "name": "entity_set_f1",
+      "value": 0.7273,
+      "numerator": 40,
+      "denominator": 55,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 35
+      }
+    },
+    "reasoning_path_validity": {
+      "name": "reasoning_path_validity",
+      "value": 0.6333,
+      "numerator": 19.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 36
+      }
+    },
+    "abstention_accuracy": {
+      "name": "abstention_accuracy",
+      "value": 0.6333,
+      "numerator": 19.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "end_to_end_latency": {
+      "name": "end_to_end_latency",
+      "value": 0.0154,
+      "numerator": 0.4622,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "graph_traversal_latency": {
+      "name": "graph_traversal_latency",
+      "value": 0.0096,
+      "numerator": 0.2889,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "planning_latency": {
+      "name": "planning_latency",
+      "value": 0.0,
+      "numerator": 0.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "llm_calls_per_query": {
+      "name": "llm_calls_per_query",
+      "value": 0.0,
+      "numerator": 0.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "start_entity_accuracy": {
+      "name": "start_entity_accuracy",
+      "value": 0.0,
+      "numerator": 0.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "predicate_sequence_accuracy": {
+      "name": "predicate_sequence_accuracy",
+      "value": 1.0,
+      "numerator": 30.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "traversal_direction_accuracy": {
+      "name": "traversal_direction_accuracy",
+      "value": 1.0,
+      "numerator": 30.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "complete_query_plan_accuracy": {
+      "name": "complete_query_plan_accuracy",
+      "value": 0.0,
+      "numerator": 0.0,
+      "denominator": 30.0,
+      "sample_size": 30,
+      "details": {
+        "total_subsamples": 30
+      }
+    },
+    "contradiction_precision": {
+      "name": "contradiction_precision",
+      "value": 1.0,
+      "numerator": 0,
+      "denominator": 0,
+      "sample_size": 2,
+      "details": {
+        "total_subsamples": 0
+      }
+    },
+    "contradiction_recall": {
+      "name": "contradiction_recall",
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 2,
+      "sample_size": 2,
+      "details": {
+        "total_subsamples": 2
+      }
+    }
+  },
+  "completed_at": "2026-11-29T08:30:22.292183Z"
+}

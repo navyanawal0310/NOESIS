@@ -1,0 +1,250 @@
+{
+  "document": {
+    "id": "TECH_005",
+    "title": "Kubernetes",
+    "source_type": "txt",
+    "publication_date": "2026-11-30T20:31:08Z",
+    "source_uri": "https://en.wikipedia.org/wiki/Kubernetes",
+    "content_hash": "2d03f93d471c0864abed0fc23c181b4b56d610dd8b8dba8e869750ce9b005f41",
+    "ingestion_timestamp": "2026-12-01T21:08:40.363514+00:00",
+    "raw_text": "Kubernetes (), also known as K8s, is an open-source container orchestration system for automating software deployment, scaling, and management. Originally designed by Google, the project is now maintained by a worldwide community of contributors, and the trademark is held by the Cloud Native Computing Foundation.\nThe name Kubernetes comes from the Ancient Greek term κυβερνήτης, kubernḗtēs (helmsman, pilot), which is also the origin of the words cybernetics and (through Latin) governor. \"Kubernetes\" is often abbreviated with the numerical contraction \"K8s\", meaning \"the letter K, followed by 8 letters, followed by s\".\nKubernetes assembles one or more computers, either virtual machines or bare metal, into a cluster which can run workloads in containers. It works with various container runtimes, such as containerd and CRI-O. Its suitability for running and managing workloads of all sizes and styles has led to its widespread adoption in clouds and data centers. There are multiple distributions of this platform—from independent software vendors (ISVs) as well as hosted-on-cloud offerings from all the major public cloud vendors.\nThe software consists of a control plane and nodes on which the actual applications run. It includes tools like kubeadm and kubectl which can be used to interact with its REST-based API.",
+    "metadata": {
+      "domain": "technology"
+    }
+  },
+  "entities": [
+    {
+      "id": "ent_a_worldwide_community_of_contributors",
+      "canonical_name": "a worldwide community of contributors",
+      "type": "CONCEPT",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_cloud_native_computing_foundation",
+      "canonical_name": "Cloud Native Computing Foundation",
+      "type": "ORGANIZATION",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_clouds_and_data_centers",
+      "canonical_name": "clouds and data centers",
+      "type": "CONCEPT",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_containerd",
+      "canonical_name": "containerd",
+      "type": "TECHNOLOGY",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_cri_o",
+      "canonical_name": "CRI-O",
+      "type": "TECHNOLOGY",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_google",
+      "canonical_name": "Google",
+      "type": "ORGANIZATION",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_kubeadm",
+      "canonical_name": "kubeadm",
+      "type": "TECHNOLOGY",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_kubectl",
+      "canonical_name": "kubectl",
+      "type": "TECHNOLOGY",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_kubernetes",
+      "canonical_name": "Kubernetes",
+      "type": "TECHNOLOGY",
+      "aliases": [
+        "K8s"
+      ],
+      "description": null,
+      "metadata": {}
+    },
+    {
+      "id": "ent_rest_based_api",
+      "canonical_name": "REST-based API",
+      "type": "CONCEPT",
+      "aliases": [],
+      "description": null,
+      "metadata": {}
+    }
+  ],
+  "claims": [],
+  "evidence": [],
+  "ingestion_summary": {
+    "document_id": "TECH_005",
+    "filename": "tech_005_kubernetes.txt",
+    "total_chunks": 1,
+    "new_entities": 10,
+    "reused_entities": 0,
+    "new_claims": 0,
+    "updated_claims": 0,
+    "claims_accepted": 0,
+    "claims_uncertain": 0,
+    "claims_rejected": 7,
+    "unsupported_claims": 1,
+    "ambiguous_entities": 0,
+    "evidence_records": 0,
+    "incremental_update_latency_ms": 1.653,
+    "graph_revision": "e10_c0_ev0_d16_dep16_ct0",
+    "contradictions_flagged": 0,
+    "newly_detected_contradictions": 0,
+    "document_associated_contradictions": 0,
+    "total_corpus_contradictions": 0,
+    "contradiction_details": [],
+    "rejected_details": [
+      {
+        "claim": {
+          "subject_name": "Kubernetes",
+          "predicate": "FOUNDED",
+          "object_name": "Google",
+          "polarity": "affirmed",
+          "modality": "certain",
+          "attribution": null,
+          "temporal_scope": null,
+          "exact_quote": "Originally designed by Google"
+        },
+        "outcome": "UNSUPPORTED_PREDICATE",
+        "reason": "Entity type pair (TECHNOLOGY, ORGANIZATION) violates domain/range constraints for predicate 'FOUNDED'",
+        "rejected_stage": "evidence_integrity_gate"
+      },
+      {
+        "claim": {
+          "subject_name": "Kubernetes",
+          "predicate": "WORKED_ON",
+          "object_name": "a worldwide community of contributors",
+          "polarity": "affirmed",
+          "modality": "certain",
+          "attribution": null,
+          "temporal_scope": null,
+          "exact_quote": "the project is now maintained by a worldwide community of contributors"
+        },
+        "outcome": "UNSUPPORTED_PREDICATE",
+        "reason": "Entity type pair (TECHNOLOGY, CONCEPT) violates domain/range constraints for predicate 'WORKED_ON'",
+        "rejected_stage": "evidence_integrity_gate"
+      },
+      {
+        "claim": {
+          "subject_name": "Kubernetes",
+          "predicate": "EMPLOYED_BY",
+          "object_name": "Cloud Native Computing Foundation",
+          "polarity": "affirmed",
+          "modality": "certain",
+          "attribution": null,
+          "temporal_scope": null,
+          "exact_quote": "the trademark is held by the Cloud Native Computing Foundation"
+        },
+        "outcome": "UNSUPPORTED_PREDICATE",
+        "reason": "Entity type pair (TECHNOLOGY, ORGANIZATION) violates domain/range constraints for predicate 'EMPLOYED_BY'",
+        "rejected_stage": "evidence_integrity_gate"
+      },
+      {
+        "claim": {
+          "subject_name": "Kubernetes",
+          "predicate": "DEVELOPED",
+          "object_name": "containerd",
+          "polarity": "affirmed",
+          "modality": "certain",
+          "attribution": null,
+          "temporal_scope": null,
+          "exact_quote": "It works with various container runtimes, such as containerd and CRI-O"
+        },
+        "outcome": "UNSUPPORTED_PREDICATE",
+        "reason": "Entity type pair (TECHNOLOGY, TECHNOLOGY) violates domain/range constraints for predicate 'DEVELOPED'",
+        "rejected_stage": "evidence_integrity_gate"
+      },
+      {
+        "claim": {
+          "subject_name": "Kubernetes",
+          "predicate": "DEVELOPED",
+          "object_name": "CRI-O",
+          "polarity": "affirmed",
+          "modality": "certain",
+          "attribution": null,
+          "temporal_scope": null,
+          "exact_quote": "It works with various container runtimes, such as containerd and CRI-O"
+        },
+        "outcome": "UNSUPPORTED_PREDICATE",
+        "reason": "Entity type pair (TECHNOLOGY, TECHNOLOGY) violates domain/range constraints for predicate 'DEVELOPED'",
+        "rejected_stage": "evidence_integrity_gate"
+      },
+      {
+        "claim": {
+          "subject_name": "Kubernetes",
+          "predicate": "USES",
+          "object_name": "REST-based API",
+          "polarity": "affirmed",
+          "modality": "certain",
+          "attribution": null,
+          "temporal_scope": null,
+          "exact_quote": "It includes tools like kubeadm and kubectl which can be used to interact with its REST-based API"
+        },
+        "outcome": "UNSUPPORTED_PREDICATE",
+        "reason": "Entity type pair (TECHNOLOGY, CONCEPT) violates domain/range constraints for predicate 'USES'",
+        "rejected_stage": "evidence_integrity_gate"
+      },
+      {
+        "claim": {
+          "subject_name": "Kubernetes",
+          "predicate": "LOCATED_IN",
+          "object_name": "clouds and data centers",
+          "polarity": "affirmed",
+          "modality": "certain",
+          "attribution": null,
+          "temporal_scope": null,
+          "exact_quote": "Its suitability for running and managing workloads of all sizes and styles has led to its widespread adoption in clouds and data centers"
+        },
+        "outcome": "UNSUPPORTED_PREDICATE",
+        "reason": "Entity type pair (TECHNOLOGY, CONCEPT) violates domain/range constraints for predicate 'LOCATED_IN'",
+        "rejected_stage": "evidence_integrity_gate"
+      }
+    ],
+    "uncertain_details": [],
+    "source_independence": {
+      "status": "independent",
+      "duplicate_of_document_id": null,
+      "similarity": 0.0
+    },
+    "llm_calls": 1,
+    "cache_hits": 0,
+    "fresh_inferences": 1,
+    "stage_a_skipped_chunks": 0,
+    "cache_status": "fresh_inference",
+    "telemetry_model_calls": 1,
+    "telemetry_failed_model_calls": 0,
+    "telemetry_retry_calls": 0,
+    "telemetry_prompt_tokens": 823,
+    "telemetry_completion_tokens": 837
+  },
+  "elapsed_ms": 60886.12,
+  "ingestion_status": "ok",
+  "error_type": null,
+  "error": null
+}

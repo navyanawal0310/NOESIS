@@ -1,0 +1,181 @@
+case_id,category,condition,error,exact_match,expected_answers,experiment,latency_ms,llm_calls,plan_cache_hit,predicted_answers,route,template_reuse_hit
+NAP-001,direct,D_noesis_no_plan_cache,,True,['Dr. Marcus Chen'],distinct_query_reuse_nap60,15.64,0,False,['Dr. Marcus Chen'],DETERMINISTIC,False
+NAP-002,direct,D_noesis_no_plan_cache,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,3.219,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-003,direct,D_noesis_no_plan_cache,,True,['Dr. Elena Rostova'],distinct_query_reuse_nap60,2.442,0,False,['Dr. Elena Rostova'],DETERMINISTIC,False
+NAP-004,direct,D_noesis_no_plan_cache,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,3.663,0,False,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-005,direct,D_noesis_no_plan_cache,,True,['DeepLogic Labs'],distinct_query_reuse_nap60,1.999,0,False,['DeepLogic Labs'],DETERMINISTIC,False
+NAP-006,direct,D_noesis_no_plan_cache,,True,['Dr. Daniel Kim'],distinct_query_reuse_nap60,0.916,0,False,['Dr. Daniel Kim'],DETERMINISTIC,False
+NAP-007,direct,D_noesis_no_plan_cache,,True,['QubitSync Protocol'],distinct_query_reuse_nap60,1.787,0,False,['QubitSync Protocol'],DETERMINISTIC,False
+NAP-008,direct,D_noesis_no_plan_cache,,True,['Dr. Valeria Moretti'],distinct_query_reuse_nap60,0.873,0,False,['Dr. Valeria Moretti'],DETERMINISTIC,False
+NAP-009,direct,D_noesis_no_plan_cache,,True,['Qubit Dynamics Group'],distinct_query_reuse_nap60,1.036,0,False,['Qubit Dynamics Group'],DETERMINISTIC,False
+NAP-010,direct,D_noesis_no_plan_cache,,True,"['Nexus Bio Innovations', 'Synapse Bio']",distinct_query_reuse_nap60,3.022,0,False,"['Nexus Bio Innovations', 'Synapse Bio']",DETERMINISTIC,False
+NAP-011,direct,D_noesis_no_plan_cache,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.908,0,False,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-012,direct,D_noesis_no_plan_cache,,True,['Turing Institute of Bengaluru'],distinct_query_reuse_nap60,1.881,0,False,['Turing Institute of Bengaluru'],DETERMINISTIC,False
+NAP-013,direct,D_noesis_no_plan_cache,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,2.685,0,False,['Synaptic Core Engine'],DETERMINISTIC,False
+NAP-014,direct,D_noesis_no_plan_cache,,True,['Dr. Sarah Jenkins'],distinct_query_reuse_nap60,2.661,0,False,['Dr. Sarah Jenkins'],DETERMINISTIC,False
+NAP-015,direct,D_noesis_no_plan_cache,,True,['Neural Mesh v2'],distinct_query_reuse_nap60,1.908,0,False,['Neural Mesh v2'],DETERMINISTIC,False
+NAP-016,multi_hop,D_noesis_no_plan_cache,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,2.835,0,False,['Synaptic Core Engine'],DETERMINISTIC,False
+NAP-017,multi_hop,D_noesis_no_plan_cache,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,1.557,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-018,multi_hop,D_noesis_no_plan_cache,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,1.159,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-019,multi_hop,D_noesis_no_plan_cache,,True,['TensorStream Runtime'],distinct_query_reuse_nap60,2.358,0,False,['TensorStream Runtime'],DETERMINISTIC,False
+NAP-020,multi_hop,D_noesis_no_plan_cache,,True,['TensorStream Runtime'],distinct_query_reuse_nap60,1.571,0,False,['TensorStream Runtime'],DETERMINISTIC,False
+NAP-021,multi_hop,D_noesis_no_plan_cache,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,0.989,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-022,multi_hop,D_noesis_no_plan_cache,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.813,0,False,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-023,multi_hop,D_noesis_no_plan_cache,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,1.106,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-024,multi_hop,D_noesis_no_plan_cache,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,1.058,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-025,multi_hop,D_noesis_no_plan_cache,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.933,0,False,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-026,multi_hop,D_noesis_no_plan_cache,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,0.606,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-027,multi_hop,D_noesis_no_plan_cache,,True,[],distinct_query_reuse_nap60,0.4,0,False,[],DETERMINISTIC,False
+NAP-028,multi_hop,D_noesis_no_plan_cache,,True,[],distinct_query_reuse_nap60,1.135,0,False,[],DETERMINISTIC,False
+NAP-029,multi_hop,D_noesis_no_plan_cache,,True,"['Axiom Semantic Reasoner', 'Synaptic Core Engine']",distinct_query_reuse_nap60,3.749,0,False,"['Axiom Semantic Reasoner', 'Synaptic Core Engine']",DETERMINISTIC,False
+NAP-030,multi_hop,D_noesis_no_plan_cache,,True,[],distinct_query_reuse_nap60,1.078,0,False,[],DETERMINISTIC,False
+NAP-031,paraphrased_template,D_noesis_no_plan_cache,,True,"['Nexus Bio Innovations', 'Synapse Bio']",distinct_query_reuse_nap60,0.936,0,False,"['Nexus Bio Innovations', 'Synapse Bio']",DETERMINISTIC,False
+NAP-032,paraphrased_template,D_noesis_no_plan_cache,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,1.057,0,False,['Cognitive Dynamics'],DETERMINISTIC,False
+NAP-033,paraphrased_template,D_noesis_no_plan_cache,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,1.174,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-034,paraphrased_template,D_noesis_no_plan_cache,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,0.758,0,False,['Synaptic Core Engine'],DETERMINISTIC,False
+NAP-035,paraphrased_template,D_noesis_no_plan_cache,,True,['HoloVector Architecture'],distinct_query_reuse_nap60,0.686,0,False,['HoloVector Architecture'],DETERMINISTIC,False
+NAP-036,paraphrased_template,D_noesis_no_plan_cache,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.941,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-037,paraphrased_template,D_noesis_no_plan_cache,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.714,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-038,paraphrased_template,D_noesis_no_plan_cache,LLMUnavailableError: No LLM provider configured for natural-language query planning.,False,['Dr. Elena Rostova'],distinct_query_reuse_nap60,0.614,0,False,[],UNKNOWN,False
+NAP-039,paraphrased_template,D_noesis_no_plan_cache,LLMUnavailableError: No LLM provider configured for natural-language query planning.,False,['Dr. Valeria Moretti'],distinct_query_reuse_nap60,0.294,0,False,[],UNKNOWN,False
+NAP-040,paraphrased_template,D_noesis_no_plan_cache,,True,['Dr. Marcus Chen'],distinct_query_reuse_nap60,0.452,0,False,['Dr. Marcus Chen'],DETERMINISTIC,False
+NAP-041,temporal,D_noesis_no_plan_cache,,True,"['Dr. Alyssa Vance', 'Dr. Marcus Chen']",distinct_query_reuse_nap60,1.463,0,False,"['Dr. Alyssa Vance', 'Dr. Marcus Chen']",DETERMINISTIC,False
+NAP-042,temporal,D_noesis_no_plan_cache,,True,['Synapse Bio'],distinct_query_reuse_nap60,0.882,0,False,['Synapse Bio'],DETERMINISTIC,False
+NAP-043,temporal,D_noesis_no_plan_cache,,True,['Nexus Bio Innovations'],distinct_query_reuse_nap60,0.884,0,False,['Nexus Bio Innovations'],DETERMINISTIC,False
+NAP-044,temporal,D_noesis_no_plan_cache,,True,['Dr. Sarah Jenkins'],distinct_query_reuse_nap60,1.813,0,False,['Dr. Sarah Jenkins'],DETERMINISTIC,False
+NAP-045,temporal,D_noesis_no_plan_cache,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.795,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-046,contradiction,D_noesis_no_plan_cache,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,0.746,0,False,['Cognitive Dynamics'],DETERMINISTIC,False
+NAP-047,contradiction,D_noesis_no_plan_cache,,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",distinct_query_reuse_nap60,2.293,0,False,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",DETERMINISTIC,False
+NAP-048,contradiction,D_noesis_no_plan_cache,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,1.118,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-049,contradiction,D_noesis_no_plan_cache,,True,['DeepLogic Labs'],distinct_query_reuse_nap60,0.688,0,False,['DeepLogic Labs'],DETERMINISTIC,False
+NAP-050,contradiction,D_noesis_no_plan_cache,,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",distinct_query_reuse_nap60,1.353,0,False,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",DETERMINISTIC,False
+NAP-051,source_restricted,D_noesis_no_plan_cache,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.953,0,False,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-052,source_restricted,D_noesis_no_plan_cache,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,1.064,0,False,['Cognitive Dynamics'],DETERMINISTIC,False
+NAP-053,source_restricted,D_noesis_no_plan_cache,,True,['Nexus Bio Innovations'],distinct_query_reuse_nap60,1.495,0,False,['Nexus Bio Innovations'],DETERMINISTIC,False
+NAP-054,source_restricted,D_noesis_no_plan_cache,,True,['HoloVector Architecture'],distinct_query_reuse_nap60,0.55,0,False,['HoloVector Architecture'],DETERMINISTIC,False
+NAP-055,source_restricted,D_noesis_no_plan_cache,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.72,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-056,counterfactual,D_noesis_no_plan_cache,,True,['DOC_003'],distinct_query_reuse_nap60,0.833,0,False,['DOC_003'],SYMBOLIC_ABLATION,False
+NAP-057,counterfactual,D_noesis_no_plan_cache,,True,[],distinct_query_reuse_nap60,5.665,0,False,[],SYMBOLIC_ABLATION,False
+NAP-058,counterfactual,D_noesis_no_plan_cache,,True,['DOC_011'],distinct_query_reuse_nap60,0.6,0,False,['DOC_011'],SYMBOLIC_ABLATION,False
+NAP-059,counterfactual,D_noesis_no_plan_cache,,True,['DOC_005'],distinct_query_reuse_nap60,0.842,0,False,['DOC_005'],SYMBOLIC_ABLATION,False
+NAP-060,counterfactual,D_noesis_no_plan_cache,,True,['DOC_004'],distinct_query_reuse_nap60,0.6,0,False,['DOC_004'],SYMBOLIC_ABLATION,False
+NAP-001,direct,E_noesis_template_reuse,,True,['Dr. Marcus Chen'],distinct_query_reuse_nap60,1.346,0,False,['Dr. Marcus Chen'],DETERMINISTIC,False
+NAP-002,direct,E_noesis_template_reuse,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,0.651,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-003,direct,E_noesis_template_reuse,,True,['Dr. Elena Rostova'],distinct_query_reuse_nap60,0.76,0,False,['Dr. Elena Rostova'],DETERMINISTIC,False
+NAP-004,direct,E_noesis_template_reuse,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.56,0,False,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-005,direct,E_noesis_template_reuse,,True,['DeepLogic Labs'],distinct_query_reuse_nap60,1.092,0,False,['DeepLogic Labs'],DETERMINISTIC,False
+NAP-006,direct,E_noesis_template_reuse,,True,['Dr. Daniel Kim'],distinct_query_reuse_nap60,0.538,0,False,['Dr. Daniel Kim'],DETERMINISTIC,True
+NAP-007,direct,E_noesis_template_reuse,,True,['QubitSync Protocol'],distinct_query_reuse_nap60,0.746,0,False,['QubitSync Protocol'],DETERMINISTIC,False
+NAP-008,direct,E_noesis_template_reuse,,True,['Dr. Valeria Moretti'],distinct_query_reuse_nap60,0.7,0,False,['Dr. Valeria Moretti'],DETERMINISTIC,True
+NAP-009,direct,E_noesis_template_reuse,,True,['Qubit Dynamics Group'],distinct_query_reuse_nap60,0.67,0,False,['Qubit Dynamics Group'],DETERMINISTIC,False
+NAP-010,direct,E_noesis_template_reuse,,True,"['Nexus Bio Innovations', 'Synapse Bio']",distinct_query_reuse_nap60,0.838,0,False,"['Nexus Bio Innovations', 'Synapse Bio']",DETERMINISTIC,False
+NAP-011,direct,E_noesis_template_reuse,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,14.752,0,False,['Zurich Innovation Center'],DETERMINISTIC,True
+NAP-012,direct,E_noesis_template_reuse,,True,['Turing Institute of Bengaluru'],distinct_query_reuse_nap60,0.762,0,False,['Turing Institute of Bengaluru'],DETERMINISTIC,True
+NAP-013,direct,E_noesis_template_reuse,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,0.486,0,False,['Synaptic Core Engine'],DETERMINISTIC,True
+NAP-014,direct,E_noesis_template_reuse,,True,['Dr. Sarah Jenkins'],distinct_query_reuse_nap60,0.607,0,False,['Dr. Sarah Jenkins'],DETERMINISTIC,False
+NAP-015,direct,E_noesis_template_reuse,,True,['Neural Mesh v2'],distinct_query_reuse_nap60,0.523,0,False,['Neural Mesh v2'],DETERMINISTIC,False
+NAP-016,multi_hop,E_noesis_template_reuse,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,0.799,0,False,['Synaptic Core Engine'],DETERMINISTIC,False
+NAP-017,multi_hop,E_noesis_template_reuse,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,1.087,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-018,multi_hop,E_noesis_template_reuse,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,0.991,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-019,multi_hop,E_noesis_template_reuse,,True,['TensorStream Runtime'],distinct_query_reuse_nap60,0.639,0,False,['TensorStream Runtime'],DETERMINISTIC,False
+NAP-020,multi_hop,E_noesis_template_reuse,,True,['TensorStream Runtime'],distinct_query_reuse_nap60,0.781,0,False,['TensorStream Runtime'],DETERMINISTIC,False
+NAP-021,multi_hop,E_noesis_template_reuse,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,1.11,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-022,multi_hop,E_noesis_template_reuse,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.634,0,False,['Zurich Innovation Center'],DETERMINISTIC,True
+NAP-023,multi_hop,E_noesis_template_reuse,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,0.599,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,True
+NAP-024,multi_hop,E_noesis_template_reuse,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,1.215,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-025,multi_hop,E_noesis_template_reuse,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.564,0,False,['Zurich Innovation Center'],DETERMINISTIC,True
+NAP-026,multi_hop,E_noesis_template_reuse,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,0.7,0,False,['Bengaluru Tech Corridor'],DETERMINISTIC,True
+NAP-027,multi_hop,E_noesis_template_reuse,,True,[],distinct_query_reuse_nap60,0.478,0,False,[],DETERMINISTIC,False
+NAP-028,multi_hop,E_noesis_template_reuse,,True,[],distinct_query_reuse_nap60,0.408,0,False,[],DETERMINISTIC,True
+NAP-029,multi_hop,E_noesis_template_reuse,,True,"['Axiom Semantic Reasoner', 'Synaptic Core Engine']",distinct_query_reuse_nap60,1.117,0,False,"['Axiom Semantic Reasoner', 'Synaptic Core Engine']",DETERMINISTIC,False
+NAP-030,multi_hop,E_noesis_template_reuse,,True,[],distinct_query_reuse_nap60,0.471,0,False,[],DETERMINISTIC,False
+NAP-031,paraphrased_template,E_noesis_template_reuse,,True,"['Nexus Bio Innovations', 'Synapse Bio']",distinct_query_reuse_nap60,0.905,0,False,"['Nexus Bio Innovations', 'Synapse Bio']",DETERMINISTIC,False
+NAP-032,paraphrased_template,E_noesis_template_reuse,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,0.626,0,False,['Cognitive Dynamics'],DETERMINISTIC,True
+NAP-033,paraphrased_template,E_noesis_template_reuse,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,0.653,0,False,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-034,paraphrased_template,E_noesis_template_reuse,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,0.467,0,False,['Synaptic Core Engine'],DETERMINISTIC,True
+NAP-035,paraphrased_template,E_noesis_template_reuse,,True,['HoloVector Architecture'],distinct_query_reuse_nap60,0.483,0,False,['HoloVector Architecture'],DETERMINISTIC,True
+NAP-036,paraphrased_template,E_noesis_template_reuse,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.509,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-037,paraphrased_template,E_noesis_template_reuse,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.592,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,True
+NAP-038,paraphrased_template,E_noesis_template_reuse,LLMUnavailableError: No LLM provider configured for natural-language query planning.,False,['Dr. Elena Rostova'],distinct_query_reuse_nap60,0.28,0,False,[],UNKNOWN,False
+NAP-039,paraphrased_template,E_noesis_template_reuse,LLMUnavailableError: No LLM provider configured for natural-language query planning.,False,['Dr. Valeria Moretti'],distinct_query_reuse_nap60,0.299,0,False,[],UNKNOWN,False
+NAP-040,paraphrased_template,E_noesis_template_reuse,,True,['Dr. Marcus Chen'],distinct_query_reuse_nap60,1.08,0,False,['Dr. Marcus Chen'],DETERMINISTIC,False
+NAP-041,temporal,E_noesis_template_reuse,,True,"['Dr. Alyssa Vance', 'Dr. Marcus Chen']",distinct_query_reuse_nap60,0.667,0,False,"['Dr. Alyssa Vance', 'Dr. Marcus Chen']",DETERMINISTIC,False
+NAP-042,temporal,E_noesis_template_reuse,,True,['Synapse Bio'],distinct_query_reuse_nap60,0.8,0,False,['Synapse Bio'],DETERMINISTIC,False
+NAP-043,temporal,E_noesis_template_reuse,,True,['Nexus Bio Innovations'],distinct_query_reuse_nap60,0.824,0,False,['Nexus Bio Innovations'],DETERMINISTIC,False
+NAP-044,temporal,E_noesis_template_reuse,,True,['Dr. Sarah Jenkins'],distinct_query_reuse_nap60,0.671,0,False,['Dr. Sarah Jenkins'],DETERMINISTIC,False
+NAP-045,temporal,E_noesis_template_reuse,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.586,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-046,contradiction,E_noesis_template_reuse,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,0.606,0,False,['Cognitive Dynamics'],DETERMINISTIC,True
+NAP-047,contradiction,E_noesis_template_reuse,,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",distinct_query_reuse_nap60,0.595,0,False,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",DETERMINISTIC,True
+NAP-048,contradiction,E_noesis_template_reuse,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.558,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-049,contradiction,E_noesis_template_reuse,,True,['DeepLogic Labs'],distinct_query_reuse_nap60,0.625,0,False,['DeepLogic Labs'],DETERMINISTIC,False
+NAP-050,contradiction,E_noesis_template_reuse,,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",distinct_query_reuse_nap60,2.451,0,False,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",DETERMINISTIC,True
+NAP-051,source_restricted,E_noesis_template_reuse,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,2.563,0,False,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-052,source_restricted,E_noesis_template_reuse,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,4.282,0,False,['Cognitive Dynamics'],DETERMINISTIC,False
+NAP-053,source_restricted,E_noesis_template_reuse,,True,['Nexus Bio Innovations'],distinct_query_reuse_nap60,4.958,0,False,['Nexus Bio Innovations'],DETERMINISTIC,False
+NAP-054,source_restricted,E_noesis_template_reuse,,True,['HoloVector Architecture'],distinct_query_reuse_nap60,3.736,0,False,['HoloVector Architecture'],DETERMINISTIC,False
+NAP-055,source_restricted,E_noesis_template_reuse,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,2.438,0,False,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-056,counterfactual,E_noesis_template_reuse,,True,['DOC_003'],distinct_query_reuse_nap60,3.067,0,False,['DOC_003'],SYMBOLIC_ABLATION,False
+NAP-057,counterfactual,E_noesis_template_reuse,,True,[],distinct_query_reuse_nap60,10.28,0,False,[],SYMBOLIC_ABLATION,False
+NAP-058,counterfactual,E_noesis_template_reuse,,True,['DOC_011'],distinct_query_reuse_nap60,1.516,0,False,['DOC_011'],SYMBOLIC_ABLATION,False
+NAP-059,counterfactual,E_noesis_template_reuse,,True,['DOC_005'],distinct_query_reuse_nap60,1.774,0,False,['DOC_005'],SYMBOLIC_ABLATION,False
+NAP-060,counterfactual,E_noesis_template_reuse,,True,['DOC_004'],distinct_query_reuse_nap60,3.726,0,False,['DOC_004'],SYMBOLIC_ABLATION,False
+NAP-001,direct,E_noesis_warm_caches,,True,['Dr. Marcus Chen'],distinct_query_reuse_nap60,0.804,0,True,['Dr. Marcus Chen'],DETERMINISTIC,False
+NAP-002,direct,E_noesis_warm_caches,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,0.777,0,True,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-003,direct,E_noesis_warm_caches,,True,['Dr. Elena Rostova'],distinct_query_reuse_nap60,2.907,0,True,['Dr. Elena Rostova'],DETERMINISTIC,False
+NAP-004,direct,E_noesis_warm_caches,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.838,0,True,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-005,direct,E_noesis_warm_caches,,True,['DeepLogic Labs'],distinct_query_reuse_nap60,0.871,0,True,['DeepLogic Labs'],DETERMINISTIC,False
+NAP-006,direct,E_noesis_warm_caches,,True,['Dr. Daniel Kim'],distinct_query_reuse_nap60,2.588,0,True,['Dr. Daniel Kim'],DETERMINISTIC,False
+NAP-007,direct,E_noesis_warm_caches,,True,['QubitSync Protocol'],distinct_query_reuse_nap60,0.794,0,True,['QubitSync Protocol'],DETERMINISTIC,False
+NAP-008,direct,E_noesis_warm_caches,,True,['Dr. Valeria Moretti'],distinct_query_reuse_nap60,0.96,0,True,['Dr. Valeria Moretti'],DETERMINISTIC,False
+NAP-009,direct,E_noesis_warm_caches,,True,['Qubit Dynamics Group'],distinct_query_reuse_nap60,0.889,0,True,['Qubit Dynamics Group'],DETERMINISTIC,False
+NAP-010,direct,E_noesis_warm_caches,,True,"['Nexus Bio Innovations', 'Synapse Bio']",distinct_query_reuse_nap60,1.619,0,True,"['Nexus Bio Innovations', 'Synapse Bio']",DETERMINISTIC,False
+NAP-011,direct,E_noesis_warm_caches,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,1.418,0,True,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-012,direct,E_noesis_warm_caches,,True,['Turing Institute of Bengaluru'],distinct_query_reuse_nap60,0.574,0,True,['Turing Institute of Bengaluru'],DETERMINISTIC,False
+NAP-013,direct,E_noesis_warm_caches,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,0.783,0,True,['Synaptic Core Engine'],DETERMINISTIC,False
+NAP-014,direct,E_noesis_warm_caches,,True,['Dr. Sarah Jenkins'],distinct_query_reuse_nap60,3.955,0,True,['Dr. Sarah Jenkins'],DETERMINISTIC,False
+NAP-015,direct,E_noesis_warm_caches,,True,['Neural Mesh v2'],distinct_query_reuse_nap60,2.628,0,True,['Neural Mesh v2'],DETERMINISTIC,False
+NAP-016,multi_hop,E_noesis_warm_caches,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,0.951,0,True,['Synaptic Core Engine'],DETERMINISTIC,False
+NAP-017,multi_hop,E_noesis_warm_caches,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,0.807,0,True,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-018,multi_hop,E_noesis_warm_caches,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,2.127,0,True,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-019,multi_hop,E_noesis_warm_caches,,True,['TensorStream Runtime'],distinct_query_reuse_nap60,0.783,0,True,['TensorStream Runtime'],DETERMINISTIC,False
+NAP-020,multi_hop,E_noesis_warm_caches,,True,['TensorStream Runtime'],distinct_query_reuse_nap60,4.131,0,True,['TensorStream Runtime'],DETERMINISTIC,False
+NAP-021,multi_hop,E_noesis_warm_caches,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,1.345,0,True,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-022,multi_hop,E_noesis_warm_caches,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,1.234,0,True,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-023,multi_hop,E_noesis_warm_caches,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,5.62,0,True,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-024,multi_hop,E_noesis_warm_caches,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,2.69,0,True,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-025,multi_hop,E_noesis_warm_caches,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,0.7,0,True,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-026,multi_hop,E_noesis_warm_caches,,True,['Bengaluru Tech Corridor'],distinct_query_reuse_nap60,1.067,0,True,['Bengaluru Tech Corridor'],DETERMINISTIC,False
+NAP-027,multi_hop,E_noesis_warm_caches,,True,[],distinct_query_reuse_nap60,0.627,0,True,[],DETERMINISTIC,False
+NAP-028,multi_hop,E_noesis_warm_caches,,True,[],distinct_query_reuse_nap60,0.454,0,True,[],DETERMINISTIC,False
+NAP-029,multi_hop,E_noesis_warm_caches,,True,"['Axiom Semantic Reasoner', 'Synaptic Core Engine']",distinct_query_reuse_nap60,5.102,0,True,"['Axiom Semantic Reasoner', 'Synaptic Core Engine']",DETERMINISTIC,False
+NAP-030,multi_hop,E_noesis_warm_caches,,True,[],distinct_query_reuse_nap60,1.105,0,True,[],DETERMINISTIC,False
+NAP-031,paraphrased_template,E_noesis_warm_caches,,True,"['Nexus Bio Innovations', 'Synapse Bio']",distinct_query_reuse_nap60,5.143,0,True,"['Nexus Bio Innovations', 'Synapse Bio']",DETERMINISTIC,False
+NAP-032,paraphrased_template,E_noesis_warm_caches,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,3.961,0,True,['Cognitive Dynamics'],DETERMINISTIC,False
+NAP-033,paraphrased_template,E_noesis_warm_caches,,True,['QuantumMesh Engine'],distinct_query_reuse_nap60,2.332,0,True,['QuantumMesh Engine'],DETERMINISTIC,False
+NAP-034,paraphrased_template,E_noesis_warm_caches,,True,['Synaptic Core Engine'],distinct_query_reuse_nap60,3.03,0,True,['Synaptic Core Engine'],DETERMINISTIC,False
+NAP-035,paraphrased_template,E_noesis_warm_caches,,True,['HoloVector Architecture'],distinct_query_reuse_nap60,2.944,0,True,['HoloVector Architecture'],DETERMINISTIC,False
+NAP-036,paraphrased_template,E_noesis_warm_caches,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,2.544,0,True,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-037,paraphrased_template,E_noesis_warm_caches,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,1.829,0,True,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-038,paraphrased_template,E_noesis_warm_caches,LLMUnavailableError: No LLM provider configured for natural-language query planning.,False,['Dr. Elena Rostova'],distinct_query_reuse_nap60,0.981,0,False,[],UNKNOWN,False
+NAP-039,paraphrased_template,E_noesis_warm_caches,LLMUnavailableError: No LLM provider configured for natural-language query planning.,False,['Dr. Valeria Moretti'],distinct_query_reuse_nap60,1.234,0,False,[],UNKNOWN,False
+NAP-040,paraphrased_template,E_noesis_warm_caches,,True,['Dr. Marcus Chen'],distinct_query_reuse_nap60,1.48,0,True,['Dr. Marcus Chen'],DETERMINISTIC,False
+NAP-041,temporal,E_noesis_warm_caches,,True,"['Dr. Alyssa Vance', 'Dr. Marcus Chen']",distinct_query_reuse_nap60,1.446,0,True,"['Dr. Alyssa Vance', 'Dr. Marcus Chen']",DETERMINISTIC,False
+NAP-042,temporal,E_noesis_warm_caches,,True,['Synapse Bio'],distinct_query_reuse_nap60,5.267,0,True,['Synapse Bio'],DETERMINISTIC,False
+NAP-043,temporal,E_noesis_warm_caches,,True,['Nexus Bio Innovations'],distinct_query_reuse_nap60,2.697,0,True,['Nexus Bio Innovations'],DETERMINISTIC,False
+NAP-044,temporal,E_noesis_warm_caches,,True,['Dr. Sarah Jenkins'],distinct_query_reuse_nap60,5.637,0,True,['Dr. Sarah Jenkins'],DETERMINISTIC,False
+NAP-045,temporal,E_noesis_warm_caches,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,1.393,0,True,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-046,contradiction,E_noesis_warm_caches,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,1.926,0,True,['Cognitive Dynamics'],DETERMINISTIC,False
+NAP-047,contradiction,E_noesis_warm_caches,,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",distinct_query_reuse_nap60,1.083,0,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",DETERMINISTIC,False
+NAP-048,contradiction,E_noesis_warm_caches,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,0.882,0,True,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-049,contradiction,E_noesis_warm_caches,,True,['DeepLogic Labs'],distinct_query_reuse_nap60,1.549,0,True,['DeepLogic Labs'],DETERMINISTIC,False
+NAP-050,contradiction,E_noesis_warm_caches,,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",distinct_query_reuse_nap60,2.509,0,True,"['Bengaluru Tech Corridor', 'Zurich Innovation Center']",DETERMINISTIC,False
+NAP-051,source_restricted,E_noesis_warm_caches,,True,['Zurich Innovation Center'],distinct_query_reuse_nap60,1.173,0,True,['Zurich Innovation Center'],DETERMINISTIC,False
+NAP-052,source_restricted,E_noesis_warm_caches,,True,['Cognitive Dynamics'],distinct_query_reuse_nap60,0.832,0,True,['Cognitive Dynamics'],DETERMINISTIC,False
+NAP-053,source_restricted,E_noesis_warm_caches,,True,['Nexus Bio Innovations'],distinct_query_reuse_nap60,1.818,0,True,['Nexus Bio Innovations'],DETERMINISTIC,False
+NAP-054,source_restricted,E_noesis_warm_caches,,True,['HoloVector Architecture'],distinct_query_reuse_nap60,0.634,0,True,['HoloVector Architecture'],DETERMINISTIC,False
+NAP-055,source_restricted,E_noesis_warm_caches,,True,['Nexus Advanced Research Institute'],distinct_query_reuse_nap60,1.604,0,True,['Nexus Advanced Research Institute'],DETERMINISTIC,False
+NAP-056,counterfactual,E_noesis_warm_caches,,True,['DOC_003'],distinct_query_reuse_nap60,2.959,0,False,['DOC_003'],SYMBOLIC_ABLATION,False
+NAP-057,counterfactual,E_noesis_warm_caches,,True,[],distinct_query_reuse_nap60,10.313,0,False,[],SYMBOLIC_ABLATION,False
+NAP-058,counterfactual,E_noesis_warm_caches,,True,['DOC_011'],distinct_query_reuse_nap60,1.207,0,False,['DOC_011'],SYMBOLIC_ABLATION,False
+NAP-059,counterfactual,E_noesis_warm_caches,,True,['DOC_005'],distinct_query_reuse_nap60,1.241,0,False,['DOC_005'],SYMBOLIC_ABLATION,False
+NAP-060,counterfactual,E_noesis_warm_caches,,True,['DOC_004'],distinct_query_reuse_nap60,5.487,0,False,['DOC_004'],SYMBOLIC_ABLATION,False

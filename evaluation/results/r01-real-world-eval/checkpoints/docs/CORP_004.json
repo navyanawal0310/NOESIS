@@ -1,0 +1,38 @@
+{
+  "document": {
+    "id": "CORP_004",
+    "title": "Pixar",
+    "source_type": "txt",
+    "publication_date": "2026-12-01T11:33:19Z",
+    "source_uri": "https://en.wikipedia.org/wiki/Pixar",
+    "content_hash": "07b2233bd68423e694809bf456779e65599fb9e9c3566ebf0de9da413aaeb929",
+    "ingestion_timestamp": "2026-12-01T20:38:22.987159+00:00",
+    "raw_text": "Pixar (), doing business as Pixar Animation Studios, is an American animation studio based in Emeryville, California, known for its critically and commercially successful computer-animated feature films. Pixar is a subsidiary of Walt Disney Studios, a division of the Disney Entertainment segment of the Walt Disney Company. It is one of Disney's three feature animation studios, alongside Walt Disney Animation Studios and 20th Century Animation.\nThe studio started in 1979 as part of the Lucasfilm computer division. It was known as the Graphics Group before its spin-off as a corporation in 1986, with funding from Apple co-founder Steve Jobs, who became its majority shareholder. The studio's mascot is Luxo Jr., a desk lamp from the studio's 1986 short film of the same name. Disney announced its acquisition of Pixar in January 2006, and completed it in May 2006. Pixar is best known for its feature films, technologically powered by its RenderMan software. RenderMan began as Pixar's implementation of the industry-standard RenderMan Interface Specification (RISpec) image-rendering API, which came out in 1988; support for RISpec was dropped in 2016. RenderMan became fully path-traced and physically based (PBR).\nIn addition to producing short films, Pixar has produced 31 feature films, beginning with Toy Story (1995), which is also the first fully computer-animated feature film; its most recent film is Toy Story 5 (2026). As of July 2023, its feature films have earned over $17 billion at the worldwide box office with an average gross of $589 million per film. Toy Story 3 (2010), Finding Dory (2016), Incredibles 2 (2018), Toy Story 4 (2019), Inside Out 2 (2024) and Toy Story 5 (2026) all grossed over $1 billion and are among the 50 highest-grossing films of all time. Moreover, 13 of Pixar's films are in the 50 highest-grossing animated films of all time. As of 2026, Inside Out 2 is the third highest-grossing animated film of all time, previously being the first-highest before being surpassed by Ne Zha 2 and Zootopia 2 in 2025.",
+    "metadata": {
+      "domain": "corporate"
+    }
+  },
+  "entities": [],
+  "claims": [],
+  "evidence": [],
+  "ingestion_summary": {
+    "document_id": "CORP_004",
+    "status": "failed",
+    "error_type": "LLMInferenceError",
+    "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048.",
+    "entities_created": 0,
+    "claims_created": 0,
+    "claims_rejected": 0,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "telemetry_model_calls": 1,
+    "telemetry_failed_model_calls": 1,
+    "telemetry_retry_calls": 0,
+    "telemetry_prompt_tokens": 1065,
+    "telemetry_completion_tokens": 1024
+  },
+  "elapsed_ms": 68790.01,
+  "ingestion_status": "failed",
+  "error_type": "LLMInferenceError",
+  "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048."
+}

@@ -1,0 +1,127 @@
+{
+  "live_comparison": {
+    "executed": true,
+    "model": "qwen3:4b",
+    "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "selected_budget": 10,
+    "cold_warm_extraction_3docs": {
+      "docs_measured": [
+        "DOC_001",
+        "DOC_002",
+        "DOC_003"
+      ],
+      "cold_3docs_ms": 166834.44,
+      "mean_per_doc_cold_ms": 55611.48,
+      "estimated_15doc_cold_ms": 834172.2,
+      "warm_cache_3docs_ms": 535.13,
+      "cold_llm_calls": 3,
+      "cold_model_load_ms": 24774.42,
+      "cold_prompt_tokens": 2185,
+      "cold_completion_tokens": 2039,
+      "graph_build_existing_15docs_ms": 0.0
+    },
+    "rag_index_init_ms": 4.489,
+    "summaries": {
+      "A_bm25_rag": {
+        "supported_evaluated": 8,
+        "unsupported_skipped": 2,
+        "exact_match": 1.0,
+        "exact_match_count": 8,
+        "llm_calls": 8,
+        "mean_latency_ms": 2310.02,
+        "median_latency_ms": 2332.7,
+        "ms_per_correct_answer": 2310.02
+      },
+      "B_noesis_asqc_on_rag_supported": {
+        "supported_evaluated": 8,
+        "exact_match": 1.0,
+        "exact_match_count": 8,
+        "llm_calls": 1,
+        "template_reuse_hits": 1,
+        "mean_latency_ms": 862.96,
+        "median_latency_ms": 28.71,
+        "ms_per_correct_answer": 862.96
+      },
+      "B_noesis_asqc_all_selected": {
+        "evaluated": 10,
+        "exact_match": 1.0,
+        "exact_match_count": 10,
+        "llm_calls": 1,
+        "template_reuse_hits": 1
+      },
+      "C_noesis_no_det_routing": {
+        "evaluated": 3,
+        "exact_match": 1.0,
+        "exact_match_count": 3,
+        "llm_calls": 3,
+        "mean_latency_ms": 6999.18
+      }
+    },
+    "break_even_projected_15doc_cold": {
+      "noesis_init_ms": 834172.2,
+      "rag_init_ms": 4.49,
+      "noesis_mean_query_ms": 862.96,
+      "rag_mean_query_ms": 2310.02,
+      "observed_q_count": 8,
+      "observed_break_even_q": null,
+      "projected_break_even_q": 577,
+      "projection_assumption_note": "PROJECTED (not observed within executed budget): assumes constant mean per-query latencies (noesis=862.96ms/q, rag=2310.02ms/q) and constant corpus.",
+      "checkpoints": [
+        {
+          "q": 1,
+          "t_noesis_ms": 834387.7,
+          "t_rag_ms": 2443.88,
+          "delta_ms": -831943.82,
+          "observed": true
+        },
+        {
+          "q": 5,
+          "t_noesis_ms": 840297.39,
+          "t_rag_ms": 11651.25,
+          "delta_ms": -828646.14,
+          "observed": true
+        },
+        {
+          "q": 8,
+          "t_noesis_ms": 841075.88,
+          "t_rag_ms": 18484.62,
+          "delta_ms": -822591.26,
+          "observed": true
+        }
+      ]
+    },
+    "break_even_measured_3doc_cold": {
+      "noesis_init_ms": 166834.44,
+      "rag_init_ms": 4.49,
+      "noesis_mean_query_ms": 862.96,
+      "rag_mean_query_ms": 2310.02,
+      "observed_q_count": 8,
+      "observed_break_even_q": null,
+      "projected_break_even_q": 116,
+      "projection_assumption_note": "PROJECTED (not observed within executed budget): assumes constant mean per-query latencies (noesis=862.96ms/q, rag=2310.02ms/q) and constant corpus.",
+      "checkpoints": [
+        {
+          "q": 1,
+          "t_noesis_ms": 167049.94,
+          "t_rag_ms": 2443.88,
+          "delta_ms": -164606.06,
+          "observed": true
+        },
+        {
+          "q": 5,
+          "t_noesis_ms": 172959.63,
+          "t_rag_ms": 11651.25,
+          "delta_ms": -161308.38,
+          "observed": true
+        },
+        {
+          "q": 8,
+          "t_noesis_ms": 173738.12,
+          "t_rag_ms": 18484.62,
+          "delta_ms": -155253.5,
+          "observed": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "experiment_id": "q02-extraction-pilot-live",
+  "model": "qwen3:4b",
+  "nex30_sha256": "67d21aba35c0ece325f96a14c02177d98ea4a88c33a2b9f7728f00cd7280606a",
+  "cases_count": 5,
+  "legacy_pipeline": {
+    "adaptive_mode": false,
+    "cases_evaluated": 5,
+    "metrics": {
+      "entity_precision": {
+        "value": 1.0,
+        "num": 10,
+        "den": 10
+      },
+      "entity_recall": {
+        "value": 0.9091,
+        "num": 10,
+        "den": 11
+      },
+      "entity_f1": {
+        "value": 0.9524,
+        "num": 20,
+        "den": 21
+      },
+      "relationship_precision": {
+        "value": 0.5,
+        "num": 2,
+        "den": 4
+      },
+      "relationship_recall": {
+        "value": 0.4,
+        "num": 2,
+        "den": 5
+      },
+      "relationship_f1": {
+        "value": 0.4444,
+        "num": 4,
+        "den": 9
+      },
+      "entity_resolution_accuracy": {
+        "value": 0.9091,
+        "num": 10,
+        "den": 11
+      },
+      "predicate_accuracy": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "polarity_accuracy": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "temporal_extraction_accuracy": {
+        "value": 0.0,
+        "num": 0,
+        "den": 1
+      },
+      "attribution_accuracy": {
+        "value": 0.0,
+        "num": 0,
+        "den": 1
+      },
+      "exact_quotation_validity": {
+        "value": 1.0,
+        "num": 4,
+        "den": 4
+      },
+      "character_offset_validity": {
+        "value": 1.0,
+        "num": 4,
+        "den": 4
+      },
+      "unsupported_claim_acceptance_rate": {
+        "value": 1.0,
+        "num": 1,
+        "den": 1
+      },
+      "valid_claim_rejection_rate": {
+        "value": 0.6,
+        "num": 3,
+        "den": 5
+      },
+      "llm_calls_per_document": {
+        "value": 1.0,
+        "num": 5,
+        "den": 5
+      },
+      "extraction_latency_ms": {
+        "value": 13361.3,
+        "num": 66806.49,
+        "den": 5
+      },
+      "cache_hit_rate": {
+        "value": 0.0,
+        "num": 0,
+        "den": 5
+      }
+    },
+    "case_records": [
+      {
+        "case_id": "NEX-01",
+        "category": "straightforward",
+        "entities_predicted": [
+          "Borealis Photonics",
+          "CryoWave Interferometer",
+          "Dr. Clara Lindqvist"
+        ],
+        "claims_accepted_count": 2,
+        "claims_expected_count": 2,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 0,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 36332.91
+      },
+      {
+        "case_id": "NEX-06",
+        "category": "ambiguity_alias",
+        "entities_predicted": [
+          "QuantumBridge Labs",
+          "TensorLattice Engine"
+        ],
+        "claims_accepted_count": 0,
+        "claims_expected_count": 1,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 1,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 7925.3
+      },
+      {
+        "case_id": "NEX-16",
+        "category": "negation_modality",
+        "entities_predicted": [
+          "QuantumBridge Labs"
+        ],
+        "claims_accepted_count": 0,
+        "claims_expected_count": 1,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 1,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 7186.68
+      },
+      {
+        "case_id": "NEX-18",
+        "category": "negation_modality",
+        "entities_predicted": [
+          "QuantumBridge Labs",
+          "Atlas Protocol"
+        ],
+        "claims_accepted_count": 1,
+        "claims_expected_count": 0,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 0,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 7102.02
+      },
+      {
+        "case_id": "NEX-21",
+        "category": "temporal",
+        "entities_predicted": [
+          "Dr. Eva Lindqvist",
+          "Nordic Systems"
+        ],
+        "claims_accepted_count": 1,
+        "claims_expected_count": 1,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 0,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 8259.58
+      }
+    ]
+  },
+  "adaptive_pipeline": {
+    "adaptive_mode": true,
+    "cases_evaluated": 5,
+    "metrics": {
+      "entity_precision": {
+        "value": 1.0,
+        "num": 11,
+        "den": 11
+      },
+      "entity_recall": {
+        "value": 1.0,
+        "num": 11,
+        "den": 11
+      },
+      "entity_f1": {
+        "value": 1.0,
+        "num": 22,
+        "den": 22
+      },
+      "relationship_precision": {
+        "value": 1.0,
+        "num": 3,
+        "den": 3
+      },
+      "relationship_recall": {
+        "value": 0.6,
+        "num": 3,
+        "den": 5
+      },
+      "relationship_f1": {
+        "value": 0.75,
+        "num": 6,
+        "den": 8
+      },
+      "entity_resolution_accuracy": {
+        "value": 1.0,
+        "num": 11,
+        "den": 11
+      },
+      "predicate_accuracy": {
+        "value": 1.0,
+        "num": 3,
+        "den": 3
+      },
+      "polarity_accuracy": {
+        "value": 0.0,
+        "num": 0,
+        "den": 3
+      },
+      "temporal_extraction_accuracy": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "attribution_accuracy": {
+        "value": 1.0,
+        "num": 1,
+        "den": 1
+      },
+      "exact_quotation_validity": {
+        "value": 1.0,
+        "num": 3,
+        "den": 3
+      },
+      "character_offset_validity": {
+        "value": 1.0,
+        "num": 3,
+        "den": 3
+      },
+      "unsupported_claim_acceptance_rate": {
+        "value": 0.0,
+        "num": 0,
+        "den": 1
+      },
+      "valid_claim_rejection_rate": {
+        "value": 0.4,
+        "num": 2,
+        "den": 5
+      },
+      "llm_calls_per_document": {
+        "value": 1.0,
+        "num": 5,
+        "den": 5
+      },
+      "extraction_latency_ms": {
+        "value": 13474.97,
+        "num": 67374.86,
+        "den": 5
+      },
+      "cache_hit_rate": {
+        "value": 0.0,
+        "num": 0,
+        "den": 5
+      }
+    },
+    "case_records": [
+      {
+        "case_id": "NEX-01",
+        "category": "straightforward",
+        "entities_predicted": [
+          "Dr. Clara Lindqvist",
+          "Borealis Photonics",
+          "CryoWave Interferometer"
+        ],
+        "claims_accepted_count": 2,
+        "claims_expected_count": 2,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 0,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 25374.25
+      },
+      {
+        "case_id": "NEX-06",
+        "category": "ambiguity_alias",
+        "entities_predicted": [
+          "QuantumBridge Labs",
+          "TensorLattice Engine"
+        ],
+        "claims_accepted_count": 0,
+        "claims_expected_count": 1,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 1,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 10658.63
+      },
+      {
+        "case_id": "NEX-16",
+        "category": "negation_modality",
+        "entities_predicted": [
+          "QuantumBridge Labs",
+          "Atlas Protocol"
+        ],
+        "claims_accepted_count": 0,
+        "claims_expected_count": 1,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 1,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 9488.52
+      },
+      {
+        "case_id": "NEX-18",
+        "category": "negation_modality",
+        "entities_predicted": [
+          "QuantumBridge Labs",
+          "Atlas Protocol"
+        ],
+        "claims_accepted_count": 0,
+        "claims_expected_count": 0,
+        "claims_uncertain_count": 1,
+        "claims_rejected_count": 1,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 10232.11
+      },
+      {
+        "case_id": "NEX-21",
+        "category": "temporal",
+        "entities_predicted": [
+          "Dr. Eva Lindqvist",
+          "Nordic Systems"
+        ],
+        "claims_accepted_count": 1,
+        "claims_expected_count": 1,
+        "claims_uncertain_count": 0,
+        "claims_rejected_count": 0,
+        "unsupported_claims_count": 0,
+        "llm_calls": 1,
+        "cache_status": "fresh_inference",
+        "latency_ms": 11621.35
+      }
+    ]
+  }
+}

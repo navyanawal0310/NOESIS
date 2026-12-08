@@ -1,0 +1,31 @@
+case_id,system_name,category,split,difficulty,is_exact_match,precision,recall,f1,predicted_entities,expected_entities,contradiction_detected,expected_contradiction,abstained,expected_abstention,latency_ms,graph_traversal_ms,planning_ms,llm_calls
+CH-001,standard_kg,single_hop,challenge,easy,True,1.0,1.0,1.0,Dr. Mateo Alvarez,Dr. Mateo Alvarez,False,False,False,False,0.03,0.01,0.0,0
+CH-002,standard_kg,single_hop,challenge,easy,True,1.0,1.0,1.0,Kestrel Foundry,Kestrel Foundry,False,False,False,False,0.04,0.03,0.0,0
+CH-003,standard_kg,single_hop,challenge,medium,True,1.0,1.0,1.0,Helios Quantum Lab; Solaris Microelectronics,Helios Quantum Lab; Solaris Microelectronics,False,False,False,False,0.02,0.01,0.0,0
+CH-004,standard_kg,symmetry,challenge,medium,False,0.0,0.0,0.0,,Dr. Henrik Solberg,False,False,True,False,0.01,0.01,0.0,0
+CH-005,standard_kg,symmetry,challenge,medium,False,0.0,0.0,0.0,,Dr. Henrik Solberg,False,False,True,False,0.02,0.01,0.0,0
+CH-006,standard_kg,symmetry,challenge,medium,False,0.0,0.0,0.0,,Kestrel Foundry,False,False,True,False,0.02,0.01,0.0,0
+CH-007,standard_kg,symmetry,challenge,hard,False,0.0,0.0,0.0,,CryoBus Runtime,False,False,True,False,0.01,0.01,0.0,0
+CH-008,standard_kg,symmetry,challenge,hard,True,1.0,1.0,1.0,Dr. Sofia Silva; Dr. Nadia Okafor,Dr. Nadia Okafor; Dr. Sofia Silva,False,False,False,False,0.03,0.02,0.0,0
+CH-009,standard_kg,unanswerable,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.01,0.01,0.0,0
+CH-010,standard_kg,unanswerable,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.01,0.01,0.0,0
+CH-011,standard_kg,unanswerable,challenge,medium,True,1.0,1.0,1.0,,,False,False,True,True,0.01,0.01,0.0,0
+CH-012,standard_kg,temporal,challenge,medium,True,1.0,1.0,1.0,NordWave Computing,NordWave Computing,False,False,False,False,0.01,0.01,0.0,0
+CH-013,standard_kg,temporal,challenge,easy,True,1.0,1.0,1.0,Project Vesper,Project Vesper,False,False,False,False,0.01,0.01,0.0,0
+CH-014,standard_kg,temporal,challenge,medium,False,0.0,0.0,0.0,IonGrid Labs; Kestrel Foundry,,False,False,False,True,0.01,0.01,0.0,0
+CH-015,standard_kg,temporal,challenge,medium,False,0.0,0.0,0.0,Munich Photonics Hub,,False,False,False,True,0.01,0.01,0.0,0
+CH-016,standard_kg,target_constraint,challenge,easy,True,1.0,1.0,1.0,FluxGate Router,FluxGate Router,False,False,False,False,0.01,0.01,0.0,0
+CH-017,standard_kg,target_constraint,challenge,hard,False,0.0,0.0,0.0,CryoBus Runtime,,False,False,False,True,0.01,0.01,0.0,0
+CH-018,standard_kg,target_constraint,challenge,hard,True,1.0,1.0,1.0,,,False,False,True,True,0.01,0.01,0.0,0
+CH-019,standard_kg,ablation,challenge,hard,True,1.0,1.0,1.0,StrataLink Protocol,StrataLink Protocol,False,False,False,False,0.01,0.01,0.0,0
+CH-020,standard_kg,ablation,challenge,hard,False,0.0,0.0,0.0,StrataLink Protocol,,False,False,False,True,0.01,0.01,0.0,0
+CH-021,standard_kg,ablation,challenge,medium,False,0.0,0.0,0.0,FluxGate Router,,False,False,False,True,0.01,0.01,0.0,0
+CH-022,standard_kg,ablation,challenge,hard,False,0.5,1.0,0.6667,Helios Quantum Lab; Solaris Microelectronics,Solaris Microelectronics,False,False,False,False,0.01,0.01,0.0,0
+CH-023,standard_kg,ablation,challenge,hard,True,1.0,1.0,1.0,Dr. Nadia Okafor,Dr. Nadia Okafor,False,False,False,False,0.01,0.01,0.0,0
+CH-024,standard_kg,contradiction,challenge,medium,True,1.0,1.0,1.0,Dr. Nadia Okafor,Dr. Nadia Okafor,False,True,False,False,0.01,0.01,0.0,0
+CH-025,standard_kg,contradiction,challenge,medium,True,1.0,1.0,1.0,Munich Photonics Hub; Osaka Bay Cluster,Munich Photonics Hub; Osaka Bay Cluster,False,True,False,False,0.01,0.01,0.0,0
+CH-026,standard_kg,single_hop,challenge,medium,True,1.0,1.0,1.0,IonGrid Labs; Kestrel Foundry,Kestrel Foundry; IonGrid Labs,False,False,False,False,0.01,0.01,0.0,0
+CH-027,standard_kg,multi_hop,challenge,medium,True,1.0,1.0,1.0,Dr. Mateo Alvarez; Dr. Nadia Okafor,Dr. Nadia Okafor; Dr. Mateo Alvarez,False,False,False,False,0.02,0.01,0.0,0
+CH-028,standard_kg,multi_hop,challenge,hard,False,1.0,0.5,0.6667,Dr. Mateo Alvarez,Dr. Nadia Okafor; Dr. Mateo Alvarez,False,False,False,False,0.02,0.01,0.0,0
+CH-029,standard_kg,adversarial,challenge,hard,False,0.0,0.0,0.0,IonGrid Labs,,False,False,False,True,0.01,0.01,0.0,0
+CH-030,standard_kg,adversarial,challenge,hard,False,0.0,0.0,0.0,Helios Quantum Lab; Solaris Microelectronics,,False,False,False,True,0.01,0.01,0.0,0

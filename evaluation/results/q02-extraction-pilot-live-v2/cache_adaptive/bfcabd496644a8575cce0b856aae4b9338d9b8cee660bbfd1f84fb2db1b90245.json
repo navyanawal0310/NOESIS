@@ -1,0 +1,29 @@
+{
+  "entities": [
+    {
+      "canonical_name": "QuantumBridge Labs",
+      "entity_type": "ORGANIZATION",
+      "aliases": [
+        "QuantumBridge Laboratories"
+      ]
+    },
+    {
+      "canonical_name": "TensorLattice Engine",
+      "entity_type": "TECHNOLOGY",
+      "aliases": []
+    }
+  ],
+  "claims": [
+    {
+      "subject_name": "QuantumBridge Labs",
+      "predicate": "DEVELOPED",
+      "object_name": "TensorLattice Engine",
+      "exact_quote": "QuantumBridge Laboratories developed TensorLattice Engine in 2023.",
+      "polarity": "affirmed",
+      "modality": "certain",
+      "temporal_scope": "2023"
+    }
+  ],
+  "unsupported_claims": [],
+  "model": "qwen3:4b"
+}

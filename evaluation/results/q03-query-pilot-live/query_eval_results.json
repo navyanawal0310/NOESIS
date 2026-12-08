@@ -1,0 +1,477 @@
+{
+  "experiment_id": "q03-query-pilot-live",
+  "mode": "pilot",
+  "model": "qwen3:4b",
+  "nqc50_sha256": "d35d5eb318fb41f728dc42e03cc40fee37119413fbaa8587d91006957a559b84",
+  "total_cases": 7,
+  "conditions": {
+    "A_legacy_eaqc": {
+      "summary": {
+        "condition": "A_legacy_eaqc",
+        "cases_evaluated": 7,
+        "entity_anchoring_accuracy": 1.0,
+        "intent_classification_accuracy": 0.2857,
+        "predicate_sequence_accuracy": 1.0,
+        "traversal_direction_accuracy": 0.6667,
+        "constraint_preservation_accuracy": 0.7143,
+        "complete_query_plan_accuracy": 0.4286,
+        "answer_exact_match": 0.7143,
+        "abstention_accuracy": 1.0,
+        "false_knowledge_gap_rate": 0.4,
+        "unsupported_constraint_handling": 1.0,
+        "repair_success_rate": 0.0,
+        "incorrect_repair_rate": 0.0,
+        "deterministic_routing_coverage": 0.2857,
+        "llm_calls_per_question": 0.7143,
+        "latency_median_ms": 5928.33,
+        "latency_mean_ms": 6957.89
+      },
+      "cases": [
+        {
+          "case_id": "NQC-001",
+          "category": "direct_single_hop",
+          "split": "dev",
+          "question": "Who worked on Project Prometheus?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "predicted_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "compilation_route": "deterministic_pattern",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 19.55,
+          "error": null
+        },
+        {
+          "case_id": "NQC-012",
+          "category": "nested_multi_hop",
+          "split": "dev",
+          "question": "Where is the organization that employed the researcher who worked on Project Vesper located?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Osaka Bay Cluster"
+          ],
+          "predicted_answers": [
+            "Osaka Bay Cluster"
+          ],
+          "compilation_route": "llm_generated",
+          "llm_calls": 1,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 23771.56,
+          "error": null
+        },
+        {
+          "case_id": "NQC-019",
+          "category": "paraphrased_inverse",
+          "split": "dev",
+          "question": "Which company employed Dr. Daniel Kim?",
+          "expected_status": "success",
+          "predicted_status": "insufficient_evidence",
+          "expected_answers": [
+            "Apex Robotics Systems"
+          ],
+          "predicted_answers": [],
+          "compilation_route": "llm_generated",
+          "llm_calls": 1,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 5928.33,
+          "error": null
+        },
+        {
+          "case_id": "NQC-024",
+          "category": "paraphrased_inverse",
+          "split": "test",
+          "question": "Which technology was created by the lab financed by Asterisk Ventures?",
+          "expected_status": "success",
+          "predicted_status": "insufficient_evidence",
+          "expected_answers": [
+            "FluxGate Router"
+          ],
+          "predicted_answers": [],
+          "compilation_route": "llm_generated",
+          "llm_calls": 1,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 7180.68,
+          "error": null
+        },
+        {
+          "case_id": "NQC-026",
+          "category": "target_verification",
+          "split": "dev",
+          "question": "Did Apex Robotics Systems develop QubitSync Protocol?",
+          "expected_status": "insufficient_evidence",
+          "predicted_status": "insufficient_evidence",
+          "expected_answers": [],
+          "predicted_answers": [],
+          "compilation_route": "llm_generated",
+          "llm_calls": 1,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 5972.48,
+          "error": null
+        },
+        {
+          "case_id": "NQC-031",
+          "category": "temporal_constrained",
+          "split": "dev",
+          "question": "Who worked on Project Meridian in 2021?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Dr. Nadia Okafor"
+          ],
+          "predicted_answers": [
+            "Dr. Nadia Okafor"
+          ],
+          "compilation_route": "deterministic_pattern",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 2.07,
+          "error": null
+        },
+        {
+          "case_id": "NQC-050",
+          "category": "ambiguous_unindexed_unsupported",
+          "split": "test",
+          "question": "Which organization had the largest total funding amount?",
+          "expected_status": "unsupported",
+          "predicted_status": "unsupported",
+          "expected_answers": [],
+          "predicted_answers": [],
+          "compilation_route": "llm_generated",
+          "llm_calls": 1,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 5830.56,
+          "error": null
+        }
+      ]
+    },
+    "B_asqc_with_repair": {
+      "summary": {
+        "condition": "B_asqc_with_repair",
+        "cases_evaluated": 7,
+        "entity_anchoring_accuracy": 1.0,
+        "intent_classification_accuracy": 0.8571,
+        "predicate_sequence_accuracy": 1.0,
+        "traversal_direction_accuracy": 1.0,
+        "constraint_preservation_accuracy": 1.0,
+        "complete_query_plan_accuracy": 1.0,
+        "answer_exact_match": 1.0,
+        "abstention_accuracy": 1.0,
+        "false_knowledge_gap_rate": 0.0,
+        "unsupported_constraint_handling": 1.0,
+        "repair_success_rate": 1.0,
+        "incorrect_repair_rate": 0.0,
+        "deterministic_routing_coverage": 0.7143,
+        "llm_calls_per_question": 0.4286,
+        "latency_median_ms": 190.31,
+        "latency_mean_ms": 3021.34
+      },
+      "cases": [
+        {
+          "case_id": "NQC-001",
+          "category": "direct_single_hop",
+          "split": "dev",
+          "question": "Who worked on Project Prometheus?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "predicted_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 237.16,
+          "error": null
+        },
+        {
+          "case_id": "NQC-012",
+          "category": "nested_multi_hop",
+          "split": "dev",
+          "question": "Where is the organization that employed the researcher who worked on Project Vesper located?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Osaka Bay Cluster"
+          ],
+          "predicted_answers": [
+            "Osaka Bay Cluster"
+          ],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 190.31,
+          "error": null
+        },
+        {
+          "case_id": "NQC-019",
+          "category": "paraphrased_inverse",
+          "split": "dev",
+          "question": "Which company employed Dr. Daniel Kim?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Apex Robotics Systems"
+          ],
+          "predicted_answers": [
+            "Apex Robotics Systems"
+          ],
+          "compilation_route": "HYBRID",
+          "llm_calls": 1,
+          "repair_attempted": true,
+          "repair_successful": true,
+          "latency_ms": 6221.33,
+          "error": null
+        },
+        {
+          "case_id": "NQC-024",
+          "category": "paraphrased_inverse",
+          "split": "test",
+          "question": "Which technology was created by the lab financed by Asterisk Ventures?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "FluxGate Router"
+          ],
+          "predicted_answers": [
+            "FluxGate Router"
+          ],
+          "compilation_route": "HYBRID",
+          "llm_calls": 2,
+          "repair_attempted": true,
+          "repair_successful": true,
+          "latency_ms": 14355.01,
+          "error": null
+        },
+        {
+          "case_id": "NQC-026",
+          "category": "target_verification",
+          "split": "dev",
+          "question": "Did Apex Robotics Systems develop QubitSync Protocol?",
+          "expected_status": "insufficient_evidence",
+          "predicted_status": "insufficient_evidence",
+          "expected_answers": [],
+          "predicted_answers": [],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 47.79,
+          "error": null
+        },
+        {
+          "case_id": "NQC-031",
+          "category": "temporal_constrained",
+          "split": "dev",
+          "question": "Who worked on Project Meridian in 2021?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Dr. Nadia Okafor"
+          ],
+          "predicted_answers": [
+            "Dr. Nadia Okafor"
+          ],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 43.7,
+          "error": null
+        },
+        {
+          "case_id": "NQC-050",
+          "category": "ambiguous_unindexed_unsupported",
+          "split": "test",
+          "question": "Which organization had the largest total funding amount?",
+          "expected_status": "unsupported",
+          "predicted_status": "unsupported",
+          "expected_answers": [],
+          "predicted_answers": [],
+          "compilation_route": "UNSUPPORTED",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 54.06,
+          "error": null
+        }
+      ]
+    },
+    "C_asqc_no_repair": {
+      "summary": {
+        "condition": "C_asqc_no_repair",
+        "cases_evaluated": 7,
+        "entity_anchoring_accuracy": 0.8333,
+        "intent_classification_accuracy": 0.8571,
+        "predicate_sequence_accuracy": 0.8333,
+        "traversal_direction_accuracy": 0.8333,
+        "constraint_preservation_accuracy": 0.8571,
+        "complete_query_plan_accuracy": 0.8571,
+        "answer_exact_match": 0.8571,
+        "abstention_accuracy": 1.0,
+        "false_knowledge_gap_rate": 0.0,
+        "unsupported_constraint_handling": 1.0,
+        "repair_success_rate": 1.0,
+        "incorrect_repair_rate": 0.0,
+        "deterministic_routing_coverage": 0.7143,
+        "llm_calls_per_question": 0.1429,
+        "latency_median_ms": 50.36,
+        "latency_mean_ms": 1848.56
+      },
+      "cases": [
+        {
+          "case_id": "NQC-001",
+          "category": "direct_single_hop",
+          "split": "dev",
+          "question": "Who worked on Project Prometheus?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "predicted_answers": [
+            "Dr. Alyssa Vance",
+            "Dr. Marcus Chen"
+          ],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 46.9,
+          "error": null
+        },
+        {
+          "case_id": "NQC-012",
+          "category": "nested_multi_hop",
+          "split": "dev",
+          "question": "Where is the organization that employed the researcher who worked on Project Vesper located?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Osaka Bay Cluster"
+          ],
+          "predicted_answers": [
+            "Osaka Bay Cluster"
+          ],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 45.31,
+          "error": null
+        },
+        {
+          "case_id": "NQC-019",
+          "category": "paraphrased_inverse",
+          "split": "dev",
+          "question": "Which company employed Dr. Daniel Kim?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Apex Robotics Systems"
+          ],
+          "predicted_answers": [
+            "Apex Robotics Systems"
+          ],
+          "compilation_route": "HYBRID",
+          "llm_calls": 1,
+          "repair_attempted": true,
+          "repair_successful": true,
+          "latency_ms": 5526.44,
+          "error": null
+        },
+        {
+          "case_id": "NQC-024",
+          "category": "paraphrased_inverse",
+          "split": "test",
+          "question": "Which technology was created by the lab financed by Asterisk Ventures?",
+          "expected_status": "success",
+          "predicted_status": "planning_error",
+          "expected_answers": [
+            "FluxGate Router"
+          ],
+          "predicted_answers": [],
+          "compilation_route": "planning_error",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 7179.6,
+          "error": "Compiled query plan failed semantic validation: Step 0 target_type 'PROJECT' falls outside expected ['ORGANIZATION', 'PERSON'] for FUNDED (incoming)."
+        },
+        {
+          "case_id": "NQC-026",
+          "category": "target_verification",
+          "split": "dev",
+          "question": "Did Apex Robotics Systems develop QubitSync Protocol?",
+          "expected_status": "insufficient_evidence",
+          "predicted_status": "insufficient_evidence",
+          "expected_answers": [],
+          "predicted_answers": [],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 40.57,
+          "error": null
+        },
+        {
+          "case_id": "NQC-031",
+          "category": "temporal_constrained",
+          "split": "dev",
+          "question": "Who worked on Project Meridian in 2021?",
+          "expected_status": "success",
+          "predicted_status": "success",
+          "expected_answers": [
+            "Dr. Nadia Okafor"
+          ],
+          "predicted_answers": [
+            "Dr. Nadia Okafor"
+          ],
+          "compilation_route": "DETERMINISTIC",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 50.36,
+          "error": null
+        },
+        {
+          "case_id": "NQC-050",
+          "category": "ambiguous_unindexed_unsupported",
+          "split": "test",
+          "question": "Which organization had the largest total funding amount?",
+          "expected_status": "unsupported",
+          "predicted_status": "unsupported",
+          "expected_answers": [],
+          "predicted_answers": [],
+          "compilation_route": "UNSUPPORTED",
+          "llm_calls": 0,
+          "repair_attempted": false,
+          "repair_successful": false,
+          "latency_ms": 50.73,
+          "error": null
+        }
+      ]
+    }
+  }
+}
