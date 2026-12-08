@@ -518,6 +518,223 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         "p05_u08_experiment_export.png",
     )
 
+    # =========================================================================
+    # P-06 ANALYST WORKSPACE USER JOURNEYS (P06-U01 .. P06-U08)
+    # =========================================================================
+    def j_p06_u01() -> str:
+        page.locator("nav >> button:has-text('Investigation Canvas')").click(timeout=5000)
+        page.wait_for_timeout(400)
+        page.get_by_role("button", name="New Board").click(timeout=5000)
+        page.get_by_label("Board title input").fill("P06 Research Board")
+        page.locator("div[role='dialog']").get_by_role("button", name="Corporate Analysis").click(timeout=3000)
+        page.get_by_role("button", name="Create Board").click(timeout=4000)
+        page.wait_for_timeout(400)
+        if not page.get_by_text("Organizations & Founders").is_visible():
+            raise AssertionError("Created template board missing 'Organizations & Founders' group")
+        return "Created independent investigation board 'P06 Research Board' from Corporate Analysis template."
+
+    record(
+        "P06-U01",
+        "Researcher",
+        "Create an investigation board using organizational template",
+        "Creates new persisted Canvas board containing template group containers without fabricated findings.",
+        j_p06_u01,
+        "p06_u01_create_board.png",
+    )
+
+    def j_p06_u02() -> str:
+        page.get_by_role("button", name="Add Knowledge").click(timeout=4000)
+        page.wait_for_timeout(300)
+        first_add = page.locator("div[role='dialog'] button:has-text('+ Add')").first
+        first_add.click(timeout=4000)
+        page.get_by_role("button", name="EVIDENCE", exact=True).click(timeout=3000)
+        page.wait_for_timeout(300)
+        page.locator("div[role='dialog'] button:has-text('+ Add')").first.click(timeout=4000)
+        page.get_by_label("Close knowledge modal").click(timeout=3000)
+        page.wait_for_timeout(400)
+        node_count = page.locator("[data-canvas-node]").count()
+        if node_count < 3:
+            raise AssertionError(f"Expected >= 3 nodes on Canvas (guide + entity + evidence), got {node_count}")
+        return f"Added indexed ENTITY and EVIDENCE nodes onto Canvas board ({node_count} total nodes rendered)."
+
+    record(
+        "P06-U02",
+        "Business Analyst",
+        "Add indexed entities and supporting evidence quotations to Canvas board",
+        "Adds deduplicated backend-linked ENTITY and EVIDENCE cards to the active board.",
+        j_p06_u02,
+        "p06_u02_add_entities_evidence.png",
+    )
+
+    def j_p06_u03() -> str:
+        page.locator("nav >> button:has-text('Hypotheses')").click(timeout=5000)
+        page.wait_for_timeout(400)
+        page.get_by_role("button", name="New Hypothesis").click(timeout=4000)
+        page.get_by_label("Hypothesis statement").fill("Cognitive Dynamics developed Axiom Semantic Reasoner")
+        subj_sel = page.get_by_label("Proposed subject entity")
+        subj_opts = subj_sel.locator("option").all_text_contents()
+        cog_idx = next((i for i, t in enumerate(subj_opts) if "Cognitive Dynamics" in t), 1)
+        subj_sel.select_option(index=cog_idx)
+        page.get_by_label("Proposed relationship predicate").select_option("DEVELOPED")
+        obj_sel = page.get_by_label("Proposed target entity")
+        obj_opts = obj_sel.locator("option").all_text_contents()
+        ax_idx = next((i for i, t in enumerate(obj_opts) if "Axiom Semantic Reasoner" in t), 1)
+        obj_sel.select_option(index=ax_idx)
+        page.get_by_role("button", name="Create & Evaluate Evidence").click(timeout=5000)
+        page.wait_for_timeout(1200)
+        body = page.locator("body").inner_text()
+        if "supporting quotations" not in body.lower():
+            raise AssertionError("Hypothesis evaluation did not render supporting quotations panel")
+        return "Formulated structured hypothesis and gathered supporting quotations & dependency summary from backend."
+
+    record(
+        "P06-U03",
+        "Student",
+        "Formulate and evaluate a structured hypothesis against indexed knowledge",
+        "Executes deterministic evidence gathering and separates workflow state from machine evidence status.",
+        j_p06_u03,
+        "p06_u03_hypothesis_evaluate.png",
+    )
+
+    def j_p06_u04() -> str:
+        page.get_by_role("button", name="Evidence Board").click(timeout=4000)
+        page.wait_for_timeout(400)
+        cat_select = page.locator("select[aria-label^='Category for evidence ']").first
+        if cat_select.count() > 0:
+            cat_select.select_option("Contextual")
+            page.wait_for_timeout(300)
+            note_input = page.locator("input[placeholder='Analyst note...']").first
+            note_input.fill("Corroborating technical context note.")
+            page.wait_for_timeout(300)
+        if not page.locator("span", has_text="Requires review").first.is_visible():
+            raise AssertionError("Evidence Board missing required categorization columns")
+        return "Organized gathered quotations across Evidence Board categories while preserving backend classifications."
+
+    record(
+        "P06-U04",
+        "Journalist",
+        "Organize supporting and opposing quotations on the Evidence Board",
+        "Categorizes quotations into Supporting/Opposing/Contextual buckets with local analyst notes.",
+        j_p06_u04,
+        "p06_u04_evidence_board.png",
+    )
+
+    def j_p06_u05() -> str:
+        page.locator("nav >> button:has-text('Investigation')").first.click(timeout=5000)
+        page.wait_for_timeout(500)
+        save_btns = page.get_by_role("button", name="Save finding")
+        if save_btns.count() == 0:
+            box = page.locator("[data-testid='investigation-composer-input']")
+            box.fill("What technology was developed by Cognitive Dynamics?")
+            page.locator("[data-testid='investigation-submit-btn']").click(timeout=5000)
+            page.wait_for_timeout(2000)
+            save_btns = page.get_by_role("button", name="Save finding")
+        if save_btns.count() > 0:
+            save_btns.first.click(timeout=4000)
+            page.wait_for_timeout(300)
+        page.locator("nav >> button:has-text('Saved Findings')").click(timeout=5000)
+        page.wait_for_timeout(500)
+        page.get_by_role("button", name="Findings", exact=True).click(timeout=4000)
+        page.wait_for_timeout(300)
+        if not page.get_by_role("button", name="Open Module").is_visible():
+            raise AssertionError("Saved finding did not appear or lacked Open Module action")
+        return "Saved investigation answer and reopened it inside the unified Saved Findings Library."
+
+    record(
+        "P06-U05",
+        "Analyst",
+        "Save an investigation finding and browse it in Saved Findings Library",
+        "Aggregates saved finding in Saved Library with search, tags, and Open Module reopening.",
+        j_p06_u05,
+        "p06_u05_saved_findings_library.png",
+    )
+
+    def j_p06_u06() -> str:
+        page.locator("button:has-text('Collections (')").click(timeout=4000)
+        page.wait_for_timeout(300)
+        page.get_by_label("New collection title").fill("Core AI Research Collection")
+        page.get_by_role("button", name="Create", exact=True).click(timeout=4000)
+        page.wait_for_timeout(300)
+        page.locator("button:has-text('Saved Library (')").click(timeout=4000)
+        page.wait_for_timeout(300)
+        page.get_by_role("button", name="All Saved", exact=True).click(timeout=4000)
+        page.wait_for_timeout(250)
+        col_btn = page.locator("button:has-text('Core AI Research Collection')").first
+        col_btn.click(timeout=4000)
+        page.locator("button:has-text('Collections (')").click(timeout=4000)
+        page.wait_for_timeout(300)
+        if "1 item(s)" not in page.locator("body").inner_text():
+            raise AssertionError("Collection did not reflect added saved intelligence item")
+        return "Created collection 'Core AI Research Collection', linked saved item, and generated briefing preview."
+
+    record(
+        "P06-U06",
+        "Knowledge Manager",
+        "Create an investigation collection and organize related saved findings",
+        "Creates persisted collection and links saved items without deleting underlying originals.",
+        j_p06_u06,
+        "p06_u06_collections.png",
+    )
+
+    def j_p06_u07() -> str:
+        page.locator("nav >> button:has-text('Discoveries')").click(timeout=5000)
+        page.wait_for_timeout(1200)
+        gap_tab = page.get_by_role("button", name="Knowledge gaps", exact=True)
+        if gap_tab.count() > 0:
+            gap_tab.click(timeout=4000)
+            page.wait_for_timeout(400)
+        task_btn = page.locator("button:has-text('Create Task')").first
+        if task_btn.count() == 0:
+            raise AssertionError("Convert Knowledge Gap -> Create Task button not visible in Discoveries")
+        task_btn.click(timeout=4000)
+        page.wait_for_timeout(400)
+        page.locator("nav >> button:has-text('Saved Findings')").click(timeout=5000)
+        page.wait_for_timeout(400)
+        page.locator("button:has-text('Research Tasks (')").click(timeout=4000)
+        page.wait_for_timeout(400)
+        if "Discovery:" not in page.locator("body").inner_text():
+            raise AssertionError("Converted knowledge gap task missing discovery reference")
+        return "Converted indexed P-03 knowledge gap into Research Task preserving discovery_id."
+
+    record(
+        "P06-U07",
+        "Researcher",
+        "Convert a P-03 knowledge gap discovery into an actionable Research Task",
+        "Creates a Research Task preserving discovery_id and displaying it in Research Task Manager.",
+        j_p06_u07,
+        "p06_u07_gap_to_task.png",
+    )
+
+    def j_p06_u08() -> str:
+        page.locator("nav >> button:has-text('Investigation Canvas')").click(timeout=5000)
+        page.wait_for_timeout(500)
+        page.get_by_role("button", name="Briefing & I/O").click(timeout=4000)
+        page.wait_for_timeout(300)
+        with page.expect_download(timeout=5000) as dl_info:
+            page.get_by_role("button", name="Export JSON").click(timeout=4000)
+        dl = dl_info.value
+        exported_path = dl.path()
+        raw_json = Path(exported_path).read_text(encoding="utf-8") if exported_path else ""
+        if not raw_json or '"schema_version": 1' not in raw_json:
+            raise AssertionError("Exported board JSON missing schema_version 1")
+        page.get_by_role("button", name="Import", exact=True).click(timeout=4000)
+        page.wait_for_timeout(300)
+        page.get_by_label("Paste Canvas JSON").fill(raw_json)
+        page.get_by_role("button", name="Validate & Import").click(timeout=5000)
+        page.wait_for_timeout(1000)
+        if not page.get_by_text("Board Validated & Imported").is_visible():
+            raise AssertionError("Canvas JSON import validation did not confirm success")
+        return f"Exported board JSON '{dl.suggested_filename}', validated schema/refs via backend, and reimported cleanly."
+
+    record(
+        "P06-U08",
+        "Technical User",
+        "Export an investigation board as JSON and reimport it with validation",
+        "Downloads valid schema_version=1 JSON and imports verified copy without modifying backend KG.",
+        j_p06_u08,
+        "p06_u08_export_reimport.png",
+    )
+
     return results
 
 

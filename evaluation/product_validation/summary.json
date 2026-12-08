@@ -3,11 +3,11 @@
   "kind": "automated_simulated_user_journeys",
   "disclaimer": "Represents automated Playwright persona scenario executions against live UI and backend, not genuine human participant studies or satisfaction surveys.",
   "methodology": "Reusable Playwright user-journey definitions test end-to-end workflows for Students, Researchers, Business Analysts, Journalists, Technology Analysts, and First-Time Users, recording actual pass/fail, duration, observed DOM outcomes, and visual screenshot evidence.",
-  "executed_at": "2026-12-07T16:01:53.445162+00:00",
+  "executed_at": "2026-12-08T08:50:11.200894+00:00",
   "target_journeys": 50,
-  "executed_journeys": 20,
-  "passed_journeys": 20,
-  "failed_journeys": 0,
+  "executed_journeys": 28,
+  "passed_journeys": 27,
+  "failed_journeys": 1,
   "scenarios": [
     {
       "scenario_id": "PV-01",
@@ -135,7 +135,7 @@
       "task_objective": "Challenge an existing finding or investigation inside Stress Lab",
       "expected_outcome": "Navigates cleanly into Stress Lab with active baseline conclusion and original reasoning graph.",
       "observed_outcome": "Loaded investigation handoff in Stress Lab with preserved question, graphs, and source controls.",
-      "duration_ms": 4069.68,
+      "duration_ms": 4204.2,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u01_challenge_handoff.png"
     },
@@ -145,7 +145,7 @@
       "task_objective": "Remove a critical supporting document and observe counterfactual recomputation",
       "expected_outcome": "Excludes source, updates Modified Reasoning Graph, and classifies conclusion outcome accurately.",
       "observed_outcome": "Excluded primary supporting source and recomputed modified conclusion state from engine.",
-      "duration_ms": 3291.55,
+      "duration_ms": 3698.01,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u02_remove_critical_doc.png"
     },
@@ -155,7 +155,7 @@
       "task_objective": "Compare original and modified conclusions visually across graph modes",
       "expected_outcome": "Transitions cleanly between Overlay Diff and Side-by-Side Original vs Modified canvases.",
       "observed_outcome": "Verified both Overlay Diff graph and Side-by-Side Original vs Modified reasoning graphs.",
-      "duration_ms": 1045.34,
+      "duration_ms": 1052.71,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u03_compare_before_after.png"
     },
@@ -165,7 +165,7 @@
       "task_objective": "Inspect competing quotations, conflict graph, and timeline in Conflict Radar",
       "expected_outcome": "Displays Thesis vs Antithesis quotations, textual differences, entity-evidence graph, and strict date categories.",
       "observed_outcome": "Inspected competing Claim A/B quotations, textual diff highlights, Conflict Graph, and dated Conflict Timeline.",
-      "duration_ms": 3354.49,
+      "duration_ms": 3201.07,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u04_conflict_briefing.png"
     },
@@ -175,7 +175,7 @@
       "task_objective": "Exclude conflicting source or dependency scope inside Conflict Radar counterfactual test",
       "expected_outcome": "Recomputes conflict status transparently and clarifies absence of opposition does not prove truth.",
       "observed_outcome": "Tested counterfactual source removal inside Conflict Radar with live conflict recomputation and epistemic caveat.",
-      "duration_ms": 1315.1,
+      "duration_ms": 1308.1,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u05_conflict_counterfactual.png"
     },
@@ -185,7 +185,7 @@
       "task_objective": "Restore excluded sources in Stress Lab and confirm baseline restoration",
       "expected_outcome": "Restores full evidence subset non-destructively and returns conclusion to supported baseline.",
       "observed_outcome": "Restored excluded sources and verified baseline conclusion and path count returned intact.",
-      "duration_ms": 3928.27,
+      "duration_ms": 3693.07,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u06_restore_sources.png"
     },
@@ -195,7 +195,7 @@
       "task_objective": "Create and compare multiple counterfactual experiment scenarios",
       "expected_outcome": "Displays comparative table of conclusions, excluded scopes, surviving paths, and affected claims.",
       "observed_outcome": "Saved two what-if scenarios and compared outcomes, surviving paths, and conflicts side by side.",
-      "duration_ms": 2216.61,
+      "duration_ms": 2262.02,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u07_scenario_comparison.png"
     },
@@ -204,10 +204,90 @@
       "persona": "Researcher",
       "task_objective": "Persist experiment to workspace history and export structured Markdown report",
       "expected_outcome": "Persists experiment configuration locally and downloads Markdown report cleanly.",
-      "observed_outcome": "Saved experiment locally to History and exported Markdown report 'noesis-stress-report-1796659310790.md'.",
-      "duration_ms": 265.11,
+      "observed_outcome": "Saved experiment locally to History and exported Markdown report 'noesis-stress-report-1796719788869.md'.",
+      "duration_ms": 243.16,
       "passed": true,
       "screenshot_path": "evaluation/product_validation/screenshots/p05_u08_experiment_export.png"
+    },
+    {
+      "scenario_id": "P06-U01",
+      "persona": "Researcher",
+      "task_objective": "Create an investigation board using organizational template",
+      "expected_outcome": "Creates new persisted Canvas board containing template group containers without fabricated findings.",
+      "observed_outcome": "Created independent investigation board 'P06 Research Board' from Corporate Analysis template.",
+      "duration_ms": 1235.35,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u01_create_board.png"
+    },
+    {
+      "scenario_id": "P06-U02",
+      "persona": "Business Analyst",
+      "task_objective": "Add indexed entities and supporting evidence quotations to Canvas board",
+      "expected_outcome": "Adds deduplicated backend-linked ENTITY and EVIDENCE cards to the active board.",
+      "observed_outcome": "Added indexed ENTITY and EVIDENCE nodes onto Canvas board (3 total nodes rendered).",
+      "duration_ms": 1416.35,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u02_add_entities_evidence.png"
+    },
+    {
+      "scenario_id": "P06-U03",
+      "persona": "Student",
+      "task_objective": "Formulate and evaluate a structured hypothesis against indexed knowledge",
+      "expected_outcome": "Executes deterministic evidence gathering and separates workflow state from machine evidence status.",
+      "observed_outcome": "Failed: Hypothesis evaluation did not render supporting quotations panel",
+      "duration_ms": 2074.08,
+      "passed": false,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u03_hypothesis_evaluate.png"
+    },
+    {
+      "scenario_id": "P06-U04",
+      "persona": "Journalist",
+      "task_objective": "Organize supporting and opposing quotations on the Evidence Board",
+      "expected_outcome": "Categorizes quotations into Supporting/Opposing/Contextual buckets with local analyst notes.",
+      "observed_outcome": "Organized gathered quotations across Evidence Board categories while preserving backend classifications.",
+      "duration_ms": 1190.43,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u04_evidence_board.png"
+    },
+    {
+      "scenario_id": "P06-U05",
+      "persona": "Analyst",
+      "task_objective": "Save an investigation finding and browse it in Saved Findings Library",
+      "expected_outcome": "Aggregates saved finding in Saved Library with search, tags, and Open Module reopening.",
+      "observed_outcome": "Saved investigation answer and reopened it inside the unified Saved Findings Library.",
+      "duration_ms": 4900.52,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u05_saved_findings_library.png"
+    },
+    {
+      "scenario_id": "P06-U06",
+      "persona": "Knowledge Manager",
+      "task_objective": "Create an investigation collection and organize related saved findings",
+      "expected_outcome": "Creates persisted collection and links saved items without deleting underlying originals.",
+      "observed_outcome": "Created collection 'Core AI Research Collection', linked saved item, and generated briefing preview.",
+      "duration_ms": 1973.83,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u06_collections.png"
+    },
+    {
+      "scenario_id": "P06-U07",
+      "persona": "Researcher",
+      "task_objective": "Convert a P-03 knowledge gap discovery into an actionable Research Task",
+      "expected_outcome": "Creates a Research Task preserving discovery_id and displaying it in Research Task Manager.",
+      "observed_outcome": "Converted indexed P-03 knowledge gap into Research Task preserving discovery_id.",
+      "duration_ms": 2922.28,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u07_gap_to_task.png"
+    },
+    {
+      "scenario_id": "P06-U08",
+      "persona": "Technical User",
+      "task_objective": "Export an investigation board as JSON and reimport it with validation",
+      "expected_outcome": "Downloads valid schema_version=1 JSON and imports verified copy without modifying backend KG.",
+      "observed_outcome": "Exported board JSON 'board_1796719789785_yclxa.json', validated schema/refs via backend, and reimported cleanly.",
+      "duration_ms": 2923.82,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u08_export_reimport.png"
     }
   ]
 }
