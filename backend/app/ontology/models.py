@@ -25,6 +25,17 @@ class Polarity(str, Enum):
     NEGATED = "negated"
 
 
+class EvidenceClassification(str, Enum):
+    """Epistemic classification of an evidence record relative to its claim."""
+
+    SUPPORTING = "SUPPORTING"
+    OPPOSING = "OPPOSING"
+    UNCERTAIN = "UNCERTAIN"
+    ATTRIBUTED = "ATTRIBUTED"
+    INSUFFICIENT = "INSUFFICIENT"
+    INVALID = "INVALID"
+
+
 class Predicate(str, Enum):
     """Canonical relationship predicates."""
 
@@ -65,6 +76,13 @@ class Evidence(BaseModel):
     char_offset_start: int = Field(..., ge=0, description="Exact start character offset")
     char_offset_end: int = Field(..., ge=0, description="Exact end character offset")
     confidence: float = Field(default=1.0, ge=0.0, le=1.0, description="Evidence quality score")
+    classification: Optional[EvidenceClassification] = Field(
+        default=None,
+        description="Explicit epistemic classification when pre-computed or stored",
+    )
+    modality: Optional[str] = Field(default=None, description="Source modality tag (e.g., certain, uncertain, alleged)")
+    attribution: Optional[str] = Field(default=None, description="Explicit third-party attribution if present")
+    source_origin: Optional[str] = Field(default=None, description="Optional upstream source or syndicate identifier")
 
 
 class Claim(BaseModel):
@@ -79,6 +97,9 @@ class Claim(BaseModel):
     confidence: float = Field(default=1.0, ge=0.0, le=1.0, description="Calculated confidence score")
     evidence_ids: List[str] = Field(default_factory=list, description="Associated evidence IDs")
     contradiction_ids: List[str] = Field(default_factory=list, description="IDs of contradicting claims")
+    modality: Optional[str] = Field(default=None, description="Claim epistemic modality (e.g., certain, uncertain, alleged)")
+    attribution: Optional[str] = Field(default=None, description="Attributed speaker/source for secondary reporting")
+    qualifiers: Dict[str, Any] = Field(default_factory=dict, description="Optional structured claim qualifiers (e.g., exclusivity)")
 
 
 class Document(BaseModel):

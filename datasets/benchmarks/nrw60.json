@@ -1,0 +1,818 @@
+{
+  "benchmark_id": "NRW-60",
+  "version": "1.0.0",
+  "corpus_id": "NOESIS-REAL-WORLD-R01",
+  "source_manifest_sha256": "31b4d8341831313c459b11757923df8bbb50e4ef257ca21f9e859f376d9662d8",
+  "reference_annotations_sha256": "b68b52a377de6e0cd3e45850cf6b7096433ae022455fd2106e6ac387b4d3b804",
+  "total_questions": 60,
+  "category_distribution": {
+    "direct": 16,
+    "two_hop": 13,
+    "three_hop": 10,
+    "temporal": 6,
+    "verification": 6,
+    "source_ablation": 5,
+    "abstain_unanswerable": 4
+  },
+  "domain_distribution": {
+    "scientific": 22,
+    "corporate": 23,
+    "technology": 15
+  },
+  "contradiction_shortfall_disclosure": {
+    "target_protocol_quota": 4,
+    "natural_contradictions_found": 0,
+    "shortfall": 4,
+    "explanation": "Systematic inspection of all 15 Wikipedia corpus extracts (scientific, corporate, technology) found 0 genuine inter-document or intra-document conflicting factual claims in NOESIS's predicate schema. Documented temporal discontinuations (RISpec support dropped 2016 in CORP_004) and funding rejections (UPenn grant rejections in SCI_005) do not form opposing AFFIRMED vs NEGATED claims on the same assertion. Zero synthetic contradictions were fabricated; the 4 contradiction slots in NRW-60 were honestly reallocated before benchmark execution."
+  },
+  "cases": [
+    {
+      "id": "NRW-001",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Who developed AlphaFold?",
+      "expected_answers": [
+        "DeepMind"
+      ],
+      "source_docs": [
+        "SCI_001",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-002",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "What dataset was AlphaFold 2 trained on?",
+      "expected_answers": [
+        "Big Fantastic Database"
+      ],
+      "source_docs": [
+        "SCI_001"
+      ]
+    },
+    {
+      "id": "NRW-003",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Who founded Isomorphic Labs?",
+      "expected_answers": [
+        "Demis Hassabis"
+      ],
+      "source_docs": [
+        "SCI_002"
+      ]
+    },
+    {
+      "id": "NRW-004",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Where is the Max Planck Institute for Infection Biology located?",
+      "expected_answers": [
+        "Berlin"
+      ],
+      "source_docs": [
+        "SCI_004"
+      ]
+    },
+    {
+      "id": "NRW-005",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Which company did Katalin Karikó co-found?",
+      "expected_answers": [
+        "RNARx"
+      ],
+      "source_docs": [
+        "SCI_005"
+      ]
+    },
+    {
+      "id": "NRW-006",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Where is Nvidia headquartered?",
+      "expected_answers": [
+        "Santa Clara, California"
+      ],
+      "source_docs": [
+        "CORP_002"
+      ]
+    },
+    {
+      "id": "NRW-007",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Who acquired Pixar?",
+      "expected_answers": [
+        "Walt Disney Company"
+      ],
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-008",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Who founded Genentech?",
+      "expected_answers": [
+        "Robert A. Swanson",
+        "Herbert Boyer"
+      ],
+      "source_docs": [
+        "CORP_005"
+      ]
+    },
+    {
+      "id": "NRW-009",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Which company acquired Genentech?",
+      "expected_answers": [
+        "Roche"
+      ],
+      "source_docs": [
+        "CORP_005"
+      ]
+    },
+    {
+      "id": "NRW-010",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Where is Arm Holdings headquartered?",
+      "expected_answers": [
+        "Cambridge"
+      ],
+      "source_docs": [
+        "CORP_003"
+      ]
+    },
+    {
+      "id": "NRW-011",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Who funded Pixar?",
+      "expected_answers": [
+        "Steve Jobs"
+      ],
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-012",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who developed Python?",
+      "expected_answers": [
+        "Guido van Rossum"
+      ],
+      "source_docs": [
+        "TECH_001"
+      ]
+    },
+    {
+      "id": "NRW-013",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who developed PyTorch?",
+      "expected_answers": [
+        "Meta Platforms"
+      ],
+      "source_docs": [
+        "TECH_002"
+      ]
+    },
+    {
+      "id": "NRW-014",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who developed CUDA?",
+      "expected_answers": [
+        "Nvidia"
+      ],
+      "source_docs": [
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-015",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who originally designed Kubernetes?",
+      "expected_answers": [
+        "Google"
+      ],
+      "source_docs": [
+        "TECH_005"
+      ]
+    },
+    {
+      "id": "NRW-016",
+      "category": "direct",
+      "domain": "technology",
+      "question": "What programming language is CUDA written in?",
+      "expected_answers": [
+        "C"
+      ],
+      "source_docs": [
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-017",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Who founded the organization that developed AlphaFold?",
+      "expected_answers": [
+        "Demis Hassabis"
+      ],
+      "source_docs": [
+        "SCI_001",
+        "SCI_002",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-018",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Which company acquired the organization that developed AlphaFold?",
+      "expected_answers": [
+        "Google"
+      ],
+      "source_docs": [
+        "SCI_001",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-019",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Where is the organization that developed AlphaFold headquartered?",
+      "expected_answers": [
+        "London"
+      ],
+      "source_docs": [
+        "SCI_001",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-020",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Which organization employs Jennifer Doudna's CRISPR-Cas9 collaborator?",
+      "expected_answers": [
+        "Max Planck Institute for Infection Biology"
+      ],
+      "source_docs": [
+        "SCI_003",
+        "SCI_004"
+      ]
+    },
+    {
+      "id": "NRW-021",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Where is the institute that employs Emmanuelle Charpentier located?",
+      "expected_answers": [
+        "Berlin"
+      ],
+      "source_docs": [
+        "SCI_004"
+      ]
+    },
+    {
+      "id": "NRW-022",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Which organizations employed the co-founder of RNARx?",
+      "expected_answers": [
+        "University of Pennsylvania",
+        "University of Szeged",
+        "BioNTech"
+      ],
+      "source_docs": [
+        "SCI_005"
+      ]
+    },
+    {
+      "id": "NRW-023",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Who founded the company that developed CUDA?",
+      "expected_answers": [
+        "Jensen Huang",
+        "Chris Malachowsky",
+        "Curtis Priem"
+      ],
+      "source_docs": [
+        "CORP_002",
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-024",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Where is the company that developed CUDA headquartered?",
+      "expected_answers": [
+        "Santa Clara, California"
+      ],
+      "source_docs": [
+        "CORP_002",
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-025",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Who funded the studio that developed RenderMan?",
+      "expected_answers": [
+        "Steve Jobs"
+      ],
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-026",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Which company acquired the studio that developed RenderMan?",
+      "expected_answers": [
+        "Walt Disney Company"
+      ],
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-027",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Who founded the biotechnology company acquired by Roche?",
+      "expected_answers": [
+        "Robert A. Swanson",
+        "Herbert Boyer"
+      ],
+      "source_docs": [
+        "CORP_005"
+      ]
+    },
+    {
+      "id": "NRW-028",
+      "category": "two_hop",
+      "domain": "technology",
+      "question": "Which container runtimes are used by the orchestration system designed by Google?",
+      "expected_answers": [
+        "containerd",
+        "CRI-O"
+      ],
+      "source_docs": [
+        "TECH_005"
+      ]
+    },
+    {
+      "id": "NRW-029",
+      "category": "two_hop",
+      "domain": "technology",
+      "question": "Which company developed the parallel computing platform used by PyTorch?",
+      "expected_answers": [
+        "Nvidia"
+      ],
+      "source_docs": [
+        "TECH_002",
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-030",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Who founded the company that developed the parallel computing platform used by PyTorch?",
+      "expected_answers": [
+        "Jensen Huang",
+        "Chris Malachowsky",
+        "Curtis Priem"
+      ],
+      "source_docs": [
+        "CORP_002",
+        "TECH_002",
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-031",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Where is the developer of the parallel computing platform used by PyTorch located?",
+      "expected_answers": [
+        "Santa Clara, California"
+      ],
+      "source_docs": [
+        "CORP_002",
+        "TECH_002",
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-032",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Which systems use the deep learning library that relies on CUDA developed by Nvidia?",
+      "expected_answers": [
+        "ChatGPT",
+        "Tesla Autopilot",
+        "Pyro",
+        "Hugging Face's Transformers"
+      ],
+      "source_docs": [
+        "TECH_002",
+        "TECH_003"
+      ]
+    },
+    {
+      "id": "NRW-033",
+      "category": "three_hop",
+      "domain": "scientific",
+      "question": "What dataset is used by the AI program whose developer was acquired by Google?",
+      "expected_answers": [
+        "Big Fantastic Database"
+      ],
+      "source_docs": [
+        "SCI_001",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-034",
+      "category": "three_hop",
+      "domain": "scientific",
+      "question": "What dataset is used by the protein prediction program developed by Demis Hassabis's company?",
+      "expected_answers": [
+        "Big Fantastic Database"
+      ],
+      "source_docs": [
+        "SCI_001",
+        "SCI_002",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-035",
+      "category": "three_hop",
+      "domain": "scientific",
+      "question": "Where is the institute located that employs Jennifer Doudna's CRISPR-Cas9 collaborator?",
+      "expected_answers": [
+        "Berlin"
+      ],
+      "source_docs": [
+        "SCI_003",
+        "SCI_004"
+      ]
+    },
+    {
+      "id": "NRW-036",
+      "category": "three_hop",
+      "domain": "corporate",
+      "question": "Which specification was originally used by the rendering software developed by the studio that Steve Jobs funded?",
+      "expected_answers": [
+        "RenderMan Interface Specification"
+      ],
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-037",
+      "category": "three_hop",
+      "domain": "corporate",
+      "question": "Which product was started by the company acquired by Roche's acquisition target Genentech?",
+      "expected_answers": [
+        "Xolair"
+      ],
+      "source_docs": [
+        "CORP_005"
+      ]
+    },
+    {
+      "id": "NRW-038",
+      "category": "three_hop",
+      "domain": "corporate",
+      "question": "Who collaborated with the co-founder of the company acquired by Google?",
+      "expected_answers": [
+        "John M. Jumper"
+      ],
+      "source_docs": [
+        "SCI_002",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-039",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Which container runtimes are used by the orchestration system originally designed by the acquirer of DeepMind?",
+      "expected_answers": [
+        "containerd",
+        "CRI-O"
+      ],
+      "source_docs": [
+        "CORP_001",
+        "TECH_005"
+      ]
+    },
+    {
+      "id": "NRW-040",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Which company did Google acquire in 2014?",
+      "expected_answers": [
+        "DeepMind"
+      ],
+      "temporal_constraint": "2014",
+      "source_docs": [
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-041",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Which company did Genentech acquire in 2006?",
+      "expected_answers": [
+        "Tanox"
+      ],
+      "temporal_constraint": "2006",
+      "source_docs": [
+        "CORP_005"
+      ]
+    },
+    {
+      "id": "NRW-042",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Who acquired Pixar in 2006?",
+      "expected_answers": [
+        "Walt Disney Company"
+      ],
+      "temporal_constraint": "2006",
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-043",
+      "category": "temporal",
+      "domain": "scientific",
+      "question": "Which organization employed Katalin Karikó from 2013 to 2022?",
+      "expected_answers": [
+        "BioNTech"
+      ],
+      "temporal_constraint": "2013-2022",
+      "source_docs": [
+        "SCI_005"
+      ]
+    },
+    {
+      "id": "NRW-044",
+      "category": "temporal",
+      "domain": "scientific",
+      "question": "Who collaborated with Jennifer Doudna in 2012?",
+      "expected_answers": [
+        "Emmanuelle Charpentier"
+      ],
+      "temporal_constraint": "2012",
+      "source_docs": [
+        "SCI_003"
+      ]
+    },
+    {
+      "id": "NRW-045",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Who founded Nvidia in 1993?",
+      "expected_answers": [
+        "Jensen Huang",
+        "Chris Malachowsky",
+        "Curtis Priem"
+      ],
+      "temporal_constraint": "1993",
+      "source_docs": [
+        "CORP_002"
+      ]
+    },
+    {
+      "id": "NRW-046",
+      "category": "verification",
+      "domain": "scientific",
+      "question": "Did DeepMind develop AlphaFold?",
+      "expected_answers": [
+        "AlphaFold"
+      ],
+      "expected_verified": true,
+      "source_docs": [
+        "SCI_001",
+        "CORP_001"
+      ]
+    },
+    {
+      "id": "NRW-047",
+      "category": "verification",
+      "domain": "corporate",
+      "question": "Did Roche acquire Genentech?",
+      "expected_answers": [
+        "Genentech"
+      ],
+      "expected_verified": true,
+      "source_docs": [
+        "CORP_005"
+      ]
+    },
+    {
+      "id": "NRW-048",
+      "category": "verification",
+      "domain": "technology",
+      "question": "Does PyTorch use CUDA?",
+      "expected_answers": [
+        "CUDA"
+      ],
+      "expected_verified": true,
+      "source_docs": [
+        "TECH_002"
+      ]
+    },
+    {
+      "id": "NRW-049",
+      "category": "verification",
+      "domain": "corporate",
+      "question": "Did Steve Jobs fund Pixar?",
+      "expected_answers": [
+        "Pixar"
+      ],
+      "expected_verified": true,
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-050",
+      "category": "verification",
+      "domain": "scientific",
+      "question": "Did the University of Pennsylvania fund Katalin Karikó?",
+      "expected_answers": [],
+      "expected_verified": false,
+      "source_docs": [
+        "SCI_005"
+      ]
+    },
+    {
+      "id": "NRW-051",
+      "category": "verification",
+      "domain": "technology",
+      "question": "Did Nvidia develop PyTorch?",
+      "expected_answers": [],
+      "expected_verified": false,
+      "source_docs": [
+        "CORP_002",
+        "TECH_002"
+      ]
+    },
+    {
+      "id": "NRW-052",
+      "category": "source_ablation",
+      "domain": "scientific",
+      "question": "Who founded Isomorphic Labs?",
+      "excluded_document_ids": [
+        "SCI_002"
+      ],
+      "expected_baseline_answers": [
+        "Demis Hassabis"
+      ],
+      "expected_answers_after_ablation": [],
+      "expected_status_after_ablation": "insufficient_evidence",
+      "source_docs": [
+        "SCI_002"
+      ]
+    },
+    {
+      "id": "NRW-053",
+      "category": "source_ablation",
+      "domain": "scientific",
+      "question": "Who collaborated with Jennifer Doudna in 2020?",
+      "excluded_document_ids": [
+        "SCI_003"
+      ],
+      "expected_baseline_answers": [
+        "Emmanuelle Charpentier"
+      ],
+      "expected_answers_after_ablation": [
+        "Emmanuelle Charpentier"
+      ],
+      "expected_status_after_ablation": "success",
+      "source_docs": [
+        "SCI_003",
+        "SCI_004"
+      ]
+    },
+    {
+      "id": "NRW-054",
+      "category": "source_ablation",
+      "domain": "corporate",
+      "question": "Who acquired Pixar?",
+      "excluded_document_ids": [
+        "CORP_004"
+      ],
+      "expected_baseline_answers": [
+        "Walt Disney Company"
+      ],
+      "expected_answers_after_ablation": [],
+      "expected_status_after_ablation": "insufficient_evidence",
+      "source_docs": [
+        "CORP_004"
+      ]
+    },
+    {
+      "id": "NRW-055",
+      "category": "source_ablation",
+      "domain": "corporate",
+      "question": "Which company acquired Genentech?",
+      "excluded_document_ids": [
+        "CORP_005"
+      ],
+      "expected_baseline_answers": [
+        "Roche"
+      ],
+      "expected_answers_after_ablation": [],
+      "expected_status_after_ablation": "insufficient_evidence",
+      "source_docs": [
+        "CORP_005"
+      ]
+    },
+    {
+      "id": "NRW-056",
+      "category": "source_ablation",
+      "domain": "technology",
+      "question": "Who developed the Linux kernel?",
+      "excluded_document_ids": [
+        "TECH_004"
+      ],
+      "expected_baseline_answers": [
+        "Linus Torvalds"
+      ],
+      "expected_answers_after_ablation": [],
+      "expected_status_after_ablation": "insufficient_evidence",
+      "source_docs": [
+        "TECH_004"
+      ]
+    },
+    {
+      "id": "NRW-057",
+      "category": "abstain_unanswerable",
+      "domain": "scientific",
+      "question": "Who founded OpenAI?",
+      "expected_answers": [],
+      "expected_abstain": true,
+      "source_docs": []
+    },
+    {
+      "id": "NRW-058",
+      "category": "abstain_unanswerable",
+      "domain": "corporate",
+      "question": "Did Nvidia acquire Arm Holdings?",
+      "expected_answers": [],
+      "expected_abstain": true,
+      "source_docs": [
+        "CORP_002",
+        "CORP_003"
+      ]
+    },
+    {
+      "id": "NRW-059",
+      "category": "abstain_unanswerable",
+      "domain": "technology",
+      "question": "Who developed TensorFlow?",
+      "expected_answers": [],
+      "expected_abstain": true,
+      "source_docs": [
+        "TECH_002"
+      ]
+    },
+    {
+      "id": "NRW-060",
+      "category": "abstain_unanswerable",
+      "domain": "scientific",
+      "question": "Who founded Moderna?",
+      "expected_answers": [],
+      "expected_abstain": true,
+      "source_docs": [
+        "SCI_005"
+      ]
+    }
+  ]
+}

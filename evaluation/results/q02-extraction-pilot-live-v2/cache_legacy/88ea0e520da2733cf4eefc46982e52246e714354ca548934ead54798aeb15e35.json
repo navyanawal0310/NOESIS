@@ -1,0 +1,27 @@
+{
+  "entities": [
+    {
+      "canonical_name": "QuantumBridge Laboratories",
+      "entity_type": "ORGANIZATION",
+      "aliases": [
+        "QuantumBridge Laboratories"
+      ]
+    },
+    {
+      "canonical_name": "TensorLattice Engine",
+      "entity_type": "TECHNOLOGY",
+      "aliases": [
+        "TensorLattice Engine"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "subject_name": "QuantumBridge Laboratories",
+      "predicate": "DEVELOPED",
+      "object_name": "TensorLattice Engine",
+      "exact_quote": "QuantumBridge Laboratories developed TensorLattice Engine in 2:023."
+    }
+  ],
+  "model": "qwen3:4b"
+}

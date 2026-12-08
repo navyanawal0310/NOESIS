@@ -4,8 +4,9 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 from backend.app.config import settings
-from backend.app.graph.base import BaseGraphRepository
+from backend.app.graph.base import BaseGraphRepository, GraphRevisions
 from backend.app.ontology.models import Claim, Document, Entity, EntityType, Evidence, Polarity
+from backend.app.ontology.predicates import is_symmetric_predicate, list_symmetric_predicates
 
 logger = logging.getLogger("noesis.graph.neo4j")
 
@@ -18,6 +19,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
         self.user = user or settings.NEO4J_USER
         self.password = password or settings.NEO4J_PASSWORD
         self._driver = None
+        self._revisions = GraphRevisions()
         self._initialize_driver()
 
     def _initialize_driver(self):
@@ -54,6 +56,9 @@ class Neo4jGraphRepository(BaseGraphRepository):
     def get_storage_mode(self) -> str:
         return "neo4j"
 
+    def get_revisions(self) -> GraphRevisions:
+        return self._revisions.model_copy()
+
     def is_healthy(self) -> bool:
         if not self._driver:
             return False
@@ -72,6 +77,14 @@ class Neo4jGraphRepository(BaseGraphRepository):
             return
         with self._driver.session() as session:
             session.run("MATCH (n) DETACH DELETE n")
+        self._revisions = GraphRevisions(
+            entity_revision=self._revisions.entity_revision + 1,
+            claim_revision=self._revisions.claim_revision + 1,
+            evidence_revision=self._revisions.evidence_revision + 1,
+            document_revision=self._revisions.document_revision + 1,
+            dependency_revision=self._revisions.dependency_revision + 1,
+            contradiction_revision=self._revisions.contradiction_revision + 1,
+        )
 
     def add_entity(self, entity: Entity) -> Entity:
         if not self._driver:
@@ -93,6 +106,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 aliases=entity.aliases,
                 description=entity.description or "",
             )
+        self._revisions.entity_revision += 1
         return entity
 
     def get_entity(self, entity_id: str) -> Optional[Entity]:
@@ -166,6 +180,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 temporal_scope=claim.temporal_scope or "",
                 confidence=claim.confidence,
             )
+        self._revisions.claim_revision += 1
         return claim
 
     def get_claim(self, claim_id: str) -> Optional[Claim]:
@@ -271,6 +286,8 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 end=evidence.char_offset_end,
                 confidence=evidence.confidence,
             )
+        self._revisions.evidence_revision += 1
+        self._revisions.dependency_revision += 1
         return evidence
 
     def get_evidence(self, evidence_id: str) -> Optional[Evidence]:
@@ -341,6 +358,8 @@ class Neo4jGraphRepository(BaseGraphRepository):
                 ingest_time=document.ingestion_timestamp,
                 raw_text=document.raw_text,
             )
+        self._revisions.document_revision += 1
+        self._revisions.dependency_revision += 1
         return document
 
     def get_document(self, document_id: str) -> Optional[Document]:
@@ -396,6 +415,7 @@ class Neo4jGraphRepository(BaseGraphRepository):
         """
         with self._driver.session() as session:
             session.run(query, c1=claim_id_1, c2=claim_id_2)
+        self._revisions.contradiction_revision += 1
 
     def get_contradictions(self) -> List[Tuple[Claim, Claim]]:
         if not self._driver:
@@ -439,67 +459,63 @@ class Neo4jGraphRepository(BaseGraphRepository):
     ) -> List[Tuple[Claim, Entity]]:
         if not self._driver:
             return []
-        results = []
-        pred_filter = "AND c.predicate = $predicate" if predicate else ""
-        params = {"entity_id": entity_id}
-        if predicate:
-            params["predicate"] = predicate.upper()
+        results: List[Tuple[Claim, Entity]] = []
+        seen_pairs: set = set()
+        pred_upper = predicate.strip().upper() if predicate else None
+        pred_is_symmetric = is_symmetric_predicate(pred_upper) if pred_upper else False
+        sym_preds = sorted(list_symmetric_predicates())
 
-        if direction in ("outgoing", "both"):
+        def _row_to_pair(cp: Dict[str, Any], ep: Dict[str, Any]) -> Tuple[Claim, Entity]:
+            claim = Claim(
+                id=cp["id"],
+                subject_id=cp["subject_id"],
+                predicate=cp["predicate"],
+                object_id=cp["object_id"],
+                polarity=Polarity(cp["polarity"]),
+                temporal_scope=cp.get("temporal_scope") or None,
+                confidence=cp.get("confidence", 1.0),
+            )
+            neighbor = Entity(
+                id=ep["id"],
+                canonical_name=ep["canonical_name"],
+                type=EntityType(ep["type"]),
+                aliases=ep.get("aliases", []),
+                description=ep.get("description", ""),
+            )
+            return claim, neighbor
+
+        pred_filter = "AND c.predicate = $predicate" if pred_upper else ""
+        params: Dict[str, Any] = {"entity_id": entity_id, "sym_preds": sym_preds}
+        if pred_upper:
+            params["predicate"] = pred_upper
+
+        if direction in ("outgoing", "both") or pred_is_symmetric:
+            sym_guard = "" if (direction in ("outgoing", "both") or pred_is_symmetric) else "AND c.predicate IN $sym_preds"
             q_out = f"""
-            MATCH (e:Entity {id: $entity_id})-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(target:Entity)
-            WHERE 1=1 {pred_filter}
+            MATCH (e:Entity {{id: $entity_id}})-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(target:Entity)
+            WHERE 1=1 {pred_filter} {sym_guard}
             RETURN c, target
             """
             with self._driver.session() as session:
                 for r in session.run(q_out, **params):
-                    cp = r["c"]
-                    tp = r["target"]
-                    claim = Claim(
-                        id=cp["id"],
-                        subject_id=cp["subject_id"],
-                        predicate=cp["predicate"],
-                        object_id=cp["object_id"],
-                        polarity=Polarity(cp["polarity"]),
-                        temporal_scope=cp.get("temporal_scope") or None,
-                        confidence=cp.get("confidence", 1.0),
-                    )
-                    target = Entity(
-                        id=tp["id"],
-                        canonical_name=tp["canonical_name"],
-                        type=EntityType(tp["type"]),
-                        aliases=tp.get("aliases", []),
-                        description=tp.get("description", ""),
-                    )
-                    results.append((claim, target))
+                    claim, target = _row_to_pair(r["c"], r["target"])
+                    if (claim.id, target.id) not in seen_pairs:
+                        seen_pairs.add((claim.id, target.id))
+                        results.append((claim, target))
 
-        if direction in ("incoming", "both"):
+        if direction in ("incoming", "both") or pred_is_symmetric or sym_preds:
+            sym_guard = "" if (direction in ("incoming", "both") or pred_is_symmetric) else "AND c.predicate IN $sym_preds"
             q_in = f"""
-            MATCH (source:Entity)-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(e:Entity {id: $entity_id})
-            WHERE 1=1 {pred_filter}
+            MATCH (source:Entity)-[:SUBJECT_OF]->(c:Claim)-[:OBJECT]->(e:Entity {{id: $entity_id}})
+            WHERE 1=1 {pred_filter} {sym_guard}
             RETURN c, source
             """
             with self._driver.session() as session:
                 for r in session.run(q_in, **params):
-                    cp = r["c"]
-                    sp = r["source"]
-                    claim = Claim(
-                        id=cp["id"],
-                        subject_id=cp["subject_id"],
-                        predicate=cp["predicate"],
-                        object_id=cp["object_id"],
-                        polarity=Polarity(cp["polarity"]),
-                        temporal_scope=cp.get("temporal_scope") or None,
-                        confidence=cp.get("confidence", 1.0),
-                    )
-                    source = Entity(
-                        id=sp["id"],
-                        canonical_name=sp["canonical_name"],
-                        type=EntityType(sp["type"]),
-                        aliases=sp.get("aliases", []),
-                        description=sp.get("description", ""),
-                    )
-                    results.append((claim, source))
+                    claim, source = _row_to_pair(r["c"], r["source"])
+                    if (claim.id, source.id) not in seen_pairs:
+                        seen_pairs.add((claim.id, source.id))
+                        results.append((claim, source))
 
         return results
 

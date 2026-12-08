@@ -1,0 +1,38 @@
+{
+  "document": {
+    "id": "TECH_002",
+    "title": "PyTorch",
+    "source_type": "txt",
+    "publication_date": "2026-11-29T04:17:00Z",
+    "source_uri": "https://en.wikipedia.org/wiki/PyTorch",
+    "content_hash": "dcd88763b54298a926988e5703f835c14f05cb2e9ccabe1f5fcb821b8ee3b5a8",
+    "ingestion_timestamp": "2026-12-01T20:41:49.044309+00:00",
+    "raw_text": "PyTorch is an open-source deep learning library, originally developed by Meta Platforms and currently developed with support from the Linux Foundation. The successor to Torch, PyTorch provides a high-level API that builds upon optimised, low-level implementations of deep learning algorithms and architectures, such as the Transformer, or SGD. Notably, this API simplifies model training and inference to a few lines of code. PyTorch allows for automatic parallelization of training and, internally, implements CUDA bindings that speed training further by leveraging GPU resources.\nPyTorch utilises the tensor as a fundamental data type, similarly to NumPy. Training is facilitated by a reversed automatic differentiation system, Autograd, that constructs a directed acyclic graph of the operations (and their arguments) executed by a model during its forward pass. With a loss, backpropagation is then undertaken.\nAs of 2025, PyTorch remains one of the most popular deep learning libraries, alongside others such as TensorFlow and Keras. It can be installed using Anaconda package managers. A number of commercial deep learning systems are built on top of PyTorch, including ChatGPT, Tesla Autopilot, Uber's Pyro, and Hugging Face's Transformers.",
+    "metadata": {
+      "domain": "technology"
+    }
+  },
+  "entities": [],
+  "claims": [],
+  "evidence": [],
+  "ingestion_summary": {
+    "document_id": "TECH_002",
+    "status": "failed",
+    "error_type": "LLMInferenceError",
+    "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048.",
+    "entities_created": 0,
+    "claims_created": 0,
+    "claims_rejected": 0,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "telemetry_model_calls": 1,
+    "telemetry_failed_model_calls": 1,
+    "telemetry_retry_calls": 0,
+    "telemetry_prompt_tokens": 794,
+    "telemetry_completion_tokens": 1024
+  },
+  "elapsed_ms": 74431.23,
+  "ingestion_status": "failed",
+  "error_type": "LLMInferenceError",
+  "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048."
+}

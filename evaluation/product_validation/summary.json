@@ -1,0 +1,393 @@
+{
+  "status": "completed",
+  "kind": "automated_simulated_user_journeys",
+  "disclaimer": "Represents automated Playwright persona scenario executions against live UI and backend, not genuine human participant studies or satisfaction surveys.",
+  "methodology": "Reusable Playwright user-journey definitions test end-to-end workflows for Students, Researchers, Business Analysts, Journalists, Technology Analysts, and First-Time Users, recording actual pass/fail, duration, observed DOM outcomes, and visual screenshot evidence.",
+  "executed_at": "2026-12-08T17:39:55.312520+00:00",
+  "target_journeys": 50,
+  "executed_journeys": 38,
+  "passed_journeys": 38,
+  "failed_journeys": 0,
+  "scenarios": [
+    {
+      "scenario_id": "PV-01",
+      "persona": "First-Time User",
+      "task_objective": "Orient on Home workspace and observe repository summary",
+      "expected_outcome": "Home dashboard displays workspace context and navigation actions cleanly.",
+      "observed_outcome": "Home workspace rendered with active workspace telemetry and quick entry points.",
+      "duration_ms": 1895.89,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv01_first_time_home.png"
+    },
+    {
+      "scenario_id": "PV-02",
+      "persona": "Student",
+      "task_objective": "Inspect proactively surfaced Knowledge Discoveries",
+      "expected_outcome": "Discoveries workspace displays categorized structural findings without running a manual query.",
+      "observed_outcome": "Discoveries feed loaded deterministic surfaced insights and community overview.",
+      "duration_ms": 1974.83,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv02_student_discoveries.png"
+    },
+    {
+      "scenario_id": "PV-03",
+      "persona": "Researcher",
+      "task_objective": "Explore Knowledge Atlas with Evidence Coverage Lens",
+      "expected_outcome": "Canvas renders entities with multi-source/single-source/conflict/insufficient indicators.",
+      "observed_outcome": "Knowledge Atlas switched to Coverage lens displaying evidence availability legend.",
+      "duration_ms": 3511.39,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv03_researcher_coverage_lens.png"
+    },
+    {
+      "scenario_id": "PV-04",
+      "persona": "Journalist",
+      "task_objective": "Isolate conflicting claims in Atlas with left filter panel",
+      "expected_outcome": "Conflicts lens highlights disputed claims and filter drawer shows explicit epistemic boundary.",
+      "observed_outcome": "Conflicts lens active and left filter drawer clearly distinguishes visual filters from counterfactual removal.",
+      "duration_ms": 838.04,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv04_journalist_conflicts_filters.png"
+    },
+    {
+      "scenario_id": "PV-05",
+      "persona": "Technology Analyst",
+      "task_objective": "Run Evidence Path Finder between two entities",
+      "expected_outcome": "Atlas queries /api/v1/atlas/paths and renders supported or exploratory path hops.",
+      "observed_outcome": "Path Finder executed between selected corpus entities displaying evidence-gated path cards.",
+      "duration_ms": 1573.52,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv05_tech_analyst_path_finder.png"
+    },
+    {
+      "scenario_id": "PV-06",
+      "persona": "Business Analyst",
+      "task_objective": "Compare two entities in Knowledge Atlas Compare mode",
+      "expected_outcome": "Displays shared relationships, distinct sources, SVG neighbourhood preview, and caveat.",
+      "observed_outcome": "Entity comparison rendered dual coverage metrics, shared neighbourhood preview, and non-superiority caveat.",
+      "duration_ms": 1769.24,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv06_business_compare_entities.png"
+    },
+    {
+      "scenario_id": "PV-07",
+      "persona": "Researcher",
+      "task_objective": "Inspect corpus-wide Relationship Matrix",
+      "expected_outcome": "Matrix distinguishes supported/conflicting links from unindexed blank cells cleanly.",
+      "observed_outcome": "Relationship Matrix loaded entity-by-entity grid distinguishing supported links and blank unindexed pairs.",
+      "duration_ms": 924.62,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv07_researcher_matrix.png"
+    },
+    {
+      "scenario_id": "PV-08",
+      "persona": "Technology Analyst",
+      "task_objective": "Inspect Knowledge Communities and bridge nodes in Atlas",
+      "expected_outcome": "Communities inspector lists clusters, member counts, and focus actions.",
+      "observed_outcome": "Communities view listed structural clusters with member entities and cluster focus action.",
+      "duration_ms": 857.55,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv08_analyst_communities.png"
+    },
+    {
+      "scenario_id": "PV-09",
+      "persona": "Researcher",
+      "task_objective": "Save and verify persistent Atlas view bookmark",
+      "expected_outcome": "Bookmark stores mode, lens, filters, and graph revision in workspace-scoped storage.",
+      "observed_outcome": "Created and listed Atlas bookmark 'PV Verification Bookmark' with workspace revision metadata.",
+      "duration_ms": 839.07,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv09_researcher_bookmarks.png"
+    },
+    {
+      "scenario_id": "PV-10",
+      "persona": "Journalist",
+      "task_objective": "Navigate dedicated Timeline workspace and check Knowledge Evolution",
+      "expected_outcome": "Timeline distinguishes explicit claim dates, publication dates, undated claims, and revision snapshots.",
+      "observed_outcome": "Intelligence Timeline separated dated events from undated claims and displayed Knowledge Evolution view.",
+      "duration_ms": 2531.64,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv10_journalist_timeline_evolution.png"
+    },
+    {
+      "scenario_id": "PV-11",
+      "persona": "Student",
+      "task_objective": "Open Investigation workspace for grounded question answering",
+      "expected_outcome": "Investigation thread composer, suggestions, and evidence drawer affordances are accessible.",
+      "observed_outcome": "Investigation workspace loaded conversation composer and reasoning thread controls.",
+      "duration_ms": 2025.22,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv11_student_investigation.png"
+    },
+    {
+      "scenario_id": "PV-12",
+      "persona": "First-Time User",
+      "task_objective": "Inspect System Intelligence Validation Center",
+      "expected_outcome": "Displays automated product validation status cleanly separated from pending human protocol.",
+      "observed_outcome": "Validation Center clearly separates automated Playwright journeys from pending NIC-50 human protocol.",
+      "duration_ms": 1670.68,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/pv12_validation_center.png"
+    },
+    {
+      "scenario_id": "P05-U01",
+      "persona": "First-Time User",
+      "task_objective": "Challenge an existing finding or investigation inside Stress Lab",
+      "expected_outcome": "Navigates cleanly into Stress Lab with active baseline conclusion and original reasoning graph.",
+      "observed_outcome": "Loaded investigation handoff in Stress Lab with preserved question, graphs, and source controls.",
+      "duration_ms": 3817.71,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u01_challenge_handoff.png"
+    },
+    {
+      "scenario_id": "P05-U02",
+      "persona": "Researcher",
+      "task_objective": "Remove a critical supporting document and observe counterfactual recomputation",
+      "expected_outcome": "Excludes source, updates Modified Reasoning Graph, and classifies conclusion outcome accurately.",
+      "observed_outcome": "Excluded primary supporting source and recomputed modified conclusion state from engine.",
+      "duration_ms": 3278.19,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u02_remove_critical_doc.png"
+    },
+    {
+      "scenario_id": "P05-U03",
+      "persona": "Business Analyst",
+      "task_objective": "Compare original and modified conclusions visually across graph modes",
+      "expected_outcome": "Transitions cleanly between Overlay Diff and Side-by-Side Original vs Modified canvases.",
+      "observed_outcome": "Verified both Overlay Diff graph and Side-by-Side Original vs Modified reasoning graphs.",
+      "duration_ms": 990.25,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u03_compare_before_after.png"
+    },
+    {
+      "scenario_id": "P05-U04",
+      "persona": "Journalist",
+      "task_objective": "Inspect competing quotations, conflict graph, and timeline in Conflict Radar",
+      "expected_outcome": "Displays Thesis vs Antithesis quotations, textual differences, entity-evidence graph, and strict date categories.",
+      "observed_outcome": "Inspected competing Claim A/B quotations, textual diff highlights, Conflict Graph, and dated Conflict Timeline.",
+      "duration_ms": 3031.51,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u04_conflict_briefing.png"
+    },
+    {
+      "scenario_id": "P05-U05",
+      "persona": "Business Analyst",
+      "task_objective": "Exclude conflicting source or dependency scope inside Conflict Radar counterfactual test",
+      "expected_outcome": "Recomputes conflict status transparently and clarifies absence of opposition does not prove truth.",
+      "observed_outcome": "Tested counterfactual source removal inside Conflict Radar with live conflict recomputation and epistemic caveat.",
+      "duration_ms": 1262.73,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u05_conflict_counterfactual.png"
+    },
+    {
+      "scenario_id": "P05-U06",
+      "persona": "Student",
+      "task_objective": "Restore excluded sources in Stress Lab and confirm baseline restoration",
+      "expected_outcome": "Restores full evidence subset non-destructively and returns conclusion to supported baseline.",
+      "observed_outcome": "Restored excluded sources and verified baseline conclusion and path count returned intact.",
+      "duration_ms": 3487.11,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u06_restore_sources.png"
+    },
+    {
+      "scenario_id": "P05-U07",
+      "persona": "Technology Analyst",
+      "task_objective": "Create and compare multiple counterfactual experiment scenarios",
+      "expected_outcome": "Displays comparative table of conclusions, excluded scopes, surviving paths, and affected claims.",
+      "observed_outcome": "Saved two what-if scenarios and compared outcomes, surviving paths, and conflicts side by side.",
+      "duration_ms": 1987.61,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u07_scenario_comparison.png"
+    },
+    {
+      "scenario_id": "P05-U08",
+      "persona": "Researcher",
+      "task_objective": "Persist experiment to workspace history and export structured Markdown report",
+      "expected_outcome": "Persists experiment configuration locally and downloads Markdown report cleanly.",
+      "observed_outcome": "Saved experiment locally to History and exported Markdown report 'noesis-stress-report-1796751535638.md'.",
+      "duration_ms": 292.5,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p05_u08_experiment_export.png"
+    },
+    {
+      "scenario_id": "P06-U01",
+      "persona": "Researcher",
+      "task_objective": "Create an investigation board using organizational template",
+      "expected_outcome": "Creates new persisted Canvas board containing template group containers without fabricated findings.",
+      "observed_outcome": "Created independent investigation board 'P06 Research Board' from Corporate Analysis template.",
+      "duration_ms": 1208.76,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u01_create_board.png"
+    },
+    {
+      "scenario_id": "P06-U02",
+      "persona": "Business Analyst",
+      "task_objective": "Add indexed entities and supporting evidence quotations to Canvas board",
+      "expected_outcome": "Adds deduplicated backend-linked ENTITY and EVIDENCE cards to the active board.",
+      "observed_outcome": "Added indexed ENTITY and EVIDENCE nodes onto Canvas board (3 total nodes rendered).",
+      "duration_ms": 1513.84,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u02_add_entities_evidence.png"
+    },
+    {
+      "scenario_id": "P06-U03",
+      "persona": "Student",
+      "task_objective": "Formulate and evaluate a structured hypothesis against indexed knowledge",
+      "expected_outcome": "Executes deterministic evidence gathering and separates workflow state from machine evidence status.",
+      "observed_outcome": "Formulated structured hypothesis and gathered supporting quotations & dependency summary from backend.",
+      "duration_ms": 1943.54,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u03_hypothesis_evaluate.png"
+    },
+    {
+      "scenario_id": "P06-U04",
+      "persona": "Journalist",
+      "task_objective": "Organize supporting and opposing quotations on the Evidence Board",
+      "expected_outcome": "Categorizes quotations into Supporting/Opposing/Contextual buckets with local analyst notes.",
+      "observed_outcome": "Organized gathered quotations across Evidence Board categories while preserving backend classifications.",
+      "duration_ms": 1134.2,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u04_evidence_board.png"
+    },
+    {
+      "scenario_id": "P06-U05",
+      "persona": "Analyst",
+      "task_objective": "Save an investigation finding and browse it in Saved Findings Library",
+      "expected_outcome": "Aggregates saved finding in Saved Library with search, tags, and Open Module reopening.",
+      "observed_outcome": "Saved investigation answer and reopened it inside the unified Saved Findings Library.",
+      "duration_ms": 2722.9,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u05_saved_findings_library.png"
+    },
+    {
+      "scenario_id": "P06-U06",
+      "persona": "Knowledge Manager",
+      "task_objective": "Create an investigation collection and organize related saved findings",
+      "expected_outcome": "Creates persisted collection and links saved items without deleting underlying originals.",
+      "observed_outcome": "Created collection 'Core AI Research Collection', linked saved item, and generated briefing preview.",
+      "duration_ms": 1943.47,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u06_collections.png"
+    },
+    {
+      "scenario_id": "P06-U07",
+      "persona": "Researcher",
+      "task_objective": "Convert a P-03 knowledge gap discovery into an actionable Research Task",
+      "expected_outcome": "Creates a Research Task preserving discovery_id and displaying it in Research Task Manager.",
+      "observed_outcome": "Converted indexed P-03 knowledge gap into Research Task preserving discovery_id.",
+      "duration_ms": 2872.99,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u07_gap_to_task.png"
+    },
+    {
+      "scenario_id": "P06-U08",
+      "persona": "Technical User",
+      "task_objective": "Export an investigation board as JSON and reimport it with validation",
+      "expected_outcome": "Downloads valid schema_version=1 JSON and imports verified copy without modifying backend KG.",
+      "observed_outcome": "Exported board JSON 'board_1796751536483_r7bh9.json', validated schema/refs via backend, and reimported cleanly.",
+      "duration_ms": 2774.9,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p06_u08_export_reimport.png"
+    },
+    {
+      "scenario_id": "P07-U01",
+      "persona": "Researcher",
+      "task_objective": "Create a clean personal workspace completely isolated from synthetic demo data",
+      "expected_outcome": "Brand-new workspace opens empty with zero synthetic documents or leaked demo records.",
+      "observed_outcome": "Created clean isolated workspace 'Clean P07 Workspace 1796751554' with zero synthetic fixtures.",
+      "duration_ms": 3798.71,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u01_clean_workspace.png"
+    },
+    {
+      "scenario_id": "P07-U02",
+      "persona": "Document Analyst",
+      "task_objective": "Upload document, block exact duplicate, and create new version cleanly",
+      "expected_outcome": "Duplicate rejected with 409; updated upload increments version_number to 2 in SQLite.",
+      "observed_outcome": "Uploaded v1, rejected duplicate (409), and tracked v2 revision for p07_memo.txt in 'ws-clean-p07-workspace-1796-5a7a5e'.",
+      "duration_ms": 1668.69,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u02_versioned_upload.png"
+    },
+    {
+      "scenario_id": "P07-U03",
+      "persona": "Investigator",
+      "task_objective": "Verify durable SQLite persistence survives page reload with cleared browser storage",
+      "expected_outcome": "Canvas board created in isolated workspace reloads cleanly from SQLite backend.",
+      "observed_outcome": "Persisted 'SQLite Persistent Board 1796751559' (Saved) and recovered directly from SQLite after clearing localStorage.",
+      "duration_ms": 4894.55,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u03_durable_reload.png"
+    },
+    {
+      "scenario_id": "P07-U04",
+      "persona": "Multi-Project Analyst",
+      "task_objective": "Switch between custom and demo workspaces via header switcher with strict isolation",
+      "expected_outcome": "Synthetic Demo retains DOC_001 without leaking user workspace uploads or boards.",
+      "observed_outcome": "Switched via header switcher to demo-synthetic; synthetic docs intact and user memo isolated.",
+      "duration_ms": 2801.17,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u04_workspace_switcher.png"
+    },
+    {
+      "scenario_id": "P07-U05",
+      "persona": "Upgrading Analyst",
+      "task_objective": "Preview and migrate legacy browser localStorage data safely via Migration Wizard",
+      "expected_outcome": "Dry-run preview reports candidate counts and migrates cleanly while keeping backup option.",
+      "observed_outcome": "Previewed legacy localStorage records and idempotently migrated into durable SQLite storage.",
+      "duration_ms": 3554.14,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u05_browser_migration.png"
+    },
+    {
+      "scenario_id": "P07-U06",
+      "persona": "Researcher",
+      "task_objective": "Create immutable workspace snapshot and restore cleanly into a separate workspace",
+      "expected_outcome": "Snapshot created and restored into a brand-new workspace without overwriting live data.",
+      "observed_outcome": "Created snapshot 'Before Ablation 1796751571' and restored non-destructively into a separate workspace.",
+      "duration_ms": 2729.21,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u06_snapshots.png"
+    },
+    {
+      "scenario_id": "P07-U07",
+      "persona": "Collaborating Analyst",
+      "task_objective": "Export portable .noesis workspace package and import into an isolated workspace",
+      "expected_outcome": "Verified .noesis ZIP downloads and imports cleanly without colliding IDs.",
+      "observed_outcome": "Exported 'synthetic-research-demo--snapshot.noesis' (67293 bytes) and reimported into a new workspace.",
+      "duration_ms": 3088.02,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u07_noesis_portability.png"
+    },
+    {
+      "scenario_id": "P07-U08",
+      "persona": "System Administrator",
+      "task_objective": "Create consistent full database backup ZIP and inspect real SQLite storage telemetry",
+      "expected_outcome": "Online SQLite backup downloads cleanly and telemetry reports schema version, DB/WAL sizes, and checksums.",
+      "observed_outcome": "Downloaded verified SQLite backup 'noesis_backup_2026-12-08.zip' (303369 bytes) and confirmed telemetry.",
+      "duration_ms": 1736.64,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/p07_u08_backup_telemetry.png"
+    },
+    {
+      "scenario_id": "R01-U01",
+      "persona": "Intelligence Analyst",
+      "task_objective": "Compile verifiable Intelligence Report and export Markdown and JSON briefings",
+      "expected_outcome": "Reports destination compiles actual findings, evidence quotations, limitations, and downloads MD/JSON.",
+      "observed_outcome": "Generated verified report briefing and exported 'intelligence-briefing-synthetic-research-demo-sn.md' + 'intelligence-briefing-synthetic-research-demo-sn.json'.",
+      "duration_ms": 1946.26,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/r01_u01_reports_briefing.png"
+    },
+    {
+      "scenario_id": "R01-U02",
+      "persona": "Exhibition Visitor",
+      "task_objective": "Complete full 7-step Guided Expo Demo from Home through Stress Lab to Reports",
+      "expected_outcome": "Walks smoothly through all 7 live backend steps on isolated demo-synthetic workspace and exits cleanly.",
+      "observed_outcome": "Completed full 7-step Guided Demo walkthrough end-to-end across Discoveries, Investigation, Source Vault, Atlas, Stress Lab, and Reports.",
+      "duration_ms": 12773.78,
+      "passed": true,
+      "screenshot_path": "evaluation/product_validation/screenshots/r01_u02_guided_demo_walkthrough.png"
+    }
+  ]
+}

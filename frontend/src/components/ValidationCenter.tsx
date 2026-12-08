@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AutomatedValidationPanel } from './AutomatedValidationPanel';
 import {
   UserCheck,
   Clock,
@@ -148,6 +149,8 @@ export const ValidationCenter: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
+      <AutomatedValidationPanel />
+
       {/* Header Banner */}
       <div className="bg-graphite-900 border border-graphite-800 rounded-xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>

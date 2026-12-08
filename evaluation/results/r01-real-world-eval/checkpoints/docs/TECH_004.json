@@ -1,0 +1,38 @@
+{
+  "document": {
+    "id": "TECH_004",
+    "title": "Linux kernel",
+    "source_type": "txt",
+    "publication_date": "2026-12-01T12:34:51Z",
+    "source_uri": "https://en.wikipedia.org/wiki/Linux_kernel",
+    "content_hash": "7d2892ae49617b743fa54bdba907d39b13143b39655a17bd2a02076112f48de0",
+    "ingestion_timestamp": "2026-12-01T21:07:23.413810+00:00",
+    "raw_text": "The Linux kernel is a free and open-source Unix-like kernel that is used in many computer systems worldwide. The kernel was created by Linus Torvalds in 1991 and was soon adopted as the kernel for the GNU operating system (OS), which was created to be a free replacement for Unix. Since the late 1990s, it has been included in many operating system distributions, many of which are called Linux. One such Linux kernel operating system is Android, which is used in many mobile and embedded devices.\nMost of the kernel code is written in C as supported by the GNU Compiler Collection (GCC), which has extensions beyond standard C. The code also contains assembly code for architecture-specific logic such as optimizing memory use and task execution. The kernel has a modular design such that modules can be integrated as software components – including dynamically loaded. The kernel is monolithic in an architectural sense since the entire OS kernel runs in kernel space.\nLinux is provided under the GNU General Public License version 2, although it contains files under other compatible licenses.",
+    "metadata": {
+      "domain": "technology"
+    }
+  },
+  "entities": [],
+  "claims": [],
+  "evidence": [],
+  "ingestion_summary": {
+    "document_id": "TECH_004",
+    "status": "failed",
+    "error_type": "LLMInferenceError",
+    "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048.",
+    "entities_created": 0,
+    "claims_created": 0,
+    "claims_rejected": 0,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "telemetry_model_calls": 1,
+    "telemetry_failed_model_calls": 1,
+    "telemetry_retry_calls": 0,
+    "telemetry_prompt_tokens": 758,
+    "telemetry_completion_tokens": 1024
+  },
+  "elapsed_ms": 78087.02,
+  "ingestion_status": "failed",
+  "error_type": "LLMInferenceError",
+  "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048."
+}

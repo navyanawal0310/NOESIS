@@ -1,0 +1,19 @@
+{
+  "entities": [
+    {
+      "canonical_name": "QuantumBridge Labs",
+      "entity_type": "ORGANIZATION",
+      "aliases": []
+    }
+  ],
+  "claims": [
+    {
+      "subject_name": "QuantumBridge Labs",
+      "predicate": "FOUNDED",
+      "object_name": "2022",
+      "exact_quote": "QuantumBridge Labs did not develop Atlas Protocol in 2:22",
+      "temporal_scope": "2022"
+    }
+  ],
+  "model": "qwen3:4b"
+}

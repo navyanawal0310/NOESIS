@@ -1,0 +1,37 @@
+{
+  "entities": [
+    {
+      "canonical_name": "Dr. Clara Lindqvist",
+      "entity_type": "PERSON"
+    },
+    {
+      "canonical_name": "Borealis Photonics",
+      "entity_type": "ORGANIZATION"
+    },
+    {
+      "canonical_name": "CryoWave Interferometer",
+      "entity_type": "TECHNOLOGY"
+    }
+  ],
+  "claims": [
+    {
+      "subject_name": "Dr. Clara Lindqvist",
+      "predicate": "FOUNDED",
+      "object_name": "Borealis Photonics",
+      "exact_quote": "Dr. Clara Lindqvist founded Borealis Photonics in 2021.",
+      "polarity": "affirmed",
+      "modality": "certain",
+      "temporal_scope": "2021"
+    },
+    {
+      "subject_name": "Borealis Photonics",
+      "predicate": "DEVELOPED",
+      "object_name": "CryoWave Interferometer",
+      "exact_quote": "Borealis Photonics developed the CryoWave Interferometer.",
+      "polarity": "affirmed",
+      "modality": "certain"
+    }
+  ],
+  "unsupported_claims": [],
+  "model": "qwen3:4b"
+}

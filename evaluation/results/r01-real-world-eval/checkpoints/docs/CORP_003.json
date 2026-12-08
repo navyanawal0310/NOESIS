@@ -1,0 +1,38 @@
+{
+  "document": {
+    "id": "CORP_003",
+    "title": "Arm Holdings",
+    "source_type": "txt",
+    "publication_date": "2026-11-30T20:25:28Z",
+    "source_uri": "https://en.wikipedia.org/wiki/Arm_Holdings",
+    "content_hash": "92bac439648545c53fd6ee119a93103292f3a4d4464381ddf84fd4e8ce279eaa",
+    "ingestion_timestamp": "2026-12-01T20:37:10.558897+00:00",
+    "raw_text": "Arm Holdings plc is a British semiconductor and software design company headquartered in Cambridge, whose primary business is the design of central processing unit (CPU) cores that implement the ARM architecture family of instruction sets. It also designs other chips, provides software development tools under the DS-5, RealView and Keil brands, and provides systems and platforms, system-on-chip (SoC) infrastructure and software. As a holding company, it also holds shares of other companies. Since 2016, it has been majority owned by Japanese conglomerate SoftBank Group.\n\"ARM\" was originally an acronym for Acorn RISC Machine and later for Advanced RISC Machines. While ARM CPUs first appeared in the Acorn Archimedes, a desktop computer, today's systems include mostly embedded systems, including ARM CPUs used in virtually all modern smartphones, up to used in the fastest supercomputer. Processors based on designs licensed from Arm, or designed by licensees of one of the ARM instruction set architectures, are used in all classes of computing devices. Arm has two lines of graphics processing units (GPUs), Mali, and the newer Immortalis (which includes hardware-based ray-tracing).\nArm's main CPU competitors in servers include IBM, Intel and AMD. Intel competed with ARM-based chips in mobile devices but Arm no longer has any competition in that space (although vendors of actual ARM-based chips compete within that arena). Arm's main GPU competitors include mobile GPUs from technology companies Imagination Technologies (PowerVR), Qualcomm (Adreno), and increasingly Nvidia, AMD, Samsung and Intel. While competing in GPUs, Qualcomm, Samsung and Nvidia all have combined their GPUs with Arm-licensed CPUs.",
+    "metadata": {
+      "domain": "corporate"
+    }
+  },
+  "entities": [],
+  "claims": [],
+  "evidence": [],
+  "ingestion_summary": {
+    "document_id": "CORP_003",
+    "status": "failed",
+    "error_type": "LLMInferenceError",
+    "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048.",
+    "entities_created": 0,
+    "claims_created": 0,
+    "claims_rejected": 0,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "telemetry_model_calls": 1,
+    "telemetry_failed_model_calls": 1,
+    "telemetry_retry_calls": 0,
+    "telemetry_prompt_tokens": 882,
+    "telemetry_completion_tokens": 1024
+  },
+  "elapsed_ms": 72324.58,
+  "ingestion_status": "failed",
+  "error_type": "LLMInferenceError",
+  "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048."
+}

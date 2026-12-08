@@ -6,19 +6,37 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.deps import (
+    get_analyst_workspace_service,
     get_answer_generator,
+    get_atlas_service,
+    get_discovery_engine,
     get_extractor,
     get_gap_detector,
     get_llm,
     get_query_planner,
     get_reasoning_engine,
     get_repository,
+    get_stress_conflict_service,
+    get_workspace_manager_dep,
 )
+from backend.app.atlas.models import (
+    AtlasPathResponse,
+    EntityComparisonResponse,
+    EntityProfileResponse,
+    EvidenceCoverageResponse,
+    EvolutionResponse,
+    MatrixResponse,
+    TimelineResponse,
+)
+from backend.app.atlas.service import AtlasAnalyticsService
 from backend.app.config import settings
+from backend.app.discovery.engine import DeterministicDiscoveryEngine
+from backend.app.discovery.models import DiscoveriesResponse, DiscoveryType
+from backend.app.evidence.contradictions import evaluate_claim_pair_conflict
 from backend.app.extraction.pipeline import EvidenceConstrainedExtractor
 from backend.app.graph.base import BaseGraphRepository
 from backend.app.ingestion.chunking import DocumentChunker
@@ -38,6 +56,12 @@ from backend.app.llm.base import BaseLLMProvider, LLMInferenceError, LLMUnavaila
 from backend.app.ontology.models import Claim, Document, Entity, Evidence
 from backend.app.reasoning.ablation import evaluate_evidence_ablation
 from backend.app.reasoning.answer_generator import GroundedAnswer, GroundedAnswerGenerator
+from backend.app.reasoning.conversation import (
+    ConversationContextInput,
+    apply_conversation_constraints_to_plan,
+    resolve_conversational_question,
+    serialize_reasoning_details,
+)
 from backend.app.reasoning.engine import BoundedReasoningEngine
 from backend.app.reasoning.gap_detector import KnowledgeGapDetector
 from backend.app.reasoning.models import ReasoningResult, StructuredQueryPlan
@@ -47,6 +71,40 @@ from backend.app.reasoning.nl_planner import (
     NLQueryPlanner,
     QueryPlanningError,
 )
+from backend.app.reasoning.stress_service import (
+    ConflictCounterfactualRequest,
+    StressConflictAnalyticsService,
+    StressExperimentRequest,
+)
+from backend.app.storage import portability
+from backend.app.storage.models import (
+    CURRENT_DB_SCHEMA_VERSION,
+    AnalystRecordEnvelope,
+    AnalystRecordUpsert,
+    BrowserMigrationRequest,
+    BrowserMigrationResponse,
+    PersistentThreadPayload,
+    SnapshotCreateRequest,
+    SnapshotMetadata,
+    SnapshotRestoreRequest,
+    StorageStatusResponse,
+    WorkspaceCreateRequest,
+    WorkspaceDuplicateRequest,
+    WorkspaceMetadata,
+    WorkspaceUpdateRequest,
+)
+from backend.app.storage.workspace_manager import (
+    VersionConflictError,
+    WorkspaceManager,
+    WorkspaceNotFoundError,
+)
+from backend.app.telemetry.metrics import telemetry_scope
+from backend.app.workspace.models import (
+    CanvasImportValidationResponse,
+    HypothesisEvaluateRequest,
+    HypothesisEvaluationResponse,
+)
+from backend.app.workspace.service import AnalystWorkspaceService
 
 router = APIRouter(prefix="/api/v1", tags=["NOESIS API v1"])
 
@@ -60,11 +118,22 @@ class HealthResponse(BaseModel):
     total_entities: int
     total_claims: int
     total_documents: int
+    total_evidence: int = 0
+    total_contradictions: int = 0
+    graph_revision: str = ""
+    is_seeded_demo: bool = False
+    workspace_id: str = ""
+    workspace_name: str = ""
+    is_demo: bool = False
+    schema_version: int = CURRENT_DB_SCHEMA_VERSION
 
 
 class CounterfactualRequest(BaseModel):
     query_plan: StructuredQueryPlan
     target_entity_id: str
+    compute_minimal_sets: bool = True
+    max_single_tests: int = Field(default=100, ge=1, le=500)
+    max_group_tests: int = Field(default=100, ge=1, le=500)
 
 
 class NaturalQueryRequest(BaseModel):
@@ -74,6 +143,14 @@ class NaturalQueryRequest(BaseModel):
         default=False,
         description="Whether to use local LLM to summarize verified results into prose",
     )
+    context: Optional[ConversationContextInput] = Field(
+        default=None,
+        description="Optional conversational thread context and active constraints for follow-up resolution",
+    )
+    allow_deterministic_when_offline: bool = Field(
+        default=False,
+        description="Allow deterministic/cached compilation when Ollama is offline before requiring LLM fallback",
+    )
 
 
 # 1. GET /api/v1/health
@@ -81,6 +158,22 @@ class NaturalQueryRequest(BaseModel):
 def get_health(repo: BaseGraphRepository = Depends(get_repository)):
     """Returns application health, version, and the active graph storage mode."""
     stats = repo.get_full_graph().get("stats", {})
+    docs = repo.list_documents()
+    is_seeded_demo = bool(docs) and all(
+        d.source_type == "synthetic" or bool(d.metadata.get("benchmark"))
+        for d in docs
+    )
+    ws_id = getattr(repo, "workspace_id", "") or ""
+    ws_name = ""
+    is_demo = is_seeded_demo
+    if ws_id and repo.get_storage_mode() == "sqlite":
+        try:
+            ws_meta = get_workspace_manager_dep().get_workspace(ws_id)
+            if ws_meta is not None:
+                ws_name = ws_meta.name
+                is_demo = ws_meta.is_demo
+        except Exception:
+            pass
     return HealthResponse(
         status="healthy",
         app_name=settings.APP_NAME,
@@ -90,6 +183,14 @@ def get_health(repo: BaseGraphRepository = Depends(get_repository)):
         total_entities=stats.get("entities", 0),
         total_claims=stats.get("claims", 0),
         total_documents=stats.get("documents", 0),
+        total_evidence=stats.get("evidence", 0),
+        total_contradictions=stats.get("contradictions", 0),
+        graph_revision=repo.get_revisions().global_revision,
+        is_seeded_demo=is_seeded_demo,
+        workspace_id=ws_id,
+        workspace_name=ws_name,
+        is_demo=is_demo,
+        schema_version=CURRENT_DB_SCHEMA_VERSION,
     )
 
 
@@ -150,14 +251,30 @@ async def upload_document(
             detail="Document contains no extractable text.",
         )
 
-    # Duplicate content check via SHA-256
-    existing_docs = repo.list_documents()
-    for d in existing_docs:
-        if d.content_hash == parsed.content_hash:
+    # Duplicate content check via SHA-256 and version lineage detection
+    version_number = 1
+    parent_document_id: Optional[str] = None
+    if hasattr(repo, "check_document_ingest_status"):
+        v_check = repo.check_document_ingest_status(parsed.filename, parsed.content_hash)
+        if v_check["status"] == "duplicate":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"Duplicate document detected. Content matches existing document '{d.id}' ({d.title}).",
+                detail=(
+                    f"Duplicate document detected. Content matches existing document "
+                    f"'{v_check['existing_document_id']}' ({v_check['existing_title']}, v{v_check['version_number']})."
+                ),
             )
+        if v_check["status"] == "new_version":
+            version_number = int(v_check["next_version_number"])
+            parent_document_id = v_check["parent_document_id"]
+    else:
+        existing_docs = repo.list_documents()
+        for d in existing_docs:
+            if d.content_hash == parsed.content_hash:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Duplicate document detected. Content matches existing document '{d.id}' ({d.title}).",
+                )
 
     doc_node = Document(
         id=parsed.document_id,
@@ -170,13 +287,41 @@ async def upload_document(
         raw_text=parsed.raw_text,
         metadata={
             **parsed.metadata,
+            "detected_title": parsed.title,
+            "sections_count": len(parsed.sections),
+            "extraction_limitations": parsed.extraction_limitations,
+            "is_scanned_ocr_required": parsed.is_scanned_ocr_required,
             "total_pages": parsed.total_pages,
             "total_chars": parsed.total_chars,
             "page_spans": [ps.model_dump() for ps in parsed.page_spans],
             "ingestion_status": "uploaded",
+            "version_number": version_number,
+            "parent_document_id": parent_document_id,
+            "is_latest_version": True,
+            "processing_status": "uploaded",
         },
     )
     repo.add_document(doc_node)
+    if hasattr(repo, "record_document_version"):
+        repo.record_document_version(
+            doc_node,
+            version_number=version_number,
+            parent_document_id=parent_document_id,
+            processing_status="uploaded",
+        )
+    if hasattr(repo, "append_evolution_event"):
+        repo.append_evolution_event(
+            "document_uploaded",
+            f"Uploaded document '{doc_node.title}' (v{version_number}).",
+            details={"document_id": doc_node.id, "version_number": version_number},
+        )
+    if hasattr(repo, "append_activity"):
+        repo.append_activity(
+            "document_uploaded",
+            f"Uploaded '{doc_node.title}' (v{version_number}, {parsed.total_chars} chars).",
+            actor_kind="user",
+            details={"document_id": doc_node.id, "version_number": version_number},
+        )
 
     return {
         "document_id": doc_node.id,
@@ -185,6 +330,8 @@ async def upload_document(
         "content_hash": doc_node.content_hash,
         "total_pages": parsed.total_pages,
         "total_chars": parsed.total_chars,
+        "version_number": version_number,
+        "parent_document_id": parent_document_id,
         "status": "uploaded",
         "message": "Document uploaded and parsed successfully. Ready for claim extraction.",
     }
@@ -211,6 +358,12 @@ def ingest_document_claims(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Document '{doc_id}' has already been processed and ingested.",
+        )
+
+    if doc.metadata.get("is_scanned_ocr_required") or not doc.raw_text.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Document contains no extractable text (scanned PDF or empty file); OCR required before extraction.",
         )
 
     if not extractor.llm or not extractor.llm.is_available():
@@ -294,7 +447,8 @@ def ingest_document_claims(
 
             # Persist and synchronize metadata back to repository
             doc_to_save = repo.get_document(doc_id) or doc
-            doc_to_save.metadata["ingestion_status"] = "ingested"
+            final_proc_status = str(ingest_result.get("processing_status") or "indexed")
+            doc_to_save.metadata["ingestion_status"] = "partial" if final_proc_status == "partial" else "ingested"
             doc_to_save.metadata["chunks_count"] = len(chunks)
             doc_to_save.metadata["accepted_claims_count"] = ingest_result.get("claims_accepted", 0)
             doc_to_save.metadata["rejected_claims_count"] = ingest_result.get("claims_rejected", 0)
@@ -303,8 +457,35 @@ def ingest_document_claims(
             doc_to_save.metadata["contradictions_flagged"] = ingest_result.get("newly_detected_contradictions", 0)
             doc_to_save.metadata["total_corpus_contradictions"] = ingest_result.get("total_corpus_contradictions", 0)
             doc_to_save.metadata["last_ingested_at"] = datetime.now(timezone.utc).isoformat()
+            doc_to_save.metadata["processing_status"] = final_proc_status
+            doc_to_save.metadata["failed_chunks_count"] = ingest_result.get("failed_chunks_count", 0)
+            doc_to_save.metadata["extraction_warnings"] = ingest_result.get("extraction_warnings", [])
             doc_to_save.metadata.pop("error_message", None)
             repo.add_document(doc_to_save)
+            if hasattr(repo, "record_document_version"):
+                doc_claims = [c.id for c in repo.get_claims_for_document(doc_id)]
+                doc_evs = list(repo.document_to_evidence.get(doc_id, set()))
+                repo.record_document_version(
+                    doc_to_save,
+                    version_number=int(doc_to_save.metadata.get("version_number", 1)),
+                    parent_document_id=doc_to_save.metadata.get("parent_document_id"),
+                    processing_status=final_proc_status,
+                    claim_ids=doc_claims,
+                    evidence_ids=doc_evs,
+                )
+            if hasattr(repo, "append_evolution_event"):
+                repo.append_evolution_event(
+                    "document_ingested",
+                    f"Indexed '{doc_to_save.title}' (+{ingest_result.get('claims_accepted', 0)} claims).",
+                    details={"document_id": doc_id, "claims_accepted": ingest_result.get("claims_accepted", 0)},
+                )
+            if hasattr(repo, "append_activity"):
+                repo.append_activity(
+                    "document_ingested",
+                    f"Extracted {ingest_result.get('claims_accepted', 0)} grounded claims from '{doc_to_save.title}'.",
+                    actor_kind="system",
+                    details={"document_id": doc_id},
+                )
 
             return ingest_result
         except Exception as e:
@@ -464,7 +645,23 @@ def get_entity(entity_id: str, repo: BaseGraphRepository = Depends(get_repositor
     return ent
 
 
-# 10. GET /api/v1/claims/{id}
+# 10. GET /api/v1/claims
+@router.get("/claims", response_model=List[Claim])
+def list_claims(
+    subject_id: Optional[str] = Query(default=None, description="Optional subject entity ID filter"),
+    predicate: Optional[str] = Query(default=None, description="Optional predicate filter"),
+    object_id: Optional[str] = Query(default=None, description="Optional object entity ID filter"),
+    repo: BaseGraphRepository = Depends(get_repository),
+):
+    """Lists all claims in the knowledge graph with optional filters."""
+    return repo.list_claims(
+        subject_id=subject_id if isinstance(subject_id, str) else None,
+        predicate=predicate if isinstance(predicate, str) else None,
+        object_id=object_id if isinstance(object_id, str) else None,
+    )
+
+
+# 10b. GET /api/v1/claims/{id}
 @router.get("/claims/{claim_id}", response_model=Claim)
 def get_claim(claim_id: str, repo: BaseGraphRepository = Depends(get_repository)):
     """Retrieves a claim node by its deterministic fingerprint ID."""
@@ -477,7 +674,20 @@ def get_claim(claim_id: str, repo: BaseGraphRepository = Depends(get_repository)
     return claim
 
 
-# 11. GET /api/v1/claims/{id}/evidence
+# 11. GET /api/v1/evidence
+@router.get("/evidence", response_model=List[Evidence])
+def list_evidence(repo: BaseGraphRepository = Depends(get_repository)):
+    """Lists all evidence records grounding claims in the active repository."""
+    if hasattr(repo, "evidence") and isinstance(getattr(repo, "evidence"), dict):
+        return list(getattr(repo, "evidence").values())
+    seen: Dict[str, Evidence] = {}
+    for clm in repo.list_claims():
+        for ev in repo.get_evidence_for_claim(clm.id):
+            seen[ev.id] = ev
+    return list(seen.values())
+
+
+# 11b. GET /api/v1/claims/{id}/evidence
 @router.get("/claims/{claim_id}/evidence", response_model=List[Evidence])
 def get_claim_evidence(claim_id: str, repo: BaseGraphRepository = Depends(get_repository)):
     """Retrieves all supporting evidence records for a given claim."""
@@ -497,7 +707,12 @@ def execute_structured_query(
     engine: BoundedReasoningEngine = Depends(get_reasoning_engine),
 ):
     """Executes a bounded multi-hop graph reasoning query (1 to 5 hops) without LLM Cypher execution."""
-    return engine.execute_query(plan)
+    with telemetry_scope(operation_type="structured_query", repo=engine.repo) as tel_ctx:
+        tel_ctx.telemetry.compilation_duration_ms = 0.0
+        tel_ctx.telemetry.retrieval_duration_ms = None
+        result = engine.execute_query(plan)
+    result.metadata["request_telemetry"] = tel_ctx.telemetry.summary_dict()
+    return result
 
 
 # 13. POST /api/v1/query/natural
@@ -515,7 +730,9 @@ def execute_natural_query(
     t_start = time.perf_counter()
     latencies: Dict[str, float] = {}
 
-    if not planner.llm_provider or not planner.llm_provider.is_available():
+    if not request.allow_deterministic_when_offline and (
+        not planner.llm_provider or not planner.llm_provider.is_available()
+    ):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
@@ -525,49 +742,24 @@ def execute_natural_query(
             ),
         )
 
-    planning_route = "deterministic_pattern"
+    planning_route = "DETERMINISTIC"
     cache_hit = False
     llm_calls = 0
     model_id: Optional[str] = None
+    plan_telemetry: Dict[str, Any] = {}
 
-    try:
-        plan, plan_status, plan_telemetry = planner.plan_query_with_telemetry(request.question)
-        latencies.update({k: v for k, v in plan_telemetry.items() if isinstance(v, (int, float))})
-        planning_route = plan_telemetry.get("planning_route", "deterministic_pattern")
-        cache_hit = plan_telemetry.get("cache_hit", False)
-        llm_calls = plan_telemetry.get("llm_calls", 0)
-        model_id = plan_telemetry.get("model_id")
-    except EntityNotFoundError as enfe:
+    resolution = resolve_conversational_question(
+        question=request.question,
+        context=request.context,
+        repo=engine.repo,
+    )
+    if resolution.needs_clarification:
         t_tot = round((time.perf_counter() - t_start) * 1000, 2)
         latencies["total_ms"] = t_tot
         return GroundedAnswer(
             answer=(
-                f"The entity '{enfe.mention}' referenced in the query was not found in the knowledge graph. "
-                "A grounded reasoning path cannot be constructed."
-            ),
-            status="insufficient_evidence",
-            status_code="ENTITY_NOT_FOUND",
-            confidence=0.0,
-            hop_count=0,
-            terminal_entities=[],
-            supporting_document_ids=[],
-            supporting_quotes=[],
-            has_contradictions=False,
-            contradiction_notes=[],
-            gap_diagnostics=None,
-            synthesized_by_llm=False,
-            execution_time_ms=t_tot,
-            executed_plan=None,
-            latencies=latencies,
-        )
-    except AmbiguousEntityError as aee:
-        t_tot = round((time.perf_counter() - t_start) * 1000, 2)
-        latencies["total_ms"] = t_tot
-        names = [c.canonical_name for c in aee.candidates]
-        return GroundedAnswer(
-            answer=(
-                f"Multiple ambiguous candidate entities were detected in the query: {', '.join(names)}. "
-                "Please specify the exact entity name."
+                f"{resolution.clarification_reason or 'Multiple entities from context match this reference.'} "
+                f"Candidates: {', '.join(resolution.clarification_candidates)}."
             ),
             status="insufficient_evidence",
             status_code="AMBIGUOUS_ENTITY",
@@ -583,62 +775,162 @@ def execute_natural_query(
             execution_time_ms=t_tot,
             executed_plan=None,
             latencies=latencies,
+            planning_route="CLARIFICATION_REQUIRED",
+            compilation_route="CLARIFICATION_REQUIRED",
+            clarification_candidates=resolution.clarification_candidates,
+            plan_validation_status="clarification_required",
+            resolved_question=resolution.resolved_question,
+            context_resolution=resolution.model_dump(),
         )
-    except QueryPlanningError as qpe:
-        t_tot = round((time.perf_counter() - t_start) * 1000, 2)
-        latencies["total_ms"] = t_tot
-        return GroundedAnswer(
-            answer=f"Failed to generate a valid graph query plan for this question: {str(qpe)}",
-            status="insufficient_evidence",
-            status_code="QUERY_PLANNING_FAILED",
-            confidence=0.0,
-            hop_count=0,
-            terminal_entities=[],
-            supporting_document_ids=[],
-            supporting_quotes=[],
-            has_contradictions=False,
-            contradiction_notes=[],
-            gap_diagnostics=None,
-            synthesized_by_llm=False,
-            execution_time_ms=t_tot,
-            executed_plan=None,
+
+    effective_question = resolution.resolved_question
+
+    with telemetry_scope(operation_type="nl_query", repo=engine.repo) as tel_ctx:
+        try:
+            plan, plan_status, plan_telemetry = planner.plan_query_with_telemetry(effective_question)
+            latencies.update({k: v for k, v in plan_telemetry.items() if isinstance(v, (int, float))})
+            planning_route = plan_telemetry.get("compilation_route") or plan_telemetry.get("planning_route", "DETERMINISTIC")
+            cache_hit = plan_telemetry.get("cache_hit", False)
+            llm_calls = plan_telemetry.get("llm_calls", 0)
+            model_id = plan_telemetry.get("model_id")
+        except EntityNotFoundError as enfe:
+            t_tot = round((time.perf_counter() - t_start) * 1000, 2)
+            latencies["total_ms"] = t_tot
+            return GroundedAnswer(
+                answer=(
+                    f"The entity '{enfe.mention}' referenced in the query was not found in the knowledge graph. "
+                    "A grounded reasoning path cannot be constructed."
+                ),
+                status="insufficient_evidence",
+                status_code="ENTITY_NOT_FOUND",
+                confidence=0.0,
+                hop_count=0,
+                terminal_entities=[],
+                supporting_document_ids=[],
+                supporting_quotes=[],
+                has_contradictions=False,
+                contradiction_notes=[],
+                gap_diagnostics=None,
+                synthesized_by_llm=False,
+                execution_time_ms=t_tot,
+                executed_plan=None,
+                latencies=latencies,
+                planning_route="DETERMINISTIC",
+                compilation_route="DETERMINISTIC",
+                plan_validation_status="unknown_entity",
+            )
+        except AmbiguousEntityError as aee:
+            t_tot = round((time.perf_counter() - t_start) * 1000, 2)
+            latencies["total_ms"] = t_tot
+            names = [c.canonical_name for c in aee.candidates]
+            return GroundedAnswer(
+                answer=(
+                    f"Multiple ambiguous candidate entities match the query mention: {', '.join(names)}. "
+                    "Please specify the exact entity name."
+                ),
+                status="insufficient_evidence",
+                status_code="AMBIGUOUS_ENTITY",
+                confidence=0.0,
+                hop_count=0,
+                terminal_entities=[],
+                supporting_document_ids=[],
+                supporting_quotes=[],
+                has_contradictions=False,
+                contradiction_notes=[],
+                gap_diagnostics=None,
+                synthesized_by_llm=False,
+                execution_time_ms=t_tot,
+                executed_plan=None,
+                latencies=latencies,
+                planning_route="CLARIFICATION_REQUIRED",
+                compilation_route="CLARIFICATION_REQUIRED",
+                clarification_candidates=names,
+                plan_validation_status="clarification_required",
+            )
+        except QueryPlanningError as qpe:
+            t_tot = round((time.perf_counter() - t_start) * 1000, 2)
+            latencies["total_ms"] = t_tot
+            return GroundedAnswer(
+                answer=f"Failed to generate a valid graph query plan for this question: {str(qpe)}",
+                status="insufficient_evidence",
+                status_code="QUERY_PLANNING_FAILED",
+                confidence=0.0,
+                hop_count=0,
+                terminal_entities=[],
+                supporting_document_ids=[],
+                supporting_quotes=[],
+                has_contradictions=False,
+                contradiction_notes=[],
+                gap_diagnostics=None,
+                synthesized_by_llm=False,
+                execution_time_ms=t_tot,
+                executed_plan=None,
+                latencies=latencies,
+                planning_route="UNSUPPORTED",
+                compilation_route="UNSUPPORTED",
+                plan_validation_status="invalid",
+            )
+        except (LLMUnavailableError, LLMInferenceError) as lue:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(lue))
+        except ValueError as ve:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
+
+        plan = apply_conversation_constraints_to_plan(plan, resolution)
+
+        if request.max_hops and 1 <= request.max_hops <= 5:
+            plan.max_hops = request.max_hops
+
+        t_trav_0 = time.perf_counter()
+        result = engine.execute_query(plan)
+        latencies["traversal_ms"] = round((time.perf_counter() - t_trav_0) * 1000, 2)
+
+        status_code = "SUCCESS"
+        if result.status == "insufficient_evidence":
+            if (
+                plan.unsupported_constraints
+                or plan.temporal_constraint
+                or result.gap_reason in ("unsupported_constraint", "temporal_unverified")
+            ):
+                status_code = "UNSUPPORTED_CONSTRAINT"
+            else:
+                status_code = "INSUFFICIENT_EVIDENCE"
+        elif result.status == "contradiction_detected":
+            status_code = "CONTRADICTION_DETECTED"
+
+        t_ser_0 = time.perf_counter()
+        grounded_ans = answer_gen.generate_answer(
+            result=result,
+            plan=plan,
+            question=effective_question,
+            use_llm=request.use_llm_synthesis or False,
+            gap_detector=gap_detector,
+            status_code=status_code,
             latencies=latencies,
+            planning_route=planning_route,
+            cache_hit=cache_hit,
+            llm_calls=llm_calls,
+            model_id=model_id,
+            telemetry_extra=plan_telemetry,
         )
-    except (LLMUnavailableError, LLMInferenceError) as lue:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(lue))
-    except ValueError as ve:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
-
-    if request.max_hops and 1 <= request.max_hops <= 5:
-        plan.max_hops = request.max_hops
-
-    t_trav_0 = time.perf_counter()
-    result = engine.execute_query(plan)
-    latencies["traversal_ms"] = round((time.perf_counter() - t_trav_0) * 1000, 2)
+        paths_detail, ev_recs, opp_ev_recs = serialize_reasoning_details(result)
+        grounded_ans.resolved_question = effective_question
+        grounded_ans.context_resolution = resolution.model_dump()
+        grounded_ans.paths_detail = paths_detail
+        grounded_ans.evidence_records = ev_recs
+        grounded_ans.opposing_evidence_records = opp_ev_recs
+        grounded_ans.paths_truncated_count = result.paths_truncated_count
+        if resolution.is_source_verification_followup and grounded_ans.supporting_document_ids:
+            docs_list = ", ".join(grounded_ans.supporting_document_ids)
+            grounded_ans.answer = (
+                f"Supporting sources [{docs_list}] back the finding for \"{effective_question}\": "
+                f"{grounded_ans.answer}"
+            )
+        ser_ms = round((time.perf_counter() - t_ser_0) * 1000, 3)
+        tel_ctx.telemetry.serialization_duration_ms = ser_ms
+    latencies["serialization_ms"] = ser_ms
     latencies["total_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
-
-    status_code = "SUCCESS"
-    if result.status == "insufficient_evidence":
-        if plan.temporal_constraint:
-            status_code = "UNSUPPORTED_CONSTRAINT"
-        else:
-            status_code = "INSUFFICIENT_EVIDENCE"
-    elif result.status == "contradiction_detected":
-        status_code = "CONTRADICTION_DETECTED"
-
-    grounded_ans = answer_gen.generate_answer(
-        result=result,
-        plan=plan,
-        question=request.question,
-        use_llm=request.use_llm_synthesis or False,
-        gap_detector=gap_detector,
-        status_code=status_code,
-        latencies=latencies,
-        planning_route=planning_route,
-        cache_hit=cache_hit,
-        llm_calls=llm_calls,
-        model_id=model_id,
-    )
+    grounded_ans.latencies = latencies
+    grounded_ans.request_telemetry = tel_ctx.telemetry.summary_dict()
     return grounded_ans
 
 
@@ -653,10 +945,22 @@ def get_llm_status(llm: BaseLLMProvider = Depends(get_llm)):
 # 15. GET /api/v1/contradictions
 @router.get("/contradictions")
 def get_contradictions(repo: BaseGraphRepository = Depends(get_repository)):
-    """Returns detected pairs of contradictory claims."""
+    """Returns detected pairs of contradictory claims with predicate-aware temporal conflict classification."""
     pairs = repo.get_contradictions()
+    docs_by_id = {d.id: d for d in repo.list_documents()}
+    entity_names_map = {e.id: [e.canonical_name, *e.aliases] for e in repo.list_entities()}
     results = []
     for c1, c2 in pairs:
+        ev1 = repo.get_evidence_for_claim(c1.id)
+        ev2 = repo.get_evidence_for_claim(c2.id)
+        assessment = evaluate_claim_pair_conflict(
+            c1=c1,
+            c2=c2,
+            ev1_list=ev1,
+            ev2_list=ev2,
+            docs_by_id=docs_by_id,
+            entity_names_map=entity_names_map,
+        )
         results.append(
             {
                 "claim_1": c1,
@@ -664,6 +968,10 @@ def get_contradictions(repo: BaseGraphRepository = Depends(get_repository)):
                 "subject_id": c1.subject_id,
                 "predicate": c1.predicate,
                 "conflict_type": "polarity_inversion" if c1.object_id == c2.object_id else "attribute_dispute",
+                "conflict_classification": assessment.classification.value,
+                "is_active_conflict": assessment.is_active_conflict,
+                "temporal_compatibility": assessment.temporal_verdict.status,
+                "reason": assessment.reason,
             }
         )
     return {"total_contradictions": len(results), "contradictions": results}
@@ -675,11 +983,14 @@ def run_counterfactual_ablation(
     request: CounterfactualRequest,
     engine: BoundedReasoningEngine = Depends(get_reasoning_engine),
 ):
-    """Executes counterfactual evidence ablation testing by systematically removing supporting documents."""
+    """Executes single-source, source-group, critical-source, and bounded minimal evidence set ablation."""
     return evaluate_evidence_ablation(
         plan=request.query_plan,
         target_entity_id=request.target_entity_id,
         engine=engine,
+        max_single_tests=request.max_single_tests,
+        max_group_tests=request.max_group_tests,
+        compute_minimal_sets=request.compute_minimal_sets,
     )
 
 
@@ -871,3 +1182,814 @@ def get_evaluation_summary():
         "incomplete_experiments": incomplete_experiments,
         "infrastructure_failures": infrastructure_failures,
     }
+
+
+# 17. Workspace Switching & Demo Management Endpoints
+@router.post("/workspace/load-demo")
+def load_demo_workspace(
+    request: Request,
+    repo: BaseGraphRepository = Depends(get_repository),
+):
+    """Activates & populates the dedicated synthetic demonstration workspace (preserving user workspaces)."""
+    explicit_ws = request.headers.get("X-Noesis-Workspace")
+    if repo.get_storage_mode() == "sqlite" and not explicit_ws:
+        manager = get_workspace_manager_dep()
+        demo_ws = manager.load_or_reset_demo_workspace(reset=True, activate=True)
+        demo_repo = manager.get_repository(demo_ws.workspace_id)
+        stats = demo_repo.get_full_graph().get("stats", {})
+        return {
+            "status": "loaded",
+            "workspace_id": demo_ws.workspace_id,
+            "workspace_mode": "demo_synthetic",
+            "is_seeded_demo": True,
+            "graph_revision": demo_repo.get_revisions().global_revision,
+            "stats": stats,
+        }
+
+    from scripts.seed_graph import seed_database
+
+    full_graph = seed_database(clear_existing=True, repo=repo)
+    stats = full_graph.get("stats", {})
+    if hasattr(repo, "append_evolution_event"):
+        repo.append_evolution_event("demo_seeded", "Loaded synthetic demonstration corpus.")
+    return {
+        "status": "loaded",
+        "workspace_id": getattr(repo, "workspace_id", ""),
+        "workspace_mode": "demo_synthetic",
+        "is_seeded_demo": True,
+        "graph_revision": repo.get_revisions().global_revision,
+        "stats": stats,
+    }
+
+
+@router.post("/workspace/clear")
+def clear_workspace(repo: BaseGraphRepository = Depends(get_repository)):
+    """Clears only the target workspace graph into an empty state ready for user uploads."""
+    repo.clear()
+    if hasattr(repo, "append_evolution_event"):
+        repo.append_evolution_event("workspace_cleared", "Cleared workspace graph data.")
+    if hasattr(repo, "append_activity"):
+        repo.append_activity("workspace_cleared", "Cleared workspace graph data.", actor_kind="user")
+    stats = repo.get_full_graph().get("stats", {})
+    return {
+        "status": "cleared",
+        "workspace_id": getattr(repo, "workspace_id", ""),
+        "workspace_mode": "clean",
+        "is_seeded_demo": False,
+        "graph_revision": repo.get_revisions().global_revision,
+        "stats": stats,
+    }
+
+
+# 18. Proactive Graph Discovery Endpoints
+@router.get("/discoveries", response_model=DiscoveriesResponse)
+def list_discoveries(
+    category: Optional[str] = Query(default=None, description="Comma-separated discovery categories"),
+    discovery_type: Optional[DiscoveryType] = Query(default=None),
+    entity_id: Optional[str] = Query(default=None, description="Optional entity focus filter"),
+    sort_by: str = Query(default="relevance", pattern="^(relevance|type|recency)$"),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Lists deterministic, revision-consistent proactive discoveries from the indexed graph."""
+    cats = [c.strip() for c in category.split(",") if c.strip()] if category else None
+    types = [discovery_type] if discovery_type else None
+    return engine.discover(
+        entity_id=entity_id,
+        categories=cats,
+        discovery_types=types,
+        sort_by=sort_by,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.post("/discoveries/refresh", response_model=DiscoveriesResponse)
+def refresh_discoveries(
+    entity_id: Optional[str] = Query(default=None),
+    sort_by: str = Query(default="relevance", pattern="^(relevance|type|recency)$"),
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Invalidates cached discovery results and recomputes directly from current graph state."""
+    return engine.discover(
+        entity_id=entity_id,
+        sort_by=sort_by,
+        limit=50,
+        force_refresh=True,
+    )
+
+
+@router.get("/discoveries/communities")
+def list_knowledge_communities(
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Returns deterministic label-propagation communities detected in the indexed graph."""
+    resp = engine.discover(limit=1)
+    return {
+        "communities": resp.communities,
+        "total_communities": len(resp.communities),
+        "graph_revision": resp.graph_revision,
+        "is_demo_data": resp.is_demo_data,
+        "analysis_complete": resp.analysis_complete,
+    }
+
+
+@router.get("/discoveries/{discovery_id}")
+def get_discovery_detail(
+    discovery_id: str,
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Retrieves full metadata, claims, and verified evidence records for a single discovery."""
+    resp = engine.discover(limit=None)
+    match = next((d for d in resp.discoveries if d.discovery_id == discovery_id), None)
+    if match is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Discovery '{discovery_id}' was not found in active graph revision {resp.graph_revision}.",
+        )
+    repo = engine.repo
+    claims = [c for cid in match.claim_ids if (c := repo.get_claim(cid)) is not None]
+    evidence_items = [ev for eid in match.evidence_ids if (ev := repo.get_evidence(eid)) is not None]
+    return {
+        "discovery": match,
+        "claims": claims,
+        "evidence": evidence_items,
+        "graph_revision": resp.graph_revision,
+    }
+
+
+@router.get("/discoveries/{discovery_id}/evidence")
+def get_discovery_evidence(
+    discovery_id: str,
+    engine: DeterministicDiscoveryEngine = Depends(get_discovery_engine),
+):
+    """Returns supporting/opposing evidence records and source documents bound to a discovery."""
+    resp = engine.discover(limit=None)
+    match = next((d for d in resp.discoveries if d.discovery_id == discovery_id), None)
+    if match is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Discovery '{discovery_id}' was not found in active graph revision {resp.graph_revision}.",
+        )
+    repo = engine.repo
+    all_evs = [ev for eid in match.evidence_ids if (ev := repo.get_evidence(eid)) is not None]
+    opp_set = set(match.opposing_document_ids)
+    supporting = [ev for ev in all_evs if ev.document_id not in opp_set]
+    opposing = [ev for ev in all_evs if ev.document_id in opp_set]
+    doc_ids = sorted(set(match.source_document_ids) | opp_set)
+    documents = [d for did in doc_ids if (d := repo.get_document(did)) is not None]
+    return {
+        "discovery_id": discovery_id,
+        "supporting_evidence": supporting,
+        "opposing_evidence": opposing,
+        "documents": [
+            {"id": d.id, "title": d.title, "source_type": d.source_type, "publication_date": d.publication_date}
+            for d in documents
+        ],
+        "graph_revision": resp.graph_revision,
+    }
+
+
+# 19. Knowledge Atlas 2.0 & Intelligence Timeline Endpoints
+@router.get("/atlas/entities/{entity_id}/profile", response_model=EntityProfileResponse)
+def get_atlas_entity_profile(
+    entity_id: str,
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns a comprehensive, provenance-backed entity intelligence profile."""
+    profile = svc.get_entity_profile(entity_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail=f"Entity '{entity_id}' not found")
+    return profile
+
+
+@router.get("/atlas/paths", response_model=AtlasPathResponse)
+def find_atlas_paths(
+    start_id: str = Query(..., description="Starting entity ID"),
+    end_id: str = Query(..., description="Target entity ID"),
+    max_hops: int = Query(default=3, ge=1, le=4),
+    require_eligible: bool = Query(default=True),
+    excluded_document_ids: Optional[str] = Query(default=None, description="Comma-separated excluded document IDs"),
+    temporal_constraint: Optional[str] = Query(default=None),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Finds bounded supported and exploratory paths between any two indexed entities."""
+    exc = [x.strip() for x in excluded_document_ids.split(",") if x.strip()] if excluded_document_ids else []
+    res = svc.find_paths(
+        start_id=start_id,
+        end_id=end_id,
+        max_hops=max_hops,
+        require_eligible=require_eligible,
+        excluded_document_ids=exc,
+        temporal_constraint=temporal_constraint,
+    )
+    if res is None:
+        raise HTTPException(status_code=404, detail="One or both entities were not found in the active graph.")
+    return res
+
+
+@router.get("/atlas/compare", response_model=EntityComparisonResponse)
+def compare_atlas_entities(
+    entity_a_id: str = Query(..., description="First entity ID"),
+    entity_b_id: str = Query(..., description="Second entity ID"),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Compares two indexed entities across shared neighbors, sources, temporal scopes, and evidence availability."""
+    res = svc.compare_entities(entity_a_id=entity_a_id, entity_b_id=entity_b_id)
+    if res is None:
+        raise HTTPException(status_code=404, detail="One or both entities were not found.")
+    return res
+
+
+@router.get("/atlas/coverage", response_model=EvidenceCoverageResponse)
+def get_atlas_evidence_coverage(
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns measurable evidence availability categories per entity and claim."""
+    return svc.get_evidence_coverage()
+
+
+@router.get("/atlas/timeline", response_model=TimelineResponse)
+def get_atlas_timeline(
+    year_from: Optional[int] = Query(default=None),
+    year_to: Optional[int] = Query(default=None),
+    include_undated: bool = Query(default=True),
+    predicate: Optional[str] = Query(default=None),
+    document_id: Optional[str] = Query(default=None),
+    entity_id: Optional[str] = Query(default=None),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns chronological events separated cleanly into dated claims, document publications, and undated claims."""
+    return svc.get_timeline_events(
+        year_from=year_from,
+        year_to=year_to,
+        include_undated=include_undated,
+        predicate=predicate,
+        document_id=document_id,
+        entity_id=entity_id,
+    )
+
+
+@router.get("/atlas/matrix", response_model=MatrixResponse)
+def get_atlas_matrix(
+    predicate: Optional[str] = Query(default=None),
+    source_id: Optional[str] = Query(default=None),
+    eligible_only: bool = Query(default=False),
+    max_entities: int = Query(default=24, ge=4, le=60),
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns deterministic relationship adjacency matrix across filtered indexed entities."""
+    return svc.get_relationship_matrix(
+        predicate=predicate,
+        source_id=source_id,
+        eligible_only=eligible_only,
+        max_entities=max_entities,
+    )
+
+
+@router.get("/atlas/evolution", response_model=EvolutionResponse)
+def get_atlas_evolution(
+    svc: AtlasAnalyticsService = Depends(get_atlas_service),
+):
+    """Returns in-session graph revision snapshots and measured structural deltas."""
+    return svc.get_evolution()
+
+
+# 20. Automated Product Experience Validation Artifacts
+@router.get("/validation/automated")
+def get_automated_product_validation():
+    """Returns persisted automated Playwright product-journey validation results without fabricating participants."""
+    summary_file = Path(__file__).resolve().parents[4] / "evaluation" / "product_validation" / "summary.json"
+    if summary_file.exists():
+        try:
+            with open(summary_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return data
+        except Exception:
+            pass
+    return {
+        "status": "pending_execution",
+        "kind": "automated_simulated_user_journeys",
+        "disclaimer": (
+            "Represents automated Playwright persona scenario executions against live UI and backend, "
+            "not genuine human participant studies or satisfaction surveys."
+        ),
+        "methodology": (
+            "Reusable Playwright user-journey definitions test end-to-end workflows for Students, Researchers, "
+            "Business Analysts, Journalists, Technology Analysts, and First-Time Users, recording actual pass/fail, "
+            "duration, observed DOM outcomes, and visual screenshot evidence."
+        ),
+        "target_journeys": 50,
+        "executed_journeys": 0,
+        "passed_journeys": 0,
+        "failed_journeys": 0,
+        "scenarios": [],
+    }
+
+
+# 21. Stress Lab 2.0 & Conflict Radar 2.0 Endpoints
+@router.post("/stress-lab/evaluate")
+def evaluate_stress_lab_experiment(
+    request: StressExperimentRequest,
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Evaluates baseline vs counterfactual query plans with graph diffs, critical sources, and robustness assessment."""
+    return svc.evaluate_experiment(request)
+
+
+@router.get("/stress-lab/presets")
+def get_stress_lab_presets(
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Discovers and returns verified counterfactual stress-test presets grounded in the active corpus."""
+    return svc.get_verified_presets()
+
+
+@router.get("/conflicts/intelligence")
+def get_conflicts_intelligence(
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Returns enriched Conflict Radar 2.0 briefings, textual diffs, conflict timeline, graph, and Stress Lab handoffs."""
+    return svc.get_conflict_intelligence()
+
+
+@router.post("/conflicts/counterfactual")
+def run_conflict_counterfactual(
+    request: ConflictCounterfactualRequest,
+    svc: StressConflictAnalyticsService = Depends(get_stress_conflict_service),
+):
+    """Tests removing selected sources, dependency groups, or temporal bounds on a conflict pair."""
+    try:
+        return svc.run_conflict_counterfactual(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+# 22. P-06 Analyst Workspace: Hypotheses Evaluation & Canvas Import Validation
+@router.post("/hypotheses/evaluate", response_model=HypothesisEvaluationResponse)
+def evaluate_hypothesis(
+    request: HypothesisEvaluateRequest,
+    svc: AnalystWorkspaceService = Depends(get_analyst_workspace_service),
+):
+    """Evaluates a user-formulated hypothesis strictly against indexed graph evidence without asserting truth."""
+    return svc.evaluate_hypothesis(request)
+
+
+@router.post("/canvas/validate-import", response_model=CanvasImportValidationResponse)
+async def validate_canvas_import(
+    request: Request,
+    svc: AnalystWorkspaceService = Depends(get_analyst_workspace_service),
+):
+    """Validates an exported Investigation Canvas JSON payload and checks active graph references without mutating the graph."""
+    raw = await request.body()
+    try:
+        parsed = json.loads(raw.decode("utf-8"))
+    except Exception as exc:
+        return CanvasImportValidationResponse(
+            valid=False,
+            errors=[f"Malformed JSON payload: {exc}"],
+            current_graph_revision=svc.engine.repo.get_revisions().global_revision,
+        )
+    return svc.validate_canvas_import(parsed, payload_bytes=len(raw))
+
+
+# 23. P-07 Durable Multi-Workspace Management, Analyst Persistence & Portability
+class WorkspaceActivateRequest(BaseModel):
+    workspace_id: str
+
+
+@router.get("/workspaces")
+def list_workspaces(
+    include_archived: bool = Query(default=True),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Lists all isolated durable workspaces with counts, timestamps, and active selection."""
+    return {
+        "active_workspace_id": manager.get_active_workspace_id(),
+        "workspaces": manager.list_workspaces(include_archived=include_archived),
+    }
+
+
+@router.post("/workspaces", response_model=WorkspaceMetadata, status_code=status.HTTP_201_CREATED)
+def create_workspace(
+    request: WorkspaceCreateRequest,
+    activate: bool = Query(default=True),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Creates a clean isolated workspace without ever injecting synthetic demo documents."""
+    return manager.create_workspace(request, activate=activate)
+
+
+@router.get("/workspaces/active")
+def get_active_workspace(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    active_id = manager.get_active_workspace_id()
+    ws = manager.get_workspace(active_id)
+    return {"active_workspace_id": active_id, "workspace": ws}
+
+
+@router.post("/workspaces/active", response_model=WorkspaceMetadata)
+def activate_workspace(
+    request: WorkspaceActivateRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Switches the persisted default workspace and records last-opened timestamp."""
+    try:
+        return manager.set_active_workspace_id(request.workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/demo/load", response_model=WorkspaceMetadata)
+def demo_load_explicit(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    """Loads or activates the isolated synthetic demonstration workspace without affecting user workspaces."""
+    return manager.load_or_reset_demo_workspace(reset=False, activate=True)
+
+
+@router.post("/workspaces/demo/reset", response_model=WorkspaceMetadata)
+def demo_reset_explicit(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    """Resets only the isolated synthetic demonstration workspace back to the canonical synthetic benchmark."""
+    return manager.load_or_reset_demo_workspace(reset=True, activate=True)
+
+
+@router.post("/workspaces/demo/duplicate", response_model=WorkspaceMetadata)
+def demo_duplicate_explicit(
+    request: Optional[WorkspaceDuplicateRequest] = None,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Duplicates the synthetic demonstration corpus into an editable personal workspace."""
+    name = request.name if request else "Demo Sandbox Copy"
+    return manager.duplicate_demo_workspace(new_name=name)
+
+
+@router.post("/workspaces/import", response_model=WorkspaceMetadata, status_code=status.HTTP_201_CREATED)
+async def import_noesis_package(
+    file: UploadFile = File(...),
+    name: Optional[str] = Form(default=None),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Validates and imports a portable .noesis package as a brand-new isolated workspace."""
+    raw = await file.read()
+    try:
+        return portability.import_workspace_package(manager, raw, new_workspace_name=name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}", response_model=WorkspaceMetadata)
+def get_workspace_detail(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    ws = manager.get_workspace(workspace_id)
+    if ws is None:
+        raise HTTPException(status_code=404, detail=f"Workspace '{workspace_id}' not found.")
+    return ws
+
+
+@router.patch("/workspaces/{workspace_id}", response_model=WorkspaceMetadata)
+def update_workspace_detail(
+    workspace_id: str,
+    request: WorkspaceUpdateRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.update_workspace(workspace_id, request)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.delete("/workspaces/{workspace_id}")
+def delete_workspace_endpoint(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        deleted = manager.delete_workspace(workspace_id)
+        return {"deleted": deleted, "workspace_id": workspace_id}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/duplicate", response_model=WorkspaceMetadata, status_code=status.HTTP_201_CREATED)
+def duplicate_workspace_endpoint(
+    workspace_id: str,
+    request: WorkspaceDuplicateRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.duplicate_workspace(
+            workspace_id,
+            new_name=request.name,
+            include_analyst_state=request.include_analyst_state,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/archive", response_model=WorkspaceMetadata)
+def archive_workspace_endpoint(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.archive_workspace(workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/restore", response_model=WorkspaceMetadata)
+def restore_workspace_endpoint(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.restore_workspace(workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/threads", response_model=List[PersistentThreadPayload])
+def list_workspace_threads(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.list_threads(workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.put("/workspaces/{workspace_id}/threads/{thread_id}", response_model=PersistentThreadPayload)
+def upsert_workspace_thread(
+    workspace_id: str,
+    thread_id: str,
+    request: PersistentThreadPayload,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        payload = request.model_copy(update={"thread_id": thread_id})
+        return manager.upsert_thread(workspace_id, payload)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except VersionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": str(exc),
+                "current_version": exc.current_version,
+                "expected_version": exc.expected_version,
+                "entity_id": exc.entity_id,
+            },
+        )
+
+
+@router.delete("/workspaces/{workspace_id}/threads/{thread_id}")
+def delete_workspace_thread(
+    workspace_id: str,
+    thread_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return {"deleted": manager.delete_thread(workspace_id, thread_id), "thread_id": thread_id}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/records", response_model=List[AnalystRecordEnvelope])
+def list_workspace_records(
+    workspace_id: str,
+    record_type: Optional[str] = Query(default=None),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.list_records(workspace_id, record_type=record_type)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.put("/workspaces/{workspace_id}/records/{record_type}/{record_id}", response_model=AnalystRecordEnvelope)
+def upsert_workspace_record(
+    workspace_id: str,
+    record_type: str,
+    record_id: str,
+    request: AnalystRecordUpsert,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        req = request.model_copy(update={"record_id": record_id, "record_type": record_type})
+        return manager.upsert_record(workspace_id, record_type, req)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except VersionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": str(exc),
+                "current_version": exc.current_version,
+                "expected_version": exc.expected_version,
+                "entity_id": exc.entity_id,
+            },
+        )
+
+
+@router.post("/workspaces/{workspace_id}/records/{record_type}/bulk", response_model=List[AnalystRecordEnvelope])
+def bulk_upsert_workspace_records(
+    workspace_id: str,
+    record_type: str,
+    items: List[AnalystRecordUpsert],
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        normalized = [item.model_copy(update={"record_type": record_type}) for item in items]
+        return manager.bulk_upsert_records(workspace_id, record_type, normalized)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except VersionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": str(exc),
+                "current_version": exc.current_version,
+                "expected_version": exc.expected_version,
+                "entity_id": exc.entity_id,
+            },
+        )
+
+
+@router.delete("/workspaces/{workspace_id}/records/{record_type}/{record_id}")
+def delete_workspace_record(
+    workspace_id: str,
+    record_type: str,
+    record_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        deleted = manager.delete_record(workspace_id, record_type, record_id)
+        return {"deleted": deleted, "record_id": record_id, "record_type": record_type}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/migrate-browser", response_model=BrowserMigrationResponse)
+def migrate_browser_local_storage(
+    workspace_id: str,
+    request: BrowserMigrationRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Previews or idempotently imports browser localStorage records into durable SQLite storage."""
+    try:
+        return manager.migrate_browser_data(workspace_id, request)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/documents/versions")
+def list_document_versions(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        repo = manager.get_repository(workspace_id)
+        return {"workspace_id": workspace_id, "versions": repo.list_document_versions()}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/snapshots", response_model=List[SnapshotMetadata])
+def list_workspace_snapshots(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return portability.list_snapshots(manager, workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/snapshots", response_model=SnapshotMetadata, status_code=status.HTTP_201_CREATED)
+def create_workspace_snapshot(
+    workspace_id: str,
+    request: Optional[SnapshotCreateRequest] = None,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        desc = request.description if request else ""
+        return portability.create_snapshot(manager, workspace_id, description=desc)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/snapshots/{snapshot_id}/restore", response_model=WorkspaceMetadata)
+def restore_workspace_snapshot(
+    workspace_id: str,
+    snapshot_id: str,
+    request: Optional[SnapshotRestoreRequest] = None,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        req = request or SnapshotRestoreRequest()
+        return portability.restore_snapshot(
+            manager,
+            workspace_id,
+            snapshot_id,
+            restore_as_new_workspace=not req.overwrite_existing_workspace,
+            new_workspace_name=req.target_workspace_name,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.delete("/workspaces/{workspace_id}/snapshots/{snapshot_id}")
+def delete_workspace_snapshot(
+    workspace_id: str,
+    snapshot_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return {"deleted": portability.delete_snapshot(manager, workspace_id, snapshot_id)}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/export")
+def export_noesis_package(
+    workspace_id: str,
+    collection_id: Optional[str] = Query(default=None),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Exports the chosen workspace or collection as a portable verified .noesis ZIP archive."""
+    try:
+        pkg_bytes, filename = portability.export_workspace_package(
+            manager, workspace_id, collection_id=collection_id
+        )
+        return Response(
+            content=pkg_bytes,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/activity")
+def get_workspace_activity(
+    workspace_id: str,
+    limit: int = Query(default=100, ge=1, le=500),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        repo = manager.get_repository(workspace_id)
+        return {"workspace_id": workspace_id, "events": repo.list_activity(limit=limit)}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/storage/status", response_model=StorageStatusResponse)
+def get_storage_status(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    """Returns real local SQLite database metrics, schema version, and backup state."""
+    return manager.get_storage_status()
+
+
+@router.post("/storage/backup")
+def create_full_backup(
+    download: bool = Query(default=False),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Creates a consistent online SQLite backup ZIP with SHA-256 verification."""
+    zip_bytes, meta = portability.export_backup_zip(manager)
+    if download:
+        return Response(
+            content=zip_bytes,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{meta["filename"]}"'},
+        )
+    return meta
+
+
+@router.post("/storage/restore")
+async def restore_full_backup(
+    file: UploadFile = File(...),
+    restore_mode: str = Query(default="isolated", pattern="^(isolated|replace_all)$"),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Validates a backup archive checksum/schema and restores isolated workspaces or full DB safely."""
+    raw = await file.read()
+    try:
+        return portability.validate_and_restore_backup_zip(manager, raw, restore_mode=restore_mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))

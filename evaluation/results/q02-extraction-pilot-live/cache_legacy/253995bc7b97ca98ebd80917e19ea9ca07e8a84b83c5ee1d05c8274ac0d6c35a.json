@@ -1,0 +1,23 @@
+{
+  "entities": [
+    {
+      "canonical_name": "QuantumBridge Labs",
+      "entity_type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "canonical_name": "Atlas Protocol",
+      "entity_type": "TECHNOLOGY",
+      "aliases": []
+    }
+  ],
+  "claims": [
+    {
+      "subject_name": "QuantumBridge Labs",
+      "predicate": "DEVELOPED",
+      "object_name": "Atlas Protocol",
+      "exact_quote": "QuantumBridge Labs developed Atlas Protocol."
+    }
+  ],
+  "model": "qwen3:4b"
+}

@@ -1,0 +1,4801 @@
+[
+  {
+    "case_id": "NEI-001",
+    "category": "explicit_negation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "1c72f83942240913dc38413ac981a11679101864b9f4847602904aabd683401a",
+        "source_uri": null,
+        "raw_text": "Corporate filings show Dr. Hana Sato founded Borealis AI in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "b13be92578e7d3b6159201814815df1f434ff72134204af3c1c7e8922188f0b6",
+        "source_uri": null,
+        "raw_text": "Audit review states Dr. Hana Sato did not found Borealis AI.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_sato",
+        "canonical_name": "Dr. Hana Sato",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_bor",
+        "canonical_name": "Borealis AI",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_32d6b76bba17e87b",
+        "subject_id": "e_sato",
+        "predicate": "FOUNDED",
+        "object_id": "e_bor",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Hana Sato founded Borealis AI in 2021.",
+            "char_offset_start": 23,
+            "char_offset_end": 65
+          }
+        ]
+      },
+      {
+        "id": "clm_0a2e0e0182d14136",
+        "subject_id": "e_sato",
+        "predicate": "FOUNDED",
+        "object_id": "e_bor",
+        "polarity": "negated",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Hana Sato did not found Borealis AI.",
+            "char_offset_start": 20,
+            "char_offset_end": 60
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_sato",
+      "steps": [
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_bor",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "EXPLICIT_NEGATION",
+    "expected_temporal_compatibility": "unknown",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_bor"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_sato",
+        "e_bor"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Global negation without date opposes dated founding assertion."
+  },
+  {
+    "case_id": "NEI-002",
+    "category": "explicit_negation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "643123fdbf242ef5e437e34db3ae19d7a2c9d0d972a873df8ae668a62ecd79e8",
+        "source_uri": null,
+        "raw_text": "Personnel logs confirm Dr. Omar Tariq was never employed by Kestrel Labs.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_omar",
+        "canonical_name": "Dr. Omar Tariq",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_kes",
+        "canonical_name": "Kestrel Labs",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_cc405c2374c66efd",
+        "subject_id": "e_omar",
+        "predicate": "EMPLOYED_BY",
+        "object_id": "e_kes",
+        "polarity": "negated",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Omar Tariq was never employed by Kestrel Labs.",
+            "char_offset_start": 23,
+            "char_offset_end": 73
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_omar",
+      "steps": [
+        {
+          "predicate": "EMPLOYED_BY",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_kes",
+    "expected_supporting_sources": [],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "not_applicable",
+    "expected_evidence_eligibility": "no_eligible_evidence",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Negated-only relationship must never leak as positive answer."
+  },
+  {
+    "case_id": "NEI-003",
+    "category": "explicit_negation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "a3260f30f2bb6207da17592930e0c3f26ad061e9962a95c32d168f3f3a0e68de",
+        "source_uri": null,
+        "raw_text": "Patent ledger confirms Nova Systems developed QuantumLink Router in 2022.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "73b535b65439de6d6ccceccdcef0fd500eab97233270f30ba34142bd450e7aa9",
+        "source_uri": null,
+        "raw_text": "Errata bulletin states Nova Systems did not develop QuantumLink Router in 2022.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_nova",
+        "canonical_name": "Nova Systems",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_ql",
+        "canonical_name": "QuantumLink Router",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_61fc9204a0cf3a8b",
+        "subject_id": "e_nova",
+        "predicate": "DEVELOPED",
+        "object_id": "e_ql",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Nova Systems developed QuantumLink Router in 2022.",
+            "char_offset_start": 23,
+            "char_offset_end": 73
+          }
+        ]
+      },
+      {
+        "id": "clm_89fa599efc6ef2f5",
+        "subject_id": "e_nova",
+        "predicate": "DEVELOPED",
+        "object_id": "e_ql",
+        "polarity": "negated",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Nova Systems did not develop QuantumLink Router in 2022.",
+            "char_offset_start": 23,
+            "char_offset_end": 79
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_nova",
+      "steps": [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "excluded_document_ids": [
+        "D2"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_ql",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "overlapping",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_ql"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_nova",
+        "e_ql"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Excluding disputing source D2 leaves conflict_status=False on path."
+  },
+  {
+    "case_id": "NEI-004",
+    "category": "explicit_negation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "7ba6f971959fa2e4efd15ea68c1a6a075ff71fbd160f11fe4c5ff5bcf1a7b47f",
+        "source_uri": null,
+        "raw_text": "Grant summary notes Dr. Maya Lin collaborated with Dr. Jonas Berg in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "94bc2b6caa457105a74d812c88db5d9d8fc9085e45e682aa33131b6d7b5cb5e5",
+        "source_uri": null,
+        "raw_text": "Memo says Dr. Jonas Berg did not collaborate with Dr. Maya Lin in 2021.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_lin",
+        "canonical_name": "Dr. Maya Lin",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_berg",
+        "canonical_name": "Dr. Jonas Berg",
+        "type": "PERSON",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_d17bbe34f8429f24",
+        "subject_id": "e_lin",
+        "predicate": "COLLABORATED_WITH",
+        "object_id": "e_berg",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Maya Lin collaborated with Dr. Jonas Berg in 2021.",
+            "char_offset_start": 20,
+            "char_offset_end": 74
+          }
+        ]
+      },
+      {
+        "id": "clm_60db3c5a86efcf5d",
+        "subject_id": "e_berg",
+        "predicate": "COLLABORATED_WITH",
+        "object_id": "e_lin",
+        "polarity": "negated",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Jonas Berg did not collaborate with Dr. Maya Lin in 2021.",
+            "char_offset_start": 10,
+            "char_offset_end": 71
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_lin",
+      "steps": [
+        {
+          "predicate": "COLLABORATED_WITH",
+          "direction": "outgoing",
+          "target_type": "PERSON"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_berg",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "EXPLICIT_NEGATION",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_berg"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_lin",
+        "e_berg"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Symmetric COLLABORATED_WITH conflict detected across swapped direction."
+  },
+  {
+    "case_id": "NEI-005",
+    "category": "explicit_negation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "48a092395c6f7d539f774e1566a56967fe520a22323e8a0332ed8d85bbdac28e",
+        "source_uri": null,
+        "raw_text": "Compliance note confirms Zenith Labs did not fund Project Pulse in 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_zen",
+        "canonical_name": "Zenith Labs",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_pulse",
+        "canonical_name": "Project Pulse",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_06d01e25e153945b",
+        "subject_id": "e_zen",
+        "predicate": "FUNDED",
+        "object_id": "e_pulse",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Zenith Labs did not fund Project Pulse in 2023.",
+            "char_offset_start": 25,
+            "char_offset_end": 72
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_zen",
+      "steps": [
+        {
+          "predicate": "FUNDED",
+          "direction": "outgoing",
+          "target_type": "PROJECT"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_pulse",
+    "expected_supporting_sources": [],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "not_applicable",
+    "expected_evidence_eligibility": "excluded_opposing",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Mislabeled AFFIRMED claim backed only by negative quote fails evidence eligibility gate."
+  },
+  {
+    "case_id": "NEI-006",
+    "category": "explicit_negation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "8ab73a92aff31db8de75ba0d44c149f14c0827c6050b4784c7d7580f121f8f16",
+        "source_uri": null,
+        "raw_text": "Roster notes Dr. Eva Novak worked on Project Orion in 2020.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "167130ece47ff7ab0746f6ff2219f1dbcd8921df818afa4ada5bf0b5171d44af",
+        "source_uri": null,
+        "raw_text": "Audit notes Dr. Eva Novak did not work on Project Orion in 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_novak",
+        "canonical_name": "Dr. Eva Novak",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_orion",
+        "canonical_name": "Project Orion",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_281e9e24e985e594",
+        "subject_id": "e_novak",
+        "predicate": "WORKED_ON",
+        "object_id": "e_orion",
+        "polarity": "affirmed",
+        "temporal_scope": "2020",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Eva Novak worked on Project Orion in 2020.",
+            "char_offset_start": 13,
+            "char_offset_end": 59
+          }
+        ]
+      },
+      {
+        "id": "clm_e7dd4192fa6bb768",
+        "subject_id": "e_novak",
+        "predicate": "WORKED_ON",
+        "object_id": "e_orion",
+        "polarity": "negated",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Eva Novak did not work on Project Orion in 2023.",
+            "char_offset_start": 12,
+            "char_offset_end": 64
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_novak",
+      "steps": [
+        {
+          "predicate": "WORKED_ON",
+          "direction": "outgoing",
+          "target_type": "PROJECT"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_orion",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "COMPATIBLE_CLAIMS",
+    "expected_temporal_compatibility": "disjoint",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_orion"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_novak",
+        "e_orion"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Affirmed 2020 vs negated 2023 covers disjoint years and does not conflict."
+  },
+  {
+    "case_id": "NEI-007",
+    "category": "temporal_compatibility",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "186226901542335de3010bc687df4ed248599c4d6d8d1dc9f13703bb08a53091",
+        "source_uri": null,
+        "raw_text": "HR states Dr. Leo Cho was employed by Matrix Bio from 2012 to 2015.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "b726e6d30ae85f3fa7ee84d848fbec20183146aa4638f098572a3b146d2666d4",
+        "source_uri": null,
+        "raw_text": "HR states Dr. Leo Cho was employed by Matrix Bio from 2019 to 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_cho",
+        "canonical_name": "Dr. Leo Cho",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_mat",
+        "canonical_name": "Matrix Bio",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_76f8470ed4b9fea4",
+        "subject_id": "e_cho",
+        "predicate": "EMPLOYED_BY",
+        "object_id": "e_mat",
+        "polarity": "affirmed",
+        "temporal_scope": "2012-2015",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Leo Cho was employed by Matrix Bio from 2012 to 2015.",
+            "char_offset_start": 10,
+            "char_offset_end": 67
+          }
+        ]
+      },
+      {
+        "id": "clm_8bf8c4e52367a8f8",
+        "subject_id": "e_cho",
+        "predicate": "EMPLOYED_BY",
+        "object_id": "e_mat",
+        "polarity": "affirmed",
+        "temporal_scope": "2019-2023",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Leo Cho was employed by Matrix Bio from 2019 to 2023.",
+            "char_offset_start": 10,
+            "char_offset_end": 67
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_cho",
+      "steps": [
+        {
+          "predicate": "EMPLOYED_BY",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_mat",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "COMPATIBLE_CLAIMS",
+    "expected_temporal_compatibility": "disjoint",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_mat"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_cho",
+        "e_mat"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Two non-overlapping tenures at same org are compatible separate periods."
+  },
+  {
+    "case_id": "NEI-008",
+    "category": "temporal_compatibility",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "da49acca914a3391a1ccd174783663f4d58fb34593b531b87b387bffd79c34bf",
+        "source_uri": null,
+        "raw_text": "Registry records Dr. Mia Patel founded Aether Labs in 2018.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "5321bab589c5732d1b53049821b81956ead3e63ee575b16d0f14ccd350e0e2fe",
+        "source_uri": null,
+        "raw_text": "Charter states Dr. Mia Patel founded Aether Labs in 2022.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_patel",
+        "canonical_name": "Dr. Mia Patel",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_aether",
+        "canonical_name": "Aether Labs",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_62c22b98ecd86c0e",
+        "subject_id": "e_patel",
+        "predicate": "FOUNDED",
+        "object_id": "e_aether",
+        "polarity": "affirmed",
+        "temporal_scope": "2018",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Mia Patel founded Aether Labs in 2018.",
+            "char_offset_start": 17,
+            "char_offset_end": 59
+          }
+        ]
+      },
+      {
+        "id": "clm_953a2ee96faef5a2",
+        "subject_id": "e_patel",
+        "predicate": "FOUNDED",
+        "object_id": "e_aether",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Mia Patel founded Aether Labs in 2022.",
+            "char_offset_start": 15,
+            "char_offset_end": 57
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_patel",
+      "steps": [
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_aether",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "TEMPORAL_CONFLICT",
+    "expected_temporal_compatibility": "disjoint",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_aether"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_patel",
+        "e_aether"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Point event predicate FOUNDED with disjoint dates triggers TEMPORAL_CONFLICT."
+  },
+  {
+    "case_id": "NEI-009",
+    "category": "temporal_compatibility",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "178646c67c579b659c777ec073859bc5fc7de47a8331ea44fdefeeafbfd5da4f",
+        "source_uri": null,
+        "raw_text": "Bio notes Dr. Samira Khan worked on Project Helix since 2020.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_khan",
+        "canonical_name": "Dr. Samira Khan",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_helix",
+        "canonical_name": "Project Helix",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_1f6ba01a9fe65003",
+        "subject_id": "e_khan",
+        "predicate": "WORKED_ON",
+        "object_id": "e_helix",
+        "polarity": "affirmed",
+        "temporal_scope": "2020-present",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Samira Khan worked on Project Helix since 2020.",
+            "char_offset_start": 10,
+            "char_offset_end": 61
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_khan",
+      "steps": [
+        {
+          "predicate": "WORKED_ON",
+          "direction": "outgoing",
+          "target_type": "PROJECT"
+        }
+      ],
+      "temporal_constraint": "2023",
+      "max_hops": 1
+    },
+    "target_entity_id": "e_helix",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "open_ended_overlap",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_helix"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_khan",
+        "e_helix"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Open-ended ongoing interval covers 2023."
+  },
+  {
+    "case_id": "NEI-010",
+    "category": "temporal_compatibility",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "f866633daa0eb51212dbd5294d3c40e012c8c79ec005b7b2a7bfd8acd35f6b41",
+        "source_uri": null,
+        "raw_text": "Overview notes Vertex Labs developed PhotonCore Compiler.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_vtx",
+        "canonical_name": "Vertex Labs",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_pho",
+        "canonical_name": "PhotonCore Compiler",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_ec70f8bc649d9c40",
+        "subject_id": "e_vtx",
+        "predicate": "DEVELOPED",
+        "object_id": "e_pho",
+        "polarity": "affirmed",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Vertex Labs developed PhotonCore Compiler.",
+            "char_offset_start": 15,
+            "char_offset_end": 57
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_vtx",
+      "steps": [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "temporal_constraint": "2022",
+      "max_hops": 1
+    },
+    "target_entity_id": "e_pho",
+    "expected_supporting_sources": [],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "unknown",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Missing claim date cannot verify 2022 temporal constraint -> insufficient_evidence."
+  },
+  {
+    "case_id": "NEI-011",
+    "category": "temporal_compatibility",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "70aafe7a97b0d8dc42e7a76307f322f516dda9ac8244d78b287b0cb26fb033bf",
+        "source_uri": null,
+        "raw_text": "Filing records Axiom Corp is located in Zurich Hub in 2022.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "d6931d89419ec60d497350048cc8e8cce094f172646508ccd21a5ad68911ca0e",
+        "source_uri": null,
+        "raw_text": "Filing records Axiom Corp is located in Boston Cluster in 2024.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_ax",
+        "canonical_name": "Axiom Corp",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_zur",
+        "canonical_name": "Zurich Hub",
+        "type": "LOCATION",
+        "aliases": []
+      },
+      {
+        "id": "e_bos",
+        "canonical_name": "Boston Cluster",
+        "type": "LOCATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_639a4949e1b5396b",
+        "subject_id": "e_ax",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_zur",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Axiom Corp is located in Zurich Hub in 2022.",
+            "char_offset_start": 15,
+            "char_offset_end": 59
+          }
+        ]
+      },
+      {
+        "id": "clm_3ed39383887a8a14",
+        "subject_id": "e_ax",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_bos",
+        "polarity": "affirmed",
+        "temporal_scope": "2024",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Axiom Corp is located in Boston Cluster in 2024.",
+            "char_offset_start": 15,
+            "char_offset_end": 63
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_ax",
+      "steps": [
+        {
+          "predicate": "LOCATED_IN",
+          "direction": "outgoing",
+          "target_type": "LOCATION"
+        }
+      ],
+      "temporal_constraint": "2022",
+      "max_hops": 1
+    },
+    "target_entity_id": "e_zur",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "COMPATIBLE_CLAIMS",
+    "expected_temporal_compatibility": "disjoint",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_zur"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_ax",
+        "e_zur"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Relocation in 2024 is disjoint & outside 2022 temporal query scope."
+  },
+  {
+    "case_id": "NEI-012",
+    "category": "temporal_compatibility",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "c9529876ea9b7c784fb2ab718851bf7aa10e3ba94bca8ab6b2b5179cad60cf6a",
+        "source_uri": null,
+        "raw_text": "Notes state Orion Foundry funded Project Dawn around circa 2020.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "17ca4249e60c5f4d7f7e1e40f5fdbf995eb751cf3b6bd10e2b4734abdf9b75a6",
+        "source_uri": null,
+        "raw_text": "Errata claims Orion Foundry did not fund Project Dawn in 2021.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_ori",
+        "canonical_name": "Orion Foundry",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_dawn",
+        "canonical_name": "Project Dawn",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_fefa69b8b30e4162",
+        "subject_id": "e_ori",
+        "predicate": "FUNDED",
+        "object_id": "e_dawn",
+        "polarity": "affirmed",
+        "temporal_scope": "circa 2020",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Orion Foundry funded Project Dawn around circa 2020.",
+            "char_offset_start": 12,
+            "char_offset_end": 64
+          }
+        ]
+      },
+      {
+        "id": "clm_b74b7a2baff0a559",
+        "subject_id": "e_ori",
+        "predicate": "FUNDED",
+        "object_id": "e_dawn",
+        "polarity": "negated",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Orion Foundry did not fund Project Dawn in 2021.",
+            "char_offset_start": 14,
+            "char_offset_end": 62
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_ori",
+      "steps": [
+        {
+          "predicate": "FUNDED",
+          "direction": "outgoing",
+          "target_type": "PROJECT"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_dawn",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "EXPLICIT_NEGATION",
+    "expected_temporal_compatibility": "approximate_overlap",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_dawn"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_ori",
+        "e_dawn"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Approximate date tolerance +-1y links circa 2020 with 2021."
+  },
+  {
+    "case_id": "NEI-013",
+    "category": "predicate_specific_contradiction",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "dd7c43a6d3c117f6efc32f18e20d1c4c1f59cf1a426b1b1a0c69edcffaf13332",
+        "source_uri": null,
+        "raw_text": "Report confirms Vector Labs developed NeuroMesh in 2021. Report confirms Vector Labs developed PulseRuntime in 2021.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_vec",
+        "canonical_name": "Vector Labs",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_nm",
+        "canonical_name": "NeuroMesh",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      },
+      {
+        "id": "e_pr",
+        "canonical_name": "PulseRuntime",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_e1ad650441db4f5c",
+        "subject_id": "e_vec",
+        "predicate": "DEVELOPED",
+        "object_id": "e_nm",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Vector Labs developed NeuroMesh in 2021.",
+            "char_offset_start": 16,
+            "char_offset_end": 56
+          }
+        ]
+      },
+      {
+        "id": "clm_7cb118945de60e89",
+        "subject_id": "e_vec",
+        "predicate": "DEVELOPED",
+        "object_id": "e_pr",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D1",
+            "quote": "Vector Labs developed PulseRuntime in 2021.",
+            "char_offset_start": 73,
+            "char_offset_end": 116
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_vec",
+      "steps": [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_nm",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "COMPATIBLE_CLAIMS",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_nm",
+      "e_pr"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_vec",
+        "e_nm"
+      ],
+      [
+        "e_vec",
+        "e_pr"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Multiple technologies developed in same year do not contradict."
+  },
+  {
+    "case_id": "NEI-014",
+    "category": "predicate_specific_contradiction",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "cf85bba14c9de505117cc789aaee1d7d872d53ca6e596cc8fd190095c3096039",
+        "source_uri": null,
+        "raw_text": "Advisory list notes Dr. Paul Sato was employed by Alpine Lab from 2021 to 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "e2f197e0ee9db82e6c776ab26157555c05d8e45c765b175d3c63c78c1313cc9f",
+        "source_uri": null,
+        "raw_text": "Advisory list notes Dr. Paul Sato was employed by Meridian Lab from 2021 to 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_psato",
+        "canonical_name": "Dr. Paul Sato",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_alp",
+        "canonical_name": "Alpine Lab",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_mer",
+        "canonical_name": "Meridian Lab",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_1a521e1c5a1ce654",
+        "subject_id": "e_psato",
+        "predicate": "EMPLOYED_BY",
+        "object_id": "e_alp",
+        "polarity": "affirmed",
+        "temporal_scope": "2021-2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Paul Sato was employed by Alpine Lab from 2021 to 2023.",
+            "char_offset_start": 20,
+            "char_offset_end": 79
+          }
+        ]
+      },
+      {
+        "id": "clm_5da70f1a58fde601",
+        "subject_id": "e_psato",
+        "predicate": "EMPLOYED_BY",
+        "object_id": "e_mer",
+        "polarity": "affirmed",
+        "temporal_scope": "2021-2023",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Paul Sato was employed by Meridian Lab from 2021 to 2023.",
+            "char_offset_start": 20,
+            "char_offset_end": 81
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_psato",
+      "steps": [
+        {
+          "predicate": "EMPLOYED_BY",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_alp",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "COMPATIBLE_CLAIMS",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_alp",
+      "e_mer"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_psato",
+        "e_alp"
+      ],
+      [
+        "e_psato",
+        "e_mer"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Non-exclusive concurrent employments are compatible."
+  },
+  {
+    "case_id": "NEI-015",
+    "category": "predicate_specific_contradiction",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "bf90d95875b5a45f3d7d6c59592dae958b81408ce9a718e51c76ee3f6db0f5ed",
+        "source_uri": null,
+        "raw_text": "Contract verifies Dr. Nora Diaz was exclusively employed by Solis Corp from 2021 to 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "e6185bec644e85f5a46a9f0e419139d34ab873610d2e159d016cecd4195218c5",
+        "source_uri": null,
+        "raw_text": "Audit verifies Dr. Nora Diaz was employed by Delta AI from 2021 to 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_diaz",
+        "canonical_name": "Dr. Nora Diaz",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_sol",
+        "canonical_name": "Solis Corp",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_del",
+        "canonical_name": "Delta AI",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_1b550730b6624eac",
+        "subject_id": "e_diaz",
+        "predicate": "EMPLOYED_BY",
+        "object_id": "e_sol",
+        "polarity": "affirmed",
+        "temporal_scope": "2021-2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Nora Diaz was exclusively employed by Solis Corp from 2021 to 2023.",
+            "char_offset_start": 18,
+            "char_offset_end": 89
+          }
+        ],
+        "qualifiers": {
+          "exclusive": true
+        }
+      },
+      {
+        "id": "clm_5f4694a3fc0c5bc3",
+        "subject_id": "e_diaz",
+        "predicate": "EMPLOYED_BY",
+        "object_id": "e_del",
+        "polarity": "affirmed",
+        "temporal_scope": "2021-2023",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Nora Diaz was employed by Delta AI from 2021 to 2023.",
+            "char_offset_start": 15,
+            "char_offset_end": 72
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_diaz",
+      "steps": [
+        {
+          "predicate": "EMPLOYED_BY",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_sol",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "FUNCTIONAL_VALUE_CONFLICT",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_sol",
+      "e_del"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_diaz",
+        "e_sol"
+      ],
+      [
+        "e_diaz",
+        "e_del"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Exclusivity qualifier activates conflict between concurrent employers."
+  },
+  {
+    "case_id": "NEI-016",
+    "category": "predicate_specific_contradiction",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "bdf0f5df8053e88f3ac469649739fc6c8cedf75df7932318bf81679acceec288",
+        "source_uri": null,
+        "raw_text": "Tax record states Helios Photonics is located in Berlin Tech Park in 2024.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "25d222fe6ab3681ee0583c6bcd3b415782f2c91ee77ab19069372b9f98d400c0",
+        "source_uri": null,
+        "raw_text": "Registry states Helios Photonics is located in Lyon Science Hub in 2024.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_hp",
+        "canonical_name": "Helios Photonics",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_ber",
+        "canonical_name": "Berlin Tech Park",
+        "type": "LOCATION",
+        "aliases": []
+      },
+      {
+        "id": "e_lyo",
+        "canonical_name": "Lyon Science Hub",
+        "type": "LOCATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_341f569d48f3ae92",
+        "subject_id": "e_hp",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_ber",
+        "polarity": "affirmed",
+        "temporal_scope": "2024",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Helios Photonics is located in Berlin Tech Park in 2024.",
+            "char_offset_start": 18,
+            "char_offset_end": 74
+          }
+        ]
+      },
+      {
+        "id": "clm_c2c15a4bf04f5831",
+        "subject_id": "e_hp",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_lyo",
+        "polarity": "affirmed",
+        "temporal_scope": "2024",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Helios Photonics is located in Lyon Science Hub in 2024.",
+            "char_offset_start": 16,
+            "char_offset_end": 72
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_hp",
+      "steps": [
+        {
+          "predicate": "LOCATED_IN",
+          "direction": "outgoing",
+          "target_type": "LOCATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_ber",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "FUNCTIONAL_VALUE_CONFLICT",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_ber",
+      "e_lyo"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_hp",
+        "e_ber"
+      ],
+      [
+        "e_hp",
+        "e_lyo"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Simultaneous overlapping locations violate functional HQ uniqueness."
+  },
+  {
+    "case_id": "NEI-017",
+    "category": "predicate_specific_contradiction",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "c257ca53b1ad6119fc2aec65c32bcfb470d221c1ce1fef6ee9a29e783456cb48",
+        "source_uri": null,
+        "raw_text": "Directory shows Quanta Corp is located in Zurich Park as headquarters in 2024.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "eacb6cd55ca954486527f0e9d5a0656f5688c71d389319675e846d8658266529",
+        "source_uri": null,
+        "raw_text": "Directory shows Quanta Corp is located in Austin Campus as a branch office in 2024.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_qua",
+        "canonical_name": "Quanta Corp",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_zpk",
+        "canonical_name": "Zurich Park",
+        "type": "LOCATION",
+        "aliases": []
+      },
+      {
+        "id": "e_aus",
+        "canonical_name": "Austin Campus",
+        "type": "LOCATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_36817de70d620e44",
+        "subject_id": "e_qua",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_zpk",
+        "polarity": "affirmed",
+        "temporal_scope": "2024",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Quanta Corp is located in Zurich Park as headquarters in 2024.",
+            "char_offset_start": 16,
+            "char_offset_end": 78
+          }
+        ]
+      },
+      {
+        "id": "clm_93a7e99c28d534a9",
+        "subject_id": "e_qua",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_aus",
+        "polarity": "affirmed",
+        "temporal_scope": "2024",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Quanta Corp is located in Austin Campus as a branch office in 2024.",
+            "char_offset_start": 16,
+            "char_offset_end": 83
+          }
+        ],
+        "qualifiers": {
+          "branch_office": true
+        }
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_qua",
+      "steps": [
+        {
+          "predicate": "LOCATED_IN",
+          "direction": "outgoing",
+          "target_type": "LOCATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_zpk",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "COMPATIBLE_CLAIMS",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_zpk",
+      "e_aus"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_qua",
+        "e_zpk"
+      ],
+      [
+        "e_qua",
+        "e_aus"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Branch-office qualifier exempts concurrent secondary location from HQ conflict."
+  },
+  {
+    "case_id": "NEI-018",
+    "category": "predicate_specific_contradiction",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "e18803fea35af6342f9fac28eabaff9e310dd47d5ed0558b146f9f7ab18aff5e",
+        "source_uri": null,
+        "raw_text": "Leaflet states Spectral Labs is located in Ottawa Node.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "9db1379dc87a384b31d697c677f916e88bbe0d0b3e4237685924a51fd5ad793f",
+        "source_uri": null,
+        "raw_text": "Brochure states Spectral Labs is located in Helsinki Hub.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_spec",
+        "canonical_name": "Spectral Labs",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_ott",
+        "canonical_name": "Ottawa Node",
+        "type": "LOCATION",
+        "aliases": []
+      },
+      {
+        "id": "e_hel",
+        "canonical_name": "Helsinki Hub",
+        "type": "LOCATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_81b95ba7aca1039c",
+        "subject_id": "e_spec",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_ott",
+        "polarity": "affirmed",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Spectral Labs is located in Ottawa Node.",
+            "char_offset_start": 15,
+            "char_offset_end": 55
+          }
+        ]
+      },
+      {
+        "id": "clm_c7f6fa1cf90ca2dc",
+        "subject_id": "e_spec",
+        "predicate": "LOCATED_IN",
+        "object_id": "e_hel",
+        "polarity": "affirmed",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Spectral Labs is located in Helsinki Hub.",
+            "char_offset_start": 16,
+            "char_offset_end": 57
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_spec",
+      "steps": [
+        {
+          "predicate": "LOCATED_IN",
+          "direction": "outgoing",
+          "target_type": "LOCATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_ott",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "POTENTIAL_CONFLICT",
+    "expected_temporal_compatibility": "unknown",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_ott",
+      "e_hel"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_spec",
+        "e_ott"
+      ],
+      [
+        "e_spec",
+        "e_hel"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Missing dates on functional location conflict produces POTENTIAL_CONFLICT."
+  },
+  {
+    "case_id": "NEI-019",
+    "category": "duplicate_dependent_sources",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "d5fe6f5d7818db843fe59b5e4add1fb79a6ce149d095a9c824a815846aaa97ec",
+        "source_uri": null,
+        "raw_text": "Registry filing states Dr. Ivan Petrov founded Cobalt Robotics in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "d5fe6f5d7818db843fe59b5e4add1fb79a6ce149d095a9c824a815846aaa97ec",
+        "source_uri": null,
+        "raw_text": "Registry filing states Dr. Ivan Petrov founded Cobalt Robotics in 2021.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_pet",
+        "canonical_name": "Dr. Ivan Petrov",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_cob",
+        "canonical_name": "Cobalt Robotics",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_3edb18d07e6e6fe9",
+        "subject_id": "e_pet",
+        "predicate": "FOUNDED",
+        "object_id": "e_cob",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Ivan Petrov founded Cobalt Robotics in 2021.",
+            "char_offset_start": 23,
+            "char_offset_end": 71
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Ivan Petrov founded Cobalt Robotics in 2021.",
+            "char_offset_start": 23,
+            "char_offset_end": 71
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_pet",
+      "steps": [
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_cob",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_cob"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_pet",
+        "e_cob"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Exact duplicate documents collapse into 1 dependency group."
+  },
+  {
+    "case_id": "NEI-020",
+    "category": "duplicate_dependent_sources",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "ed0783e06694e099c728d8e7f449548bb0c6c5423f7a82f2e25d99b76cfd796b",
+        "source_uri": null,
+        "raw_text": "ANNUAL BRIEF: Dr. Ivan Petrov founded Cobalt Robotics in 2021 after leaving MIT. The team expanded to Zurich later.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "2f8bebd8a8fb827007d35ac707fb14e8d9c5a2dff21dde30f5a964094983398e",
+        "source_uri": null,
+        "raw_text": "NEWSLETTER DIGEST ON HARDWARE FIRMS: Dr. Ivan Petrov founded Cobalt Robotics in 2021 after leaving MIT. Industry analysts applauded.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_pet",
+        "canonical_name": "Dr. Ivan Petrov",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_cob",
+        "canonical_name": "Cobalt Robotics",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_3edb18d07e6e6fe9",
+        "subject_id": "e_pet",
+        "predicate": "FOUNDED",
+        "object_id": "e_cob",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Ivan Petrov founded Cobalt Robotics in 2021 after leaving MIT.",
+            "char_offset_start": 14,
+            "char_offset_end": 80
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Ivan Petrov founded Cobalt Robotics in 2021 after leaving MIT.",
+            "char_offset_start": 37,
+            "char_offset_end": 103
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_pet",
+      "steps": [
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_cob",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_cob"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_pet",
+        "e_cob"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Identical copied passage across different wrapper texts forms 1 group."
+  },
+  {
+    "case_id": "NEI-021",
+    "category": "duplicate_dependent_sources",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "5beab0d40c142d19b0986b6987d145bafc910d764cff08b5afe5f3b6cafef715",
+        "source_uri": null,
+        "raw_text": "Corporate filings confirm Polaris Quantum developed CryoNode Compiler in 2022 for cryogenic clusters.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "6165f92200b39035ae1349b94db8837f7fcbc69fa0218714288497f8833d2b16",
+        "source_uri": null,
+        "raw_text": "Corporate filings confirm Polaris Quantum developed CryoNode Compiler in 2022 for cryogenic cluster units.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_pol",
+        "canonical_name": "Polaris Quantum",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_cryo",
+        "canonical_name": "CryoNode Compiler",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_5492652cb7fc9670",
+        "subject_id": "e_pol",
+        "predicate": "DEVELOPED",
+        "object_id": "e_cryo",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Polaris Quantum developed CryoNode Compiler in 2022 for cryogenic clusters.",
+            "char_offset_start": 26,
+            "char_offset_end": 101
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Polaris Quantum developed CryoNode Compiler in 2022 for cryogenic cluster units.",
+            "char_offset_start": 26,
+            "char_offset_end": 106
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_pol",
+      "steps": [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_cryo",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_cryo"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_pol",
+        "e_cryo"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Near-duplicate phrasing clusters under char n-gram similarity."
+  },
+  {
+    "case_id": "NEI-022",
+    "category": "duplicate_dependent_sources",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "0b075ca275493e97df50fbb378191a3c7152850d3efee89ccd98038d74a13f71",
+        "source_uri": null,
+        "raw_text": "Original registry filing proves Vega Computing funded Project Nimbus in 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "8363d8a2911b4809a4eae496e00c4fc0726d918646c078cfbd5d2d5e0d32d3cd",
+        "source_uri": null,
+        "raw_text": "According to D1, Vega Computing funded Project Nimbus in 2023 during Q2 allocation.",
+        "metadata": {
+          "cites_document_id": "D1"
+        }
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_veg",
+        "canonical_name": "Vega Computing",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_nim",
+        "canonical_name": "Project Nimbus",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_8addc414920115a3",
+        "subject_id": "e_veg",
+        "predicate": "FUNDED",
+        "object_id": "e_nim",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Vega Computing funded Project Nimbus in 2023.",
+            "char_offset_start": 32,
+            "char_offset_end": 77
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Vega Computing funded Project Nimbus in 2023 during Q2 allocation.",
+            "char_offset_start": 17,
+            "char_offset_end": 83
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_veg",
+      "steps": [
+        {
+          "predicate": "FUNDED",
+          "direction": "outgoing",
+          "target_type": "PROJECT"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_nim",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_nim"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_veg",
+        "e_nim"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Secondary report citing D1 is grouped with primary source D1."
+  },
+  {
+    "case_id": "NEI-023",
+    "category": "duplicate_dependent_sources",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "b36a2fa954ec42eebd4c7b9fe4d12891d32434073baa724decc0caaef812d5d3",
+        "source_uri": null,
+        "raw_text": "Alpha wire dispatch reports Dr. Ada Rossi authored Quantum Monograph in 2021.",
+        "metadata": {
+          "source_origin": "wire_alpha"
+        }
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "e9005353b7caa983aae4b01154e250254408e71a22c8bd9c0843584e3fcf8f24",
+        "source_uri": null,
+        "raw_text": "Mirror syndicate bulletin states Dr. Ada Rossi authored Quantum Monograph in 2021.",
+        "metadata": {
+          "source_origin": "wire_alpha"
+        }
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "02670605b3a7265c6688bdc3d892fc42ae9778da7fca1ac655a0440e348aabc4",
+        "source_uri": null,
+        "raw_text": "Independent library catalog records Dr. Ada Rossi authored Quantum Monograph in 2021.",
+        "metadata": {
+          "source_origin": "ieee_direct"
+        }
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_rossi",
+        "canonical_name": "Dr. Ada Rossi",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_qm",
+        "canonical_name": "Quantum Monograph",
+        "type": "PUBLICATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_5352518f327db9df",
+        "subject_id": "e_rossi",
+        "predicate": "AUTHORED",
+        "object_id": "e_qm",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Ada Rossi authored Quantum Monograph in 2021.",
+            "char_offset_start": 28,
+            "char_offset_end": 77
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Ada Rossi authored Quantum Monograph in 2021.",
+            "char_offset_start": 33,
+            "char_offset_end": 82
+          },
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Dr. Ada Rossi authored Quantum Monograph in 2021.",
+            "char_offset_start": 36,
+            "char_offset_end": 85
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_rossi",
+      "steps": [
+        {
+          "predicate": "AUTHORED",
+          "direction": "outgoing",
+          "target_type": "PUBLICATION"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_qm",
+    "expected_supporting_sources": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2"
+      ],
+      [
+        "D3"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_qm"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_rossi",
+        "e_qm"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Shared wire_alpha collapses D1 & D2 while D3 remains an independent second group."
+  },
+  {
+    "case_id": "NEI-024",
+    "category": "duplicate_dependent_sources",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "25622f0f55468164eb35cc161e79641d20d5c6e1bc54af338242bf08a03a4a53",
+        "source_uri": null,
+        "raw_text": "Citing EXT_UNINDEXED_99, Beta Lab uses TensorBus Engine in production.",
+        "metadata": {
+          "independence_unknown": true
+        }
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_beta",
+        "canonical_name": "Beta Lab",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_tb",
+        "canonical_name": "TensorBus Engine",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_21f71b8f5ba6ce59",
+        "subject_id": "e_beta",
+        "predicate": "USES",
+        "object_id": "e_tb",
+        "polarity": "affirmed",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Beta Lab uses TensorBus Engine in production.",
+            "char_offset_start": 25,
+            "char_offset_end": 70
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_beta",
+      "steps": [
+        {
+          "predicate": "USES",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_tb",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "unknown",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_tb"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_beta",
+        "e_tb"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "expected_independence_status": "unknown",
+    "annotation_notes": "Unverified external citation prevents asserting established independence."
+  },
+  {
+    "case_id": "NEI-025",
+    "category": "single_source_ablation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "d7a83560bc920fd46b22107a8d48c7823f7ae4c3e22a5f1bc36b67dd254ba237",
+        "source_uri": null,
+        "raw_text": "Official certificate records Zeta Corp acquired Alpha Robotics in 2022.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_zeta",
+        "canonical_name": "Zeta Corp",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_alp",
+        "canonical_name": "Alpha Robotics",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_712295b72caf742f",
+        "subject_id": "e_zeta",
+        "predicate": "ACQUIRED",
+        "object_id": "e_alp",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Zeta Corp acquired Alpha Robotics in 2022.",
+            "char_offset_start": 29,
+            "char_offset_end": 71
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_zeta",
+      "steps": [
+        {
+          "predicate": "ACQUIRED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "excluded_document_ids": [
+        "D1"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_alp",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_zeta",
+        "e_alp"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Ablating sole critical document D1 leaves zero surviving answers."
+  },
+  {
+    "case_id": "NEI-026",
+    "category": "single_source_ablation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "6cf96e29f01ef0fafd17bac7f9ea34ac4c87cd9e2f95394c9fd8187e06f09209",
+        "source_uri": null,
+        "raw_text": "Filing one confirms Zeta Corp acquired Alpha Robotics in 2022.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "56d4f6489325043e14704c628208ebc027400da4281bdf298c75c2225abd334e",
+        "source_uri": null,
+        "raw_text": "Separate press release dated October confirms Zeta Corp acquired Alpha Robotics in 2022 cleanly.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_zeta",
+        "canonical_name": "Zeta Corp",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_alp",
+        "canonical_name": "Alpha Robotics",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_712295b72caf742f",
+        "subject_id": "e_zeta",
+        "predicate": "ACQUIRED",
+        "object_id": "e_alp",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Zeta Corp acquired Alpha Robotics in 2022.",
+            "char_offset_start": 20,
+            "char_offset_end": 62
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Zeta Corp acquired Alpha Robotics in 2022 cleanly.",
+            "char_offset_start": 46,
+            "char_offset_end": 96
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_zeta",
+      "steps": [
+        {
+          "predicate": "ACQUIRED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "excluded_document_ids": [
+        "D1"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_alp",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_alp"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_zeta",
+        "e_alp"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Claim survives exclusion of D1 via independent corroboration in D2."
+  },
+  {
+    "case_id": "NEI-027",
+    "category": "single_source_ablation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "7364fc69da7936474f83740dda9ce0d5d36ee6fcad372b8c9879d53e661a8e33",
+        "source_uri": null,
+        "raw_text": "Registry A records Dr. Kenji Ito worked on Project Tidewater in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "af0a2d03ab3388f955e4b1e2aa915f1c4b3db00c7f5f8fbf7a950032a57db7d5",
+        "source_uri": null,
+        "raw_text": "Distinct university archive confirms Dr. Kenji Ito worked on Project Tidewater in 2021 accurately.",
+        "metadata": {}
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "8a2500179f73af068a62c257f1088a81bd42dedd7fdc2863a4d1b6b0f693b5de",
+        "source_uri": null,
+        "raw_text": "Spinout charter confirms Dr. Kenji Ito founded Tidewater Robotics in 2022.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_tide_p",
+        "canonical_name": "Project Tidewater",
+        "type": "PROJECT",
+        "aliases": []
+      },
+      {
+        "id": "e_ito",
+        "canonical_name": "Dr. Kenji Ito",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_tide_o",
+        "canonical_name": "Tidewater Robotics",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_36b89f79c3a57057",
+        "subject_id": "e_ito",
+        "predicate": "WORKED_ON",
+        "object_id": "e_tide_p",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Kenji Ito worked on Project Tidewater in 2021.",
+            "char_offset_start": 19,
+            "char_offset_end": 69
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Kenji Ito worked on Project Tidewater in 2021 accurately.",
+            "char_offset_start": 37,
+            "char_offset_end": 98
+          }
+        ]
+      },
+      {
+        "id": "clm_16b1ffeb6f82539f",
+        "subject_id": "e_ito",
+        "predicate": "FOUNDED",
+        "object_id": "e_tide_o",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Dr. Kenji Ito founded Tidewater Robotics in 2022.",
+            "char_offset_start": 25,
+            "char_offset_end": 74
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_tide_p",
+      "steps": [
+        {
+          "predicate": "WORKED_ON",
+          "direction": "incoming",
+          "target_type": "PERSON"
+        },
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 2
+    },
+    "target_entity_id": "e_tide_o",
+    "expected_supporting_sources": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ],
+      [
+        "D3"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "compatible",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_tide_o"
+    ],
+    "expected_critical_sources": [
+      "D3"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_tide_p",
+        "e_ito",
+        "e_tide_o"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Bottleneck document D3 on hop 2 is sole critical source."
+  },
+  {
+    "case_id": "NEI-028",
+    "category": "single_source_ablation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "3fbcee2feba93065b10aa71d36ebd3460a150a0823857825e3a47332671fcc7e",
+        "source_uri": null,
+        "raw_text": "Incorporation certificate shows Dr. Clara Lin founded OmniBio Systems in 2020.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "c32d6e44d310b451d4440fe2809e362dad81092acc7ecc4a8adff0cc3fb77e2e",
+        "source_uri": null,
+        "raw_text": "Gossip memo alleges Dr. Clara Lin did not found OmniBio Systems in 2020.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_clin",
+        "canonical_name": "Dr. Clara Lin",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_obio",
+        "canonical_name": "OmniBio Systems",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_dab31a52c4002c94",
+        "subject_id": "e_clin",
+        "predicate": "FOUNDED",
+        "object_id": "e_obio",
+        "polarity": "affirmed",
+        "temporal_scope": "2020",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Clara Lin founded OmniBio Systems in 2020.",
+            "char_offset_start": 32,
+            "char_offset_end": 78
+          }
+        ]
+      },
+      {
+        "id": "clm_72a216866e2b6d81",
+        "subject_id": "e_clin",
+        "predicate": "FOUNDED",
+        "object_id": "e_obio",
+        "polarity": "negated",
+        "temporal_scope": "2020",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Clara Lin did not found OmniBio Systems in 2020.",
+            "char_offset_start": 20,
+            "char_offset_end": 72
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_clin",
+      "steps": [
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "excluded_document_ids": [
+        "D2"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_obio",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_obio"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_contradiction_altering_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_clin",
+        "e_obio"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Removing disputing D2 transitions baseline disputed state to undisputed success."
+  },
+  {
+    "case_id": "NEI-029",
+    "category": "single_source_ablation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "8aa6e5d5b75e7ab6d14c5cd1b8e9d6b33bc5471dc2e61061a01c4e786737d5e8",
+        "source_uri": null,
+        "raw_text": "Log shows Dr. Amy Cho worked on Project Lattice in 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "367eababf0c68b2bb02aaf25c7bba82206d2f53a3baac3cf76f1611338c421bd",
+        "source_uri": null,
+        "raw_text": "Separate log shows Dr. Ben Wu worked on Project Lattice in 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_lat",
+        "canonical_name": "Project Lattice",
+        "type": "PROJECT",
+        "aliases": []
+      },
+      {
+        "id": "e_acho",
+        "canonical_name": "Dr. Amy Cho",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_bwu",
+        "canonical_name": "Dr. Ben Wu",
+        "type": "PERSON",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_1fcc0b04381fd34f",
+        "subject_id": "e_acho",
+        "predicate": "WORKED_ON",
+        "object_id": "e_lat",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Amy Cho worked on Project Lattice in 2023.",
+            "char_offset_start": 10,
+            "char_offset_end": 56
+          }
+        ]
+      },
+      {
+        "id": "clm_e0c9290d54466705",
+        "subject_id": "e_bwu",
+        "predicate": "WORKED_ON",
+        "object_id": "e_lat",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Ben Wu worked on Project Lattice in 2023.",
+            "char_offset_start": 19,
+            "char_offset_end": 64
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_lat",
+      "steps": [
+        {
+          "predicate": "WORKED_ON",
+          "direction": "incoming",
+          "target_type": "PERSON"
+        }
+      ],
+      "excluded_document_ids": [
+        "D2"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_acho",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_acho"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_lat",
+        "e_acho"
+      ],
+      [
+        "e_lat",
+        "e_bwu"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Excluding D2 removes Ben Wu while retaining Amy Cho."
+  },
+  {
+    "case_id": "NEI-030",
+    "category": "single_source_ablation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "2831170e05a0adc59b6d5e2759c4ae122bd7534b3554013e1b9403df72985610",
+        "source_uri": null,
+        "raw_text": "Archive confirms Sigma Systems uses ChronoGraph Engine in operations.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_sig",
+        "canonical_name": "Sigma Systems",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_cg",
+        "canonical_name": "ChronoGraph Engine",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_ed786c59a8d2a03d",
+        "subject_id": "e_sig",
+        "predicate": "USES",
+        "object_id": "e_cg",
+        "polarity": "affirmed",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Wrong unmatched fabricated snippet",
+            "char_offset_start": 0,
+            "char_offset_end": 34,
+            "classification": "INVALID"
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_sig",
+      "steps": [
+        {
+          "predicate": "USES",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "enforce_evidence_eligibility": true,
+      "max_hops": 1
+    },
+    "target_entity_id": "e_cg",
+    "expected_supporting_sources": [],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "not_applicable",
+    "expected_evidence_eligibility": "excluded_invalid",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [],
+    "expected_provenance_complete": false,
+    "annotation_notes": "Strict evidence eligibility gate rejects INVALID non-matching quote."
+  },
+  {
+    "case_id": "NEI-031",
+    "category": "multi_source_group_ablation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "5a9bbe96c908ce5353ac27468ea5503306c4975a4daf87fec1c336e7d82bc443",
+        "source_uri": null,
+        "raw_text": "Archive states Dr. Yuki Mori developed OpticPulse Sensor in 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "5a9bbe96c908ce5353ac27468ea5503306c4975a4daf87fec1c336e7d82bc443",
+        "source_uri": null,
+        "raw_text": "Archive states Dr. Yuki Mori developed OpticPulse Sensor in 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_mori",
+        "canonical_name": "Dr. Yuki Mori",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_op",
+        "canonical_name": "OpticPulse Sensor",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_04f8be298b2d7ab5",
+        "subject_id": "e_mori",
+        "predicate": "DEVELOPED",
+        "object_id": "e_op",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Archive states Dr. Yuki Mori developed OpticPulse Sensor in 2023.",
+            "char_offset_start": 0,
+            "char_offset_end": 65
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Archive states Dr. Yuki Mori developed OpticPulse Sensor in 2023.",
+            "char_offset_start": 0,
+            "char_offset_end": 65
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_mori",
+      "steps": [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "excluded_source_groups": [
+        "srcgrp_D1"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_op",
+    "expected_supporting_sources": [
+      "D1",
+      "D2"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_critical_groups": [
+      "srcgrp_D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_mori",
+        "e_op"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Collective group exclusion defeats illusion of robustness from copied docs."
+  },
+  {
+    "case_id": "NEI-032",
+    "category": "multi_source_group_ablation",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "056f30f3eefb35e8cac68854b947cb14712ccd5495d6092627ede31a723ba6af",
+        "source_uri": null,
+        "raw_text": "PRESS MIRROR: Official release confirms Photon Works developed LaserLink Bus in 2022. Available worldwide.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "7f0659761d7fac749e17d53871ae5fa4297289acffe54404ba543cb3fb0acd8e",
+        "source_uri": null,
+        "raw_text": "TRADE REPRINT: Official release confirms Photon Works developed LaserLink Bus in 2022. Available worldwide.",
+        "metadata": {}
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "f3d71a9a1c975b50df3aaa6e7162b039ad5588668c5a2274b23ce50ca2e4e3ed",
+        "source_uri": null,
+        "raw_text": "Independent benchmark audit confirms Photon Works developed LaserLink Bus in 2022 independently.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_pw",
+        "canonical_name": "Photon Works",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_llb",
+        "canonical_name": "LaserLink Bus",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_819609c0b5f017cc",
+        "subject_id": "e_pw",
+        "predicate": "DEVELOPED",
+        "object_id": "e_llb",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Official release confirms Photon Works developed LaserLink Bus in 2022.",
+            "char_offset_start": 14,
+            "char_offset_end": 85
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Official release confirms Photon Works developed LaserLink Bus in 2022.",
+            "char_offset_start": 15,
+            "char_offset_end": 86
+          },
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Photon Works developed LaserLink Bus in 2022 independently.",
+            "char_offset_start": 37,
+            "char_offset_end": 96
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_pw",
+      "steps": [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "excluded_source_groups": [
+        "srcgrp_D1"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_llb",
+    "expected_supporting_sources": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2"
+      ],
+      [
+        "D3"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_llb"
+    ],
+    "expected_critical_sources": [],
+    "expected_critical_groups": [],
+    "expected_reasoning_paths": [
+      [
+        "e_pw",
+        "e_llb"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Excluding dependent cluster grp_1 preserves conclusion via independent D3."
+  },
+  {
+    "case_id": "NEI-033",
+    "category": "multi_source_group_ablation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "c7316cb3bbf8660056ffa9dca6118fd40e755844c77e5e034d0572f6d250e986",
+        "source_uri": null,
+        "raw_text": "Primary ledger shows Cobalt Fund funded Project Starlight in 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "d27b84491b3127ebc18365255e2e1e98abb265f8e5c8f5022c1fd186fda13d0f",
+        "source_uri": null,
+        "raw_text": "According to D1, Cobalt Fund funded Project Starlight in 2023 during spring.",
+        "metadata": {
+          "cites_document_id": "D1"
+        }
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "7c6ceb6edb8e67a8dab176a4926876854f544d890e1c970ca9e87e0ff1442fdf",
+        "source_uri": null,
+        "raw_text": "Primary ledger shows Cobalt Fund funded Project Starlight in 2023 accurately.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_cf",
+        "canonical_name": "Cobalt Fund",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_star",
+        "canonical_name": "Project Starlight",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_7196bf1d0d2eb033",
+        "subject_id": "e_cf",
+        "predicate": "FUNDED",
+        "object_id": "e_star",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Cobalt Fund funded Project Starlight in 2023.",
+            "char_offset_start": 21,
+            "char_offset_end": 66
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Cobalt Fund funded Project Starlight in 2023 during spring.",
+            "char_offset_start": 17,
+            "char_offset_end": 76
+          },
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Cobalt Fund funded Project Starlight in 2023 accurately.",
+            "char_offset_start": 21,
+            "char_offset_end": 77
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_cf",
+      "steps": [
+        {
+          "predicate": "FUNDED",
+          "direction": "outgoing",
+          "target_type": "PROJECT"
+        }
+      ],
+      "excluded_source_groups": [
+        "srcgrp_D1"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_star",
+    "expected_supporting_sources": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1",
+        "D2",
+        "D3"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_critical_groups": [
+      "srcgrp_D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_cf",
+        "e_star"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Transitive cluster (D1 cited by D2, near-duplicate D3) has group_removal_robustness=0.0."
+  },
+  {
+    "case_id": "NEI-034",
+    "category": "multi_source_group_ablation",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "23c87bab0a093ae5823dd07aea59931eb60f0b79402be0d67d8f36031a37e448",
+        "source_uri": null,
+        "raw_text": "Report A states Nexus Grid developed MeshKernel in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "4e478ae627d1f412e781c0ee3046f7f8959dbffc0fa020d5d8ffd64c25871984",
+        "source_uri": null,
+        "raw_text": "Completely separate lab review verifies Nexus Grid developed MeshKernel in 2022.",
+        "metadata": {
+          "source_origin": "lab_b"
+        }
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "fc117b4d21fb34ba4eb232ce0591907b75a2eecf2bedec7a09baa3e77d54ae82",
+        "source_uri": null,
+        "raw_text": "Independent third audit confirms Nexus Grid developed MeshKernel in 2023.",
+        "metadata": {
+          "source_origin": "audit_c"
+        }
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_ng",
+        "canonical_name": "Nexus Grid",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_mk",
+        "canonical_name": "MeshKernel",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_77b58434caf775a3",
+        "subject_id": "e_ng",
+        "predicate": "DEVELOPED",
+        "object_id": "e_mk",
+        "polarity": "affirmed",
+        "temporal_scope": "2021-2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Nexus Grid developed MeshKernel in 2021.",
+            "char_offset_start": 16,
+            "char_offset_end": 56
+          },
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Nexus Grid developed MeshKernel in 2022.",
+            "char_offset_start": 40,
+            "char_offset_end": 80
+          },
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Nexus Grid developed MeshKernel in 2023.",
+            "char_offset_start": 33,
+            "char_offset_end": 73
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_ng",
+      "steps": [
+        {
+          "predicate": "DEVELOPED",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "excluded_document_ids": [
+        "D1",
+        "D2"
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_mk",
+    "expected_supporting_sources": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ],
+      [
+        "D3"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "overlapping",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_mk"
+    ],
+    "expected_critical_sources": [],
+    "expected_critical_groups": [],
+    "expected_reasoning_paths": [
+      [
+        "e_ng",
+        "e_mk"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Claim remains eligible when 1 of 3 independent sources (D3) survives exclusion."
+  },
+  {
+    "case_id": "NEI-035",
+    "category": "alternative_reasoning_paths",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "dfed262de444bff40bbc19aa284ef81504cf3781c5a696a21a5a5feee7b54460",
+        "source_uri": null,
+        "raw_text": "Roster notes Dr. Liam Cole worked on Project Halo in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "dc0466047adbf0fa6e2155cbd08b1b87448b47d2cda987fca759fefbdbef9a54",
+        "source_uri": null,
+        "raw_text": "Archive states Dr. Liam Cole founded Halo Systems in 2022.",
+        "metadata": {}
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "62003efa9c6bbbc3dbc0152208fbe39b0bd95d55d26ac24591c8805d4be01a4a",
+        "source_uri": null,
+        "raw_text": "Different roster shows Dr. Sara Beck worked on Project Halo in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D4",
+        "title": "Document D4",
+        "source_type": "synthetic",
+        "content_hash": "55eb11e94e026f0c74e65f0a85c58ad8504a23b406d9435c9f3288ba50593ce7",
+        "source_uri": null,
+        "raw_text": "Corporate registry confirms Dr. Sara Beck founded Halo Systems in 2022.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_halo_p",
+        "canonical_name": "Project Halo",
+        "type": "PROJECT",
+        "aliases": []
+      },
+      {
+        "id": "e_cole",
+        "canonical_name": "Dr. Liam Cole",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_beck",
+        "canonical_name": "Dr. Sara Beck",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_halo_o",
+        "canonical_name": "Halo Systems",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_52e5facc982542fd",
+        "subject_id": "e_cole",
+        "predicate": "WORKED_ON",
+        "object_id": "e_halo_p",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Liam Cole worked on Project Halo in 2021.",
+            "char_offset_start": 13,
+            "char_offset_end": 58
+          }
+        ]
+      },
+      {
+        "id": "clm_66d30f9b87e6ab2b",
+        "subject_id": "e_cole",
+        "predicate": "FOUNDED",
+        "object_id": "e_halo_o",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Liam Cole founded Halo Systems in 2022.",
+            "char_offset_start": 15,
+            "char_offset_end": 58
+          }
+        ]
+      },
+      {
+        "id": "clm_2d80d8535bf7ff05",
+        "subject_id": "e_beck",
+        "predicate": "WORKED_ON",
+        "object_id": "e_halo_p",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Dr. Sara Beck worked on Project Halo in 2021.",
+            "char_offset_start": 23,
+            "char_offset_end": 68
+          }
+        ]
+      },
+      {
+        "id": "clm_a61b29cd0acd8f92",
+        "subject_id": "e_beck",
+        "predicate": "FOUNDED",
+        "object_id": "e_halo_o",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev4",
+            "document_id": "D4",
+            "quote": "Dr. Sara Beck founded Halo Systems in 2022.",
+            "char_offset_start": 28,
+            "char_offset_end": 71
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_halo_p",
+      "steps": [
+        {
+          "predicate": "WORKED_ON",
+          "direction": "incoming",
+          "target_type": "PERSON"
+        },
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "excluded_document_ids": [
+        "D1"
+      ],
+      "max_hops": 2
+    },
+    "target_entity_id": "e_halo_o",
+    "expected_supporting_sources": [
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ],
+      [
+        "D3"
+      ],
+      [
+        "D4"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "compatible",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_halo_o"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_halo_p",
+        "e_cole",
+        "e_halo_o"
+      ],
+      [
+        "e_halo_p",
+        "e_beck",
+        "e_halo_o"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Ablating D1 removes path 1 but alternative evidence-bearing path via Beck survives."
+  },
+  {
+    "case_id": "NEI-036",
+    "category": "alternative_reasoning_paths",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "97c279b60c01835353f4f554203013618254b367c542860a5b6e5533136696cd",
+        "source_uri": null,
+        "raw_text": "Ledger records Dr. Liam Cole worked on Project Halo in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "318d313b13256b64aa5055a38fdc8c8174398ea34585d4c019bd6eecec2a538a",
+        "source_uri": null,
+        "raw_text": "Dispute says Dr. Liam Cole did not work on Project Halo in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "eabe8ab8a482e601e52c377723f0aa207bda3ee6d207fffbbd4f670c62dcc5f1",
+        "source_uri": null,
+        "raw_text": "Ledger confirms Dr. Liam Cole founded Halo Systems in 2022.",
+        "metadata": {}
+      },
+      {
+        "id": "D4",
+        "title": "Document D4",
+        "source_type": "synthetic",
+        "content_hash": "2bc02621cacc0745284885527acbf717a1ad6fcf042d0a7aaa05d228d5165c39",
+        "source_uri": null,
+        "raw_text": "Archive verifies Dr. Sara Beck worked on Project Halo in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D5",
+        "title": "Document D5",
+        "source_type": "synthetic",
+        "content_hash": "be60122ab678ce5483ff2d3579331c7803aae79929e2b54d7f790a96ae66914d",
+        "source_uri": null,
+        "raw_text": "Registry verifies Dr. Sara Beck founded Halo Systems in 2022.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_halo_p",
+        "canonical_name": "Project Halo",
+        "type": "PROJECT",
+        "aliases": []
+      },
+      {
+        "id": "e_cole",
+        "canonical_name": "Dr. Liam Cole",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_beck",
+        "canonical_name": "Dr. Sara Beck",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_halo_o",
+        "canonical_name": "Halo Systems",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_52e5facc982542fd",
+        "subject_id": "e_cole",
+        "predicate": "WORKED_ON",
+        "object_id": "e_halo_p",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Liam Cole worked on Project Halo in 2021.",
+            "char_offset_start": 15,
+            "char_offset_end": 60
+          }
+        ]
+      },
+      {
+        "id": "clm_d6f877d01efcaeb0",
+        "subject_id": "e_cole",
+        "predicate": "WORKED_ON",
+        "object_id": "e_halo_p",
+        "polarity": "negated",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Dr. Liam Cole did not work on Project Halo in 2021.",
+            "char_offset_start": 13,
+            "char_offset_end": 64
+          }
+        ]
+      },
+      {
+        "id": "clm_66d30f9b87e6ab2b",
+        "subject_id": "e_cole",
+        "predicate": "FOUNDED",
+        "object_id": "e_halo_o",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Dr. Liam Cole founded Halo Systems in 2022.",
+            "char_offset_start": 16,
+            "char_offset_end": 59
+          }
+        ]
+      },
+      {
+        "id": "clm_2d80d8535bf7ff05",
+        "subject_id": "e_beck",
+        "predicate": "WORKED_ON",
+        "object_id": "e_halo_p",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev4",
+            "document_id": "D4",
+            "quote": "Dr. Sara Beck worked on Project Halo in 2021.",
+            "char_offset_start": 17,
+            "char_offset_end": 62
+          }
+        ]
+      },
+      {
+        "id": "clm_a61b29cd0acd8f92",
+        "subject_id": "e_beck",
+        "predicate": "FOUNDED",
+        "object_id": "e_halo_o",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev5",
+            "document_id": "D5",
+            "quote": "Dr. Sara Beck founded Halo Systems in 2022.",
+            "char_offset_start": 18,
+            "char_offset_end": 61
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_halo_p",
+      "steps": [
+        {
+          "predicate": "WORKED_ON",
+          "direction": "incoming",
+          "target_type": "PERSON"
+        },
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "max_hops": 2
+    },
+    "target_entity_id": "e_halo_o",
+    "expected_supporting_sources": [
+      "D1",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "expected_opposing_sources": [
+      "D2"
+    ],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D3"
+      ],
+      [
+        "D4"
+      ],
+      [
+        "D5"
+      ]
+    ],
+    "expected_conflict_status": true,
+    "expected_conflict_type": "EXPLICIT_NEGATION",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_halo_o"
+    ],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [
+      [
+        "e_halo_p",
+        "e_beck",
+        "e_halo_o"
+      ],
+      [
+        "e_halo_p",
+        "e_cole",
+        "e_halo_o"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Undisputed alternative path Beck wins higher path confidence than disputed Cole path."
+  },
+  {
+    "case_id": "NEI-037",
+    "category": "alternative_reasoning_paths",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "b433190b35053dcaecc3ff7400cc846b4c2a27612ebe4a4cc4e6a3023a07f18b",
+        "source_uri": null,
+        "raw_text": "Catalog shows Dr. Amy Cho worked on Project Lattice in 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "85274fe4d501b9e58be79c35374b72878bd7d105c36ca51c75a98b4d94ef6a0d",
+        "source_uri": null,
+        "raw_text": "Separate dispute claims unrelated Gamma Corp did not found Project Unrelated in 2021.",
+        "metadata": {}
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "5d06347dedec93e399457ff4ed2e945ca5da2be4429af9187488dfbaebe33f8c",
+        "source_uri": null,
+        "raw_text": "Catalog claims Gamma Corp founded Project Unrelated in 2021.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_lat",
+        "canonical_name": "Project Lattice",
+        "type": "PROJECT",
+        "aliases": []
+      },
+      {
+        "id": "e_acho",
+        "canonical_name": "Dr. Amy Cho",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_gam",
+        "canonical_name": "Gamma Corp",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_unr",
+        "canonical_name": "Project Unrelated",
+        "type": "PROJECT",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_1fcc0b04381fd34f",
+        "subject_id": "e_acho",
+        "predicate": "WORKED_ON",
+        "object_id": "e_lat",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Amy Cho worked on Project Lattice in 2023.",
+            "char_offset_start": 14,
+            "char_offset_end": 60
+          }
+        ]
+      },
+      {
+        "id": "clm_b694a560a65283c2",
+        "subject_id": "e_gam",
+        "predicate": "FOUNDED",
+        "object_id": "e_unr",
+        "polarity": "negated",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Gamma Corp did not found Project Unrelated in 2021.",
+            "char_offset_start": 34,
+            "char_offset_end": 85
+          }
+        ]
+      },
+      {
+        "id": "clm_2240cb2224a0f16b",
+        "subject_id": "e_gam",
+        "predicate": "FOUNDED",
+        "object_id": "e_unr",
+        "polarity": "affirmed",
+        "temporal_scope": "2021",
+        "evidence": [
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Gamma Corp founded Project Unrelated in 2021.",
+            "char_offset_start": 15,
+            "char_offset_end": 60
+          }
+        ]
+      }
+    ],
+    "extra_contradictions": [
+      [
+        "clm_b694a560a65283c2",
+        "clm_2240cb2224a0f16b"
+      ]
+    ],
+    "query_plan": {
+      "start_entity": "e_lat",
+      "steps": [
+        {
+          "predicate": "WORKED_ON",
+          "direction": "incoming",
+          "target_type": "PERSON"
+        }
+      ],
+      "max_hops": 1
+    },
+    "target_entity_id": "e_acho",
+    "expected_supporting_sources": [
+      "D1"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_acho"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_lat",
+        "e_acho"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Off-path contradiction elsewhere in corpus does not mark clean path disputed."
+  },
+  {
+    "case_id": "NEI-038",
+    "category": "alternative_reasoning_paths",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "1ff14035976039b3c67d0600de1bc54e5671cd33d6c0911e83fab3cbe1d1a211",
+        "source_uri": null,
+        "raw_text": "Common grant manifest shows Vertex Ventures funded Project Quark in 2022 and funded Project Photon in 2022.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "93d30f4abf0a52bfcf9ebbab274303d830110ced8e1c8d089b1c373fbd154c9b",
+        "source_uri": null,
+        "raw_text": "Report says Project Quark uses ScalarCore Engine.",
+        "metadata": {}
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "5bdebe4067d42296c64a7e3185c9e00cc2c0a637b352677b4d2895484954c8d6",
+        "source_uri": null,
+        "raw_text": "Report says Project Photon uses ScalarCore Engine.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_vv",
+        "canonical_name": "Vertex Ventures",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_qrk",
+        "canonical_name": "Project Quark",
+        "type": "PROJECT",
+        "aliases": []
+      },
+      {
+        "id": "e_phn",
+        "canonical_name": "Project Photon",
+        "type": "PROJECT",
+        "aliases": []
+      },
+      {
+        "id": "e_sc",
+        "canonical_name": "ScalarCore Engine",
+        "type": "TECHNOLOGY",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_b8a08c98b093a1dc",
+        "subject_id": "e_vv",
+        "predicate": "FUNDED",
+        "object_id": "e_qrk",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Vertex Ventures funded Project Quark in 2022",
+            "char_offset_start": 28,
+            "char_offset_end": 72
+          }
+        ]
+      },
+      {
+        "id": "clm_9e39de7e2222db61",
+        "subject_id": "e_vv",
+        "predicate": "FUNDED",
+        "object_id": "e_phn",
+        "polarity": "affirmed",
+        "temporal_scope": "2022",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D1",
+            "quote": "funded Project Photon in 2022.",
+            "char_offset_start": 77,
+            "char_offset_end": 107
+          }
+        ]
+      },
+      {
+        "id": "clm_2d0c867675b56a27",
+        "subject_id": "e_qrk",
+        "predicate": "USES",
+        "object_id": "e_sc",
+        "polarity": "affirmed",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev3",
+            "document_id": "D2",
+            "quote": "Project Quark uses ScalarCore Engine.",
+            "char_offset_start": 12,
+            "char_offset_end": 49
+          }
+        ]
+      },
+      {
+        "id": "clm_d16c941fb5a2c966",
+        "subject_id": "e_phn",
+        "predicate": "USES",
+        "object_id": "e_sc",
+        "polarity": "affirmed",
+        "temporal_scope": null,
+        "evidence": [
+          {
+            "id": "ev4",
+            "document_id": "D3",
+            "quote": "Project Photon uses ScalarCore Engine.",
+            "char_offset_start": 12,
+            "char_offset_end": 50
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_vv",
+      "steps": [
+        {
+          "predicate": "FUNDED",
+          "direction": "outgoing",
+          "target_type": "PROJECT"
+        },
+        {
+          "predicate": "USES",
+          "direction": "outgoing",
+          "target_type": "TECHNOLOGY"
+        }
+      ],
+      "max_hops": 2
+    },
+    "target_entity_id": "e_sc",
+    "expected_supporting_sources": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [
+      [
+        "D1"
+      ],
+      [
+        "D2"
+      ],
+      [
+        "D3"
+      ]
+    ],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "unknown",
+    "expected_evidence_eligibility": "eligible",
+    "expected_surviving_answers": [
+      "e_sc"
+    ],
+    "expected_critical_sources": [
+      "D1"
+    ],
+    "expected_shared_sources": [
+      "D1"
+    ],
+    "expected_reasoning_paths": [
+      [
+        "e_vv",
+        "e_phn",
+        "e_sc"
+      ],
+      [
+        "e_vv",
+        "e_qrk",
+        "e_sc"
+      ]
+    ],
+    "expected_provenance_complete": true,
+    "annotation_notes": "D1 supports two alternative branches and is a shared critical bottleneck."
+  },
+  {
+    "case_id": "NEI-039",
+    "category": "uncertain_attributed_claims",
+    "split": "dev",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "fdab375f6ab955b4a089f922e7c11090afddd80d36adc9b5132de21b2fd29900",
+        "source_uri": null,
+        "raw_text": "Rumor blog notes Dr. Kai Weber may have founded Hyperion Lab in 2023.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_kweb",
+        "canonical_name": "Dr. Kai Weber",
+        "type": "PERSON",
+        "aliases": []
+      },
+      {
+        "id": "e_hyp",
+        "canonical_name": "Hyperion Lab",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_3adbde325c8477be",
+        "subject_id": "e_kweb",
+        "predicate": "FOUNDED",
+        "object_id": "e_hyp",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "Dr. Kai Weber may have founded Hyperion Lab in 2023.",
+            "char_offset_start": 17,
+            "char_offset_end": 69,
+            "modality": "uncertain"
+          }
+        ],
+        "modality": "uncertain"
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_kweb",
+      "steps": [
+        {
+          "predicate": "FOUNDED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "enforce_evidence_eligibility": true,
+      "max_hops": 1
+    },
+    "target_entity_id": "e_hyp",
+    "expected_supporting_sources": [],
+    "expected_opposing_sources": [],
+    "expected_dependency_groups": [],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "NONE",
+    "expected_temporal_compatibility": "not_applicable",
+    "expected_evidence_eligibility": "excluded_uncertain",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Speculative 'may have founded' evidence is UNCERTAIN and ineligible for positive answer."
+  },
+  {
+    "case_id": "NEI-040",
+    "category": "uncertain_attributed_claims",
+    "split": "test",
+    "source_documents": [
+      {
+        "id": "D1",
+        "title": "Document D1",
+        "source_type": "synthetic",
+        "content_hash": "a16f8c4c485e84de9a1081ceef4d1da0ab82b1fbc4a9741828b169fcffb0fe57",
+        "source_uri": null,
+        "raw_text": "Gossip column notes it was alleged by competitors that Apex AI acquired NanoCore in 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D2",
+        "title": "Document D2",
+        "source_type": "synthetic",
+        "content_hash": "245babe57e03a510980bafbb983ba31cfb9f6f0bd1ff51a4f699e046ccd8e6a9",
+        "source_uri": null,
+        "raw_text": "Audited SEC filing states Apex AI did not acquire NanoCore in 2023.",
+        "metadata": {}
+      },
+      {
+        "id": "D3",
+        "title": "Document D3",
+        "source_type": "synthetic",
+        "content_hash": "ef6bdd32f06dbc66a0de2d7633b45b0c20fe7ad44562a3433b7f22dfb4f3c905",
+        "source_uri": null,
+        "raw_text": "Appendix index states Apex AI and NanoCore were discussed together on page 12.",
+        "metadata": {}
+      }
+    ],
+    "entities": [
+      {
+        "id": "e_apx",
+        "canonical_name": "Apex AI",
+        "type": "ORGANIZATION",
+        "aliases": []
+      },
+      {
+        "id": "e_nco",
+        "canonical_name": "NanoCore",
+        "type": "ORGANIZATION",
+        "aliases": []
+      }
+    ],
+    "claim_annotations": [
+      {
+        "id": "clm_2cd66f355d7ea79c",
+        "subject_id": "e_apx",
+        "predicate": "ACQUIRED",
+        "object_id": "e_nco",
+        "polarity": "affirmed",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev1",
+            "document_id": "D1",
+            "quote": "it was alleged by competitors that Apex AI acquired NanoCore in 2023.",
+            "char_offset_start": 20,
+            "char_offset_end": 89,
+            "modality": "alleged",
+            "attribution": "competitors"
+          },
+          {
+            "id": "ev3",
+            "document_id": "D3",
+            "quote": "Apex AI and NanoCore were discussed together on page 12.",
+            "char_offset_start": 22,
+            "char_offset_end": 78
+          }
+        ],
+        "modality": "alleged",
+        "attribution": "competitors"
+      },
+      {
+        "id": "clm_3d777ad889722648",
+        "subject_id": "e_apx",
+        "predicate": "ACQUIRED",
+        "object_id": "e_nco",
+        "polarity": "negated",
+        "temporal_scope": "2023",
+        "evidence": [
+          {
+            "id": "ev2",
+            "document_id": "D2",
+            "quote": "Apex AI did not acquire NanoCore in 2023.",
+            "char_offset_start": 26,
+            "char_offset_end": 67
+          }
+        ]
+      }
+    ],
+    "query_plan": {
+      "start_entity": "e_apx",
+      "steps": [
+        {
+          "predicate": "ACQUIRED",
+          "direction": "outgoing",
+          "target_type": "ORGANIZATION"
+        }
+      ],
+      "enforce_evidence_eligibility": true,
+      "max_hops": 1
+    },
+    "target_entity_id": "e_nco",
+    "expected_supporting_sources": [],
+    "expected_opposing_sources": [
+      "D2"
+    ],
+    "expected_dependency_groups": [],
+    "expected_conflict_status": false,
+    "expected_conflict_type": "ATTRIBUTION_CONFLICT",
+    "expected_temporal_compatibility": "identical",
+    "expected_evidence_eligibility": "excluded_attributed",
+    "expected_surviving_answers": [],
+    "expected_critical_sources": [],
+    "expected_reasoning_paths": [],
+    "expected_provenance_complete": true,
+    "annotation_notes": "Both attributed hearsay (D1) and topical-only co-mention (D3) are ineligible positive evidence; pair is classified ATTRIBUTION_CONFLICT against primary SEC negation."
+  }
+]

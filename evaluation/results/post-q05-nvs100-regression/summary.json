@@ -1,0 +1,193 @@
+{
+  "experiment_id": "post-q05-nvs100-regression",
+  "config": {
+    "experiment_id": "post-q05-nvs100-regression",
+    "system_name": "noesis",
+    "mode": "structured",
+    "corpus_id": "SYNTHETIC-CORPUS-V2",
+    "split": "all",
+    "category": "all",
+    "limit": null,
+    "resume": false,
+    "cache_policy": "use_cache",
+    "timestamp": "2026-12-01T18:48:32.962029Z",
+    "device_info": {}
+  },
+  "total_cases": 100,
+  "completed_cases": 100,
+  "failed_cases": 0,
+  "duration_seconds": 4.38,
+  "metrics": {
+    "answer_exact_match": {
+      "name": "answer_exact_match",
+      "value": 0.97,
+      "numerator": 97.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "entity_set_precision": {
+      "name": "entity_set_precision",
+      "value": 0.9794,
+      "numerator": 95,
+      "denominator": 97,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 97
+      }
+    },
+    "entity_set_recall": {
+      "name": "entity_set_recall",
+      "value": 0.9794,
+      "numerator": 95,
+      "denominator": 97,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 97
+      }
+    },
+    "entity_set_f1": {
+      "name": "entity_set_f1",
+      "value": 0.9794,
+      "numerator": 190,
+      "denominator": 194,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 99
+      }
+    },
+    "reasoning_path_validity": {
+      "name": "reasoning_path_validity",
+      "value": 0.5,
+      "numerator": 50.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 152
+      }
+    },
+    "abstention_accuracy": {
+      "name": "abstention_accuracy",
+      "value": 0.97,
+      "numerator": 97.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "end_to_end_latency": {
+      "name": "end_to_end_latency",
+      "value": 1.6476,
+      "numerator": 164.7608,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "graph_traversal_latency": {
+      "name": "graph_traversal_latency",
+      "value": 1.3766,
+      "numerator": 137.6559,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "planning_latency": {
+      "name": "planning_latency",
+      "value": 0.0,
+      "numerator": 0.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "llm_calls_per_query": {
+      "name": "llm_calls_per_query",
+      "value": 0.0,
+      "numerator": 0.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "start_entity_accuracy": {
+      "name": "start_entity_accuracy",
+      "value": 1.0,
+      "numerator": 100.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "predicate_sequence_accuracy": {
+      "name": "predicate_sequence_accuracy",
+      "value": 1.0,
+      "numerator": 100.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "traversal_direction_accuracy": {
+      "name": "traversal_direction_accuracy",
+      "value": 1.0,
+      "numerator": 100.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "complete_query_plan_accuracy": {
+      "name": "complete_query_plan_accuracy",
+      "value": 1.0,
+      "numerator": 100.0,
+      "denominator": 100.0,
+      "sample_size": 100,
+      "details": {
+        "total_subsamples": 100
+      }
+    },
+    "contradiction_precision": {
+      "name": "contradiction_precision",
+      "value": 0.55,
+      "numerator": 11,
+      "denominator": 20,
+      "sample_size": 23,
+      "details": {
+        "total_subsamples": 20
+      }
+    },
+    "contradiction_recall": {
+      "name": "contradiction_recall",
+      "value": 0.7857,
+      "numerator": 11,
+      "denominator": 14,
+      "sample_size": 23,
+      "details": {
+        "total_subsamples": 14
+      }
+    },
+    "unsupported_constraint_handling": {
+      "name": "unsupported_constraint_handling",
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 2,
+      "sample_size": 2,
+      "details": {
+        "total_subsamples": 2
+      }
+    }
+  },
+  "completed_at": "2026-12-01T18:48:37.375778Z"
+}

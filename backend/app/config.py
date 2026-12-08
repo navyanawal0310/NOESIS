@@ -21,10 +21,18 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
 
-    # Graph Storage Mode: "neo4j" or "in_memory"
+    # Graph Storage Mode: "sqlite", "in_memory", or "neo4j"
     GRAPH_STORAGE_MODE: str = Field(
-        default="in_memory",
-        description="Graph storage engine: 'neo4j' or 'in_memory'",
+        default="sqlite",
+        description="Graph storage engine: 'sqlite' (durable local), 'in_memory' (ephemeral), or 'neo4j'",
+    )
+    SQLITE_DB_PATH: str = Field(
+        default="data/noesis_workspaces.db",
+        description="Path to durable local SQLite workspace database",
+    )
+    BACKUP_DIR: str = Field(
+        default="data/backups",
+        description="Directory for locally stored consistent SQLite workspace backups",
     )
 
     # Neo4j Settings (Local Development Default - Override in production via env)

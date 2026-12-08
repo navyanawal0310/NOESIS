@@ -1,0 +1,107 @@
+{
+  "entities": [
+    {
+      "canonical_name": "Kubernetes",
+      "entity_type": "TECHNOLOGY",
+      "aliases": [
+        "K8s"
+      ]
+    },
+    {
+      "canonical_name": "Cloud Native Computing Foundation",
+      "entity_type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "canonical_name": "Google",
+      "entity_type": "ORGANIZATION",
+      "aliases": []
+    },
+    {
+      "canonical_name": "containerd",
+      "entity_type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "canonical_name": "CRI-O",
+      "entity_type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "canonical_name": "kubeadm",
+      "entity_type": "TECHNOLOGY",
+      "aliases": []
+    },
+    {
+      "canonical_name": "kubectl",
+      "entity_type": "TECHNOLOGY",
+      "aliases": []
+    }
+  ],
+  "claims": [
+    {
+      "subject_name": "Kubernetes",
+      "predicate": "FOUNDED",
+      "object_name": "Google",
+      "exact_quote": "Originally designed by Google",
+      "polarity": "affirmed",
+      "modality": "certain"
+    },
+    {
+      "subject_name": "Kubernetes",
+      "predicate": "WORKED_ON",
+      "object_name": "a worldwide community of contributors",
+      "exact_quote": "the project is now maintained by a worldwide community of contributors",
+      "polarity": "affirmed",
+      "modality": "certain"
+    },
+    {
+      "subject_name": "Kubernetes",
+      "predicate": "EMPLOYED_BY",
+      "object_name": "Cloud Native Computing Foundation",
+      "exact_quote": "the trademark is held by the Cloud Native Computing Foundation",
+      "polarity": "affirmed",
+      "modality": "certain"
+    },
+    {
+      "subject_name": "Kubernetes",
+      "predicate": "DEVELOPED",
+      "object_name": "containerd",
+      "exact_quote": "It works with various container runtimes, such as containerd and CRI-O",
+      "polarity": "affirmed",
+      "modality": "certain"
+    },
+    {
+      "subject_name": "Kubernetes",
+      "predicate": "DEVELOPED",
+      "object_name": "CRI-O",
+      "exact_quote": "It works with various container runtimes, such as containerd and CRI-O",
+      "polarity": "affirmed",
+      "modality": "certain"
+    },
+    {
+      "subject_name": "Kubernetes",
+      "predicate": "USES",
+      "object_name": "REST-based API",
+      "exact_quote": "It includes tools like kubeadm and kubectl which can be used to interact with its REST-based API",
+      "polarity": "affirmed",
+      "modality": "certain"
+    },
+    {
+      "subject_name": "Kubernetes",
+      "predicate": "LOCATED_IN",
+      "object_name": "clouds and data centers",
+      "exact_quote": "Its suitability for running and managing workloads of all sizes and styles has led to its widespread adoption in clouds and data centers",
+      "polarity": "affirmed",
+      "modality": "certain"
+    }
+  ],
+  "unsupported_claims": [
+    {
+      "subject_name": "Kubernetes",
+      "object_name": "Ancient Greek term \u03ba\u03c5\u03b2\u03b5\u03c1\u03bd\u03ae\u03c4\u03b7\u03c2",
+      "exact_quote": "The name Kubernetes comes from the Ancient Greek term \u03ba\u03c5\u03b2\u03b5\u03c1\u03bd\u03ae\u03c4\u03b7\u03c2, kubern\u1e17t\u0113s (helmsman, pilot), which is also the origin of the words cybernetics and (through Latin) governor."
+    }
+  ],
+  "model": "qwen3:4b"
+}

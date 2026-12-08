@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from backend.app.api.v1.router import router as api_v1_router
 from backend.app.config import settings
-from backend.app.graph.factory import get_graph_repository
+from backend.app.graph.factory import get_graph_repository, get_workspace_manager
 from scripts.seed_graph import seed_database
 
 logging.basicConfig(
@@ -42,8 +42,21 @@ app.add_middleware(
 
 @app.on_event("startup")
 def startup_event():
-    """Startup initialization: auto-seed synthetic corpus if repository is empty."""
-    logger.info("Initializing NOESIS (%s) in %s mode...", settings.APP_VERSION, settings.APP_ENV)
+    """Startup initialization: preserve durable workspaces or auto-seed only on fresh DB."""
+    logger.info("Initializing NOESIS (%s) in %s mode (storage=%s)...", settings.APP_VERSION, settings.APP_ENV, settings.GRAPH_STORAGE_MODE)
+    if settings.GRAPH_STORAGE_MODE.lower() == "sqlite":
+        manager = get_workspace_manager()
+        active_ws = manager.initialize_on_startup()
+        repo = manager.get_repository(active_ws)
+        stats = repo.get_full_graph().get("stats", {})
+        logger.info(
+            "SQLite workspace store ready (active=%s, %d entities, %d claims).",
+            active_ws,
+            stats.get("entities", 0),
+            stats.get("claims", 0),
+        )
+        return
+
     repo = get_graph_repository()
     full_graph = repo.get_full_graph()
     stats = full_graph.get("stats", {})

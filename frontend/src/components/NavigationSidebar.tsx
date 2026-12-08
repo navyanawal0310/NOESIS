@@ -1,33 +1,33 @@
 import React, { useState } from 'react';
 import {
+  Activity,
   Aperture,
-  Compass,
-  Network,
   Archive,
-  ShieldAlert,
+  Bookmark,
+  CalendarClock,
+  Compass,
+  FileSpreadsheet,
   FlaskConical,
-  BarChart3,
-  UserCheck,
-  PanelLeftClose,
-  PanelLeft,
+  Home,
   Info,
+  LayoutGrid,
+  Lightbulb,
+  Network,
+  PanelLeft,
+  PanelLeftClose,
+  Settings,
+  ShieldAlert,
+  Sparkles,
 } from 'lucide-react';
-import { HealthData, IngestionJob, LLMStatus, NavigationTab } from '../types';
-
-interface NavigationSidebarProps {
-  activeTab: NavigationTab;
-  setActiveTab: (tab: NavigationTab) => void;
-  collapsed: boolean;
-  setCollapsed: (collapsed: boolean) => void;
-  health: HealthData | null;
-  llmStatus: LLMStatus | null;
-  activeJob: IngestionJob | null;
-}
+import { useNoesis } from '../context/NoesisContext';
+import { NavigationTab } from '../types';
 
 interface NavItem {
   id: NavigationTab;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  futureOnly?: boolean;
+  disabledNote?: string;
 }
 
 interface NavGroup {
@@ -35,83 +35,118 @@ interface NavGroup {
   items: NavItem[];
 }
 
-export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
-  activeTab,
-  setActiveTab,
-  collapsed,
-  setCollapsed,
-  health,
-  llmStatus,
-}) => {
-  const [showTelemetryPopover, setShowTelemetryPopover] = useState<boolean>(false);
+export const NavigationSidebar: React.FC = () => {
+  const {
+    activeTab,
+    setActiveTab,
+    preferences,
+    updatePreferences,
+    backendOnline,
+    health,
+    llmStatus,
+  } = useNoesis();
 
-  const navGroups: NavGroup[] = [
+  const [showTelemetryPopover, setShowTelemetryPopover] = useState<boolean>(false);
+  const collapsed = preferences.sidebarCollapsed;
+  const setCollapsed = (next: boolean) => updatePreferences({ sidebarCollapsed: next });
+
+  const baseGroups: NavGroup[] = [
+    {
+      heading: 'OVERVIEW',
+      items: [
+        { id: 'home', label: 'Home', icon: Home },
+        { id: 'inside', label: 'Inside NOESIS', icon: Aperture },
+      ],
+    },
     {
       heading: 'WORKSPACE',
       items: [
         { id: 'investigation', label: 'Investigation', icon: Compass },
+        { id: 'canvas', label: 'Investigation Canvas', icon: LayoutGrid },
+        { id: 'hypotheses', label: 'Hypotheses', icon: Lightbulb },
         { id: 'atlas', label: 'Knowledge Atlas', icon: Network },
         { id: 'vault', label: 'Source Vault', icon: Archive },
       ],
     },
     {
-      heading: 'ANALYSIS',
+      heading: 'INTELLIGENCE',
       items: [
+        { id: 'discoveries', label: 'Discoveries', icon: Sparkles },
+        { id: 'timeline', label: 'Timeline', icon: CalendarClock },
         { id: 'radar', label: 'Conflict Radar', icon: ShieldAlert },
         { id: 'stress', label: 'Stress Lab', icon: FlaskConical },
       ],
     },
     {
-      heading: 'RESEARCH',
+      heading: 'OUTPUT',
       items: [
-        { id: 'bench', label: 'Research Bench', icon: BarChart3 },
-        { id: 'validation', label: 'Validation', icon: UserCheck },
+        { id: 'findings', label: 'Saved Findings', icon: Bookmark },
+        { id: 'reports', label: 'Reports', icon: FileSpreadsheet },
+      ],
+    },
+    {
+      heading: 'SYSTEM',
+      items: [
+        { id: 'system-intelligence', label: 'System Intelligence', icon: Activity },
+        { id: 'settings', label: 'Settings', icon: Settings },
       ],
     },
   ];
 
+  const llmOnline = Boolean(backendOnline && llmStatus?.available);
+
   return (
     <aside
-      className={`relative flex flex-col bg-[#0C0C0E] border-r border-[#27272A] transition-all duration-200 ease-in-out z-30 select-none flex-shrink-0 ${
-        collapsed ? 'w-[64px]' : 'w-[220px]'
+      aria-label="Primary navigation"
+      className={`relative flex flex-col bg-[#1B1B19] border-r border-[#343430] transition-all duration-200 ease-in-out z-30 select-none flex-shrink-0 ${
+        collapsed ? 'w-[64px]' : 'w-[228px]'
       }`}
     >
-      {/* Header & Clean Wordmark */}
-      <div className="h-[52px] flex items-center justify-between px-3 border-b border-[#27272A]">
+      {/* Wordmark & Collapse Control */}
+      <div className="h-[52px] flex items-center justify-between px-3 border-b border-[#343430]">
         {!collapsed ? (
-          <div className="flex items-center space-x-2.5 overflow-hidden">
-            {/* Minimalist glyph */}
-            <div className="w-5 h-5 rounded bg-[#18181B] border border-[#27272A] flex items-center justify-center flex-shrink-0">
-              <span className="font-mono text-[11px] font-semibold text-[#FAFAFA]">N</span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('home')}
+            className="flex items-center space-x-2.5 overflow-hidden text-left group"
+          >
+            <div className="w-6 h-6 rounded-md bg-[#242422] border border-[#343430] flex items-center justify-center flex-shrink-0 group-hover:border-[#D97757]/60 transition-colors">
+              <span className="text-[12px] font-semibold text-[#D97757]">N</span>
             </div>
-            <span className="font-sans font-semibold text-[13px] tracking-tight text-[#FAFAFA]">
+            <span className="font-sans font-semibold text-[13.5px] tracking-tight text-[#F0EEE6]">
               NOESIS
             </span>
-          </div>
+          </button>
         ) : (
-          <div className="w-5 h-5 mx-auto rounded bg-[#18181B] border border-[#27272A] flex items-center justify-center">
-            <span className="font-mono text-[11px] font-semibold text-[#FAFAFA]">N</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('home')}
+            title="NOESIS Home"
+            className="w-6 h-6 mx-auto rounded-md bg-[#242422] border border-[#343430] flex items-center justify-center hover:border-[#D97757]/60 transition-colors"
+          >
+            <span className="text-[12px] font-semibold text-[#D97757]">N</span>
+          </button>
         )}
 
         <button
+          type="button"
           onClick={() => setCollapsed(!collapsed)}
-          className={`p-1.5 rounded text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF] ${
+          className={`p-1.5 rounded-md text-[#7E7C75] hover:text-[#F0EEE6] hover:bg-[#242422] transition-colors ${
             collapsed ? 'hidden' : 'block'
           }`}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title="Collapse sidebar"
+          aria-label="Collapse sidebar"
         >
           <PanelLeftClose className="w-4 h-4" />
         </button>
       </div>
 
-      {/* When collapsed, toggle button at top */}
       {collapsed && (
         <div className="pt-2 px-3 flex justify-center">
           <button
+            type="button"
             onClick={() => setCollapsed(false)}
-            className="p-1.5 rounded text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]"
+            className="p-1.5 rounded-md text-[#7E7C75] hover:text-[#F0EEE6] hover:bg-[#242422] transition-colors"
             title="Expand sidebar"
             aria-label="Expand sidebar"
           >
@@ -120,81 +155,61 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
         </div>
       )}
 
-      {/* Grouped Navigation */}
-      <nav className="flex-1 py-2 px-2 overflow-y-auto space-y-3">
-        {/* Inside NOESIS entry above WORKSPACE */}
-        <div className="space-y-0.5 pb-1 border-b border-[#27272A]/80">
-          <div className="relative group">
-            <button
-              onClick={() => setActiveTab('inside')}
-              className={`w-full h-9 flex items-center rounded text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF] ${
-                collapsed ? 'justify-center px-0' : 'px-2.5 space-x-2.5'
-              } ${
-                activeTab === 'inside'
-                  ? 'bg-[#18181B] text-[#FAFAFA]'
-                  : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]/60'
-              }`}
-            >
-              <Aperture
-                className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                  activeTab === 'inside'
-                    ? 'text-[#FAFAFA]'
-                    : 'text-[#71717A] group-hover:text-[#A1A1AA]'
-                }`}
-              />
-              {!collapsed && (
-                <span className="text-[13px] font-normal truncate">Inside NOESIS</span>
-              )}
-            </button>
-
-            {collapsed && (
-              <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-[#18181B] text-[#FAFAFA] text-[12px] font-normal rounded border border-[#27272A] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 shadow-lg">
-                Inside NOESIS
-              </div>
-            )}
-          </div>
-        </div>
-
-        {navGroups.map((group, groupIdx) => (
+      {/* Navigation Sections */}
+      <nav className="flex-1 py-3 px-2 overflow-y-auto space-y-4">
+        {baseGroups.map((group, groupIdx) => (
           <div key={group.heading} className="space-y-0.5">
             {!collapsed ? (
-              <div className="text-[11px] font-medium text-[#71717A] tracking-wider uppercase px-2 pt-1 pb-1">
+              <div className="text-[10.5px] font-medium text-[#7E7C75] tracking-wider uppercase px-2.5 pb-1">
                 {group.heading}
               </div>
             ) : (
-              groupIdx > 0 && <div className="my-1.5 border-t border-[#27272A]" />
+              groupIdx > 0 && <div className="my-1.5 border-t border-[#343430]" />
             )}
 
             {group.items.map((item) => {
               const Icon = item.icon;
-              const isActive = activeTab === item.id;
+              const isActive =
+                !item.futureOnly &&
+                (activeTab === item.id ||
+                  (item.id === 'system-intelligence' && (activeTab === 'bench' || activeTab === 'validation')));
 
               return (
-                <div key={item.id} className="relative group">
+                <div key={`${group.heading}-${item.label}`} className="relative group">
                   <button
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full h-9 flex items-center rounded text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF] ${
-                      collapsed ? 'justify-center px-0' : 'px-2.5 space-x-2.5'
+                    type="button"
+                    disabled={item.futureOnly}
+                    onClick={() => !item.futureOnly && setActiveTab(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full h-9 flex items-center justify-between rounded-md text-left transition-colors ${
+                      collapsed ? 'justify-center px-0' : 'px-2.5'
                     } ${
-                      isActive
-                        ? 'bg-[#18181B] text-[#FAFAFA]'
-                        : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]/60'
+                      item.futureOnly
+                        ? 'opacity-45 cursor-not-allowed text-[#7E7C75]'
+                        : isActive
+                        ? 'bg-[#242422] text-[#F0EEE6] border border-[#343430]'
+                        : 'text-[#B0AEA6] hover:text-[#F0EEE6] hover:bg-[#242422]/60 border border-transparent'
                     }`}
                   >
-                    <Icon
-                      className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                        isActive ? 'text-[#FAFAFA]' : 'text-[#71717A] group-hover:text-[#A1A1AA]'
-                      }`}
-                    />
-
-                    {!collapsed && (
-                      <span className="text-[13px] font-normal truncate">{item.label}</span>
+                    <div className={`flex items-center min-w-0 ${collapsed ? '' : 'space-x-2.5'}`}>
+                      <Icon
+                        className={`w-4 h-4 flex-shrink-0 transition-colors ${
+                          isActive ? 'text-[#D97757]' : 'text-[#7E7C75] group-hover:text-[#B0AEA6]'
+                        }`}
+                      />
+                      {!collapsed && (
+                        <span className="text-[13px] font-normal truncate">{item.label}</span>
+                      )}
+                    </div>
+                    {!collapsed && item.futureOnly && item.disabledNote && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#141413] border border-[#343430] text-[#7E7C75]">
+                        {item.disabledNote}
+                      </span>
                     )}
                   </button>
 
-                  {/* Tooltip on collapsed state */}
                   {collapsed && (
-                    <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-[#18181B] text-[#FAFAFA] text-[12px] font-normal rounded border border-[#27272A] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 shadow-lg">
+                    <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#242422] text-[#F0EEE6] text-[12px] rounded-md border border-[#343430] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 shadow-xl">
                       {item.label}
                     </div>
                   )}
@@ -205,35 +220,40 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
         ))}
       </nav>
 
-      {/* Expandable Telemetry Popover */}
+      {/* Compact Telemetry Popover */}
       {showTelemetryPopover && !collapsed && (
-        <div className="absolute bottom-16 left-3 right-3 p-3 bg-[#18181B] border border-[#27272A] rounded-lg shadow-2xl text-[12px] space-y-2 z-50">
-          <div className="flex justify-between items-center text-[#71717A] text-[11px] font-medium pb-1.5 border-b border-[#27272A]">
-            <span>SYSTEM METRICS</span>
+        <div className="absolute bottom-20 left-3 right-3 p-3 bg-[#242422] border border-[#343430] rounded-lg shadow-2xl text-[12px] space-y-2 z-50">
+          <div className="flex justify-between items-center text-[#7E7C75] text-[11px] font-medium pb-1.5 border-b border-[#343430]">
+            <span>KNOWLEDGE COUNTS</span>
             <button
+              type="button"
               onClick={() => setShowTelemetryPopover(false)}
-              className="text-[#71717A] hover:text-[#FAFAFA] transition-colors"
-              aria-label="Close popover"
+              className="text-[#7E7C75] hover:text-[#F0EEE6]"
+              aria-label="Close telemetry details"
             >
               ✕
             </button>
           </div>
-          <div className="space-y-1 font-mono text-[12px]">
-            <div className="flex justify-between text-[#A1A1AA]">
-              <span>Entities</span>
-              <span className="text-[#FAFAFA]">{health?.total_entities ?? 0}</span>
-            </div>
-            <div className="flex justify-between text-[#A1A1AA]">
-              <span>Claims</span>
-              <span className="text-[#FAFAFA]">{health?.total_claims ?? 0}</span>
-            </div>
-            <div className="flex justify-between text-[#A1A1AA]">
+          <div className="space-y-1.5 text-[12px]">
+            <div className="flex justify-between text-[#B0AEA6]">
               <span>Documents</span>
-              <span className="text-[#FAFAFA]">{health?.total_documents ?? 0}</span>
+              <span className="text-[#F0EEE6] font-medium">{health?.total_documents ?? 0}</span>
             </div>
-            <div className="flex justify-between text-[#A1A1AA] pt-1.5 border-t border-[#27272A]">
+            <div className="flex justify-between text-[#B0AEA6]">
+              <span>Entities</span>
+              <span className="text-[#F0EEE6] font-medium">{health?.total_entities ?? 0}</span>
+            </div>
+            <div className="flex justify-between text-[#B0AEA6]">
+              <span>Claims</span>
+              <span className="text-[#F0EEE6] font-medium">{health?.total_claims ?? 0}</span>
+            </div>
+            <div className="flex justify-between text-[#B0AEA6]">
+              <span>Evidence</span>
+              <span className="text-[#F0EEE6] font-medium">{health?.total_evidence ?? 0}</span>
+            </div>
+            <div className="flex justify-between text-[#B0AEA6] pt-1.5 border-t border-[#343430]">
               <span>Model</span>
-              <span className="text-[#2DD4BF] text-[11px] truncate max-w-[110px]">
+              <span className="text-[#D97757] text-[11px] truncate max-w-[110px]">
                 {llmStatus?.configured_model ?? 'qwen3:4b'}
               </span>
             </div>
@@ -241,52 +261,76 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
         </div>
       )}
 
-      {/* Compact System Status Section */}
-      <div className="border-t border-[#27272A] bg-[#0C0C0E] p-2.5">
+      {/* Separated Service Readiness Footer */}
+      <div className="border-t border-[#343430] bg-[#1B1B19] p-3">
         {!collapsed ? (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="text-[#71717A]">Local AI</span>
-              <span className="flex items-center space-x-1.5 text-[12px] font-mono">
+          <div className="space-y-1.5 text-[12px]">
+            <div className="flex items-center justify-between">
+              <span className="text-[#7E7C75]">Backend</span>
+              <span className="flex items-center gap-1.5">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    llmStatus?.available ? 'bg-[#10B981]' : 'bg-[#EF4444]'
+                    backendOnline ? 'bg-[#5E9E7C]' : 'bg-[#D96B57]'
                   }`}
                 />
-                <span className={llmStatus?.available ? 'text-[#FAFAFA]' : 'text-[#71717A]'}>
-                  {llmStatus?.available ? 'Online' : 'Offline'}
+                <span className={backendOnline ? 'text-[#F0EEE6]' : 'text-[#E58A78]'}>
+                  {backendOnline ? 'Online' : 'Offline'}
                 </span>
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-[12px]">
-              <div className="flex items-center space-x-1">
-                <span className="text-[#71717A]">Storage</span>
+            <div className="flex items-center justify-between">
+              <span className="text-[#7E7C75]">Local AI</span>
+              <span className="flex items-center gap-1.5">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    llmOnline ? 'bg-[#5E9E7C]' : 'bg-[#D99B43]'
+                  }`}
+                />
+                <span className={llmOnline ? 'text-[#F0EEE6]' : 'text-[#B0AEA6]'}>
+                  {llmOnline ? 'Online' : 'Offline'}
+                </span>
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1">
+                <span className="text-[#7E7C75]">Storage</span>
                 <button
-                  onClick={() => setShowTelemetryPopover(!showTelemetryPopover)}
-                  className="text-[#71717A] hover:text-[#FAFAFA] p-0.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]"
-                  title="View detailed graph statistics"
-                  aria-label="View detailed graph statistics"
+                  type="button"
+                  onClick={() => setShowTelemetryPopover((prev) => !prev)}
+                  className="text-[#7E7C75] hover:text-[#F0EEE6] p-0.5 rounded transition-colors"
+                  title="Inspect knowledge counts"
+                  aria-label="Inspect knowledge counts"
                 >
                   <Info className="w-3 h-3" />
                 </button>
               </div>
-              <span className="font-mono text-[12px] text-[#FAFAFA]">
-                {health?.storage_mode === 'neo4j' ? 'Neo4j' : 'In-memory'}
+              <span className="text-[#B0AEA6]">
+                {!backendOnline
+                  ? 'Unavailable'
+                  : health?.storage_mode === 'sqlite'
+                  ? 'SQLite'
+                  : health?.storage_mode === 'neo4j'
+                  ? 'Neo4j'
+                  : 'In-memory'}
               </span>
             </div>
           </div>
         ) : (
-          <div className="relative group flex justify-center py-1">
+          <div className="relative group flex flex-col items-center gap-1.5 py-1">
             <span
               className={`w-2 h-2 rounded-full ${
-                llmStatus?.available ? 'bg-[#10B981]' : 'bg-[#EF4444]'
+                backendOnline ? 'bg-[#5E9E7C]' : 'bg-[#D96B57]'
               }`}
+              title={`Backend: ${backendOnline ? 'Online' : 'Offline'}`}
             />
-            <div className="absolute left-full ml-2 bottom-0 px-2 py-1 bg-[#18181B] text-[#FAFAFA] text-[11px] font-mono rounded border border-[#27272A] whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 shadow-lg">
-              AI: {llmStatus?.available ? 'Online' : 'Offline'} | Storage:{' '}
-              {health?.storage_mode === 'neo4j' ? 'Neo4j' : 'In-memory'}
-            </div>
+            <span
+              className={`w-2 h-2 rounded-full ${
+                llmOnline ? 'bg-[#5E9E7C]' : 'bg-[#D99B43]'
+              }`}
+              title={`Local AI: ${llmOnline ? 'Online' : 'Offline'}`}
+            />
           </div>
         )}
       </div>

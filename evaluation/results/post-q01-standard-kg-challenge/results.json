@@ -1,0 +1,5251 @@
+[
+  {
+    "case_id": "CH-001",
+    "system_name": "standard_kg",
+    "question": "Who worked on Project Vesper?",
+    "category": "single_hop",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Mateo Alvarez"
+    ],
+    "expected_entities": [
+      "Dr. Mateo Alvarez"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.025700079277157784,
+    "graph_traversal_ms": 0.013600103557109833,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0257,
+        "numerator": 0.0257,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0136,
+        "numerator": 0.0136,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "WORKED_ON"
+          ],
+          "gold": [
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.113765Z"
+  },
+  {
+    "case_id": "CH-002",
+    "system_name": "standard_kg",
+    "question": "What organization did Asterisk Ventures fund in 2021?",
+    "category": "single_hop",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "Kestrel Foundry"
+    ],
+    "expected_entities": [
+      "Kestrel Foundry"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Asterisk Ventures",
+        "Kestrel Foundry"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Asterisk Ventures",
+        "Kestrel Foundry"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.038999831303954124,
+    "graph_traversal_ms": 0.026399968191981316,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.039,
+        "numerator": 0.039,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0264,
+        "numerator": 0.0264,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.118161Z"
+  },
+  {
+    "case_id": "CH-003",
+    "system_name": "standard_kg",
+    "question": "Which organizations funded Project Vesper?",
+    "category": "single_hop",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Helios Quantum Lab",
+      "Solaris Microelectronics"
+    ],
+    "expected_entities": [
+      "Helios Quantum Lab",
+      "Solaris Microelectronics"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Project Vesper",
+        "Helios Quantum Lab"
+      ],
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Vesper",
+        "Helios Quantum Lab"
+      ],
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_05",
+      "CH_DOC_08"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.017999904230237007,
+    "graph_traversal_ms": 0.011299969628453255,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.018,
+        "numerator": 0.018,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0113,
+        "numerator": 0.0113,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.121534Z"
+  },
+  {
+    "case_id": "CH-004",
+    "system_name": "standard_kg",
+    "question": "Who collaborated with Dr. Nadia Okafor?",
+    "category": "symmetry",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [
+      "Dr. Henrik Solberg"
+    ],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [],
+    "expected_paths": [
+      [
+        "Dr. Nadia Okafor",
+        "Dr. Henrik Solberg"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": false,
+    "latency_ms": 0.009299954399466515,
+    "graph_traversal_ms": 0.005800044164061546,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0093,
+        "numerator": 0.0093,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0058,
+        "numerator": 0.0058,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.124028Z"
+  },
+  {
+    "case_id": "CH-005",
+    "system_name": "standard_kg",
+    "question": "Who collaborated with Dr. Sofia Silva?",
+    "category": "symmetry",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [
+      "Dr. Henrik Solberg"
+    ],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [],
+    "expected_paths": [
+      [
+        "Dr. Sofia Silva",
+        "Dr. Henrik Solberg"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": false,
+    "latency_ms": 0.018700025975704193,
+    "graph_traversal_ms": 0.010400079190731049,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0187,
+        "numerator": 0.0187,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0104,
+        "numerator": 0.0104,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.127600Z"
+  },
+  {
+    "case_id": "CH-006",
+    "system_name": "standard_kg",
+    "question": "Which organization collaborated with NordWave Computing?",
+    "category": "symmetry",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [
+      "Kestrel Foundry"
+    ],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [],
+    "expected_paths": [
+      [
+        "NordWave Computing",
+        "Kestrel Foundry"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": false,
+    "latency_ms": 0.018799910321831703,
+    "graph_traversal_ms": 0.009899958968162537,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0188,
+        "numerator": 0.0188,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0099,
+        "numerator": 0.0099,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.132556Z"
+  },
+  {
+    "case_id": "CH-007",
+    "system_name": "standard_kg",
+    "question": "What technology was developed by the employer of the collaborator of the researcher who worked on Project Meridian?",
+    "category": "symmetry",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [
+      "CryoBus Runtime"
+    ],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [],
+    "expected_paths": [
+      [
+        "Project Meridian",
+        "Dr. Nadia Okafor",
+        "Dr. Henrik Solberg",
+        "NordWave Computing",
+        "CryoBus Runtime"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": false,
+    "latency_ms": 0.013699987903237343,
+    "graph_traversal_ms": 0.008599832653999329,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0137,
+        "numerator": 0.0137,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0086,
+        "numerator": 0.0086,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "WORKED_ON",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "DEVELOPED"
+          ],
+          "gold": [
+            "WORKED_ON",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.136826Z"
+  },
+  {
+    "case_id": "CH-008",
+    "system_name": "standard_kg",
+    "question": "Which researchers collaborated with the staff member of the partner of the lab that developed FluxGate Router?",
+    "category": "symmetry",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Sofia Silva",
+      "Dr. Nadia Okafor"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Sofia Silva"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Sofia Silva"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "FluxGate Router",
+        "Kestrel Foundry",
+        "NordWave Computing",
+        "Dr. Henrik Solberg",
+        "Dr. Sofia Silva"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_03",
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.031099887564778328,
+    "graph_traversal_ms": 0.02140016295015812,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0311,
+        "numerator": 0.0311,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0214,
+        "numerator": 0.0214,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "COLLABORATED_WITH"
+          ],
+          "gold": [
+            "DEVELOPED",
+            "COLLABORATED_WITH",
+            "EMPLOYED_BY",
+            "COLLABORATED_WITH"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.142782Z"
+  },
+  {
+    "case_id": "CH-009",
+    "system_name": "standard_kg",
+    "question": "What organization founded Dr. Nadia Okafor?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.011899974197149277,
+    "graph_traversal_ms": 0.0071998219937086105,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0119,
+        "numerator": 0.0119,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0072,
+        "numerator": 0.0072,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED"
+          ],
+          "gold": [
+            "FOUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.148038Z"
+  },
+  {
+    "case_id": "CH-010",
+    "system_name": "standard_kg",
+    "question": "What organization did Project Vesper fund?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.014999881386756897,
+    "graph_traversal_ms": 0.0070999376475811005,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.015,
+        "numerator": 0.015,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0071,
+        "numerator": 0.0071,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.153372Z"
+  },
+  {
+    "case_id": "CH-011",
+    "system_name": "standard_kg",
+    "question": "What project did StrataLink Protocol use?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.01409999094903469,
+    "graph_traversal_ms": 0.0070999376475811005,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0141,
+        "numerator": 0.0141,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0071,
+        "numerator": 0.0071,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "USES"
+          ],
+          "gold": [
+            "USES"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.158293Z"
+  },
+  {
+    "case_id": "CH-012",
+    "system_name": "standard_kg",
+    "question": "Was Dr. Henrik Solberg employed by NordWave Computing during 2020?",
+    "category": "temporal",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "NordWave Computing"
+    ],
+    "expected_entities": [
+      "NordWave Computing"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Henrik Solberg",
+        "NordWave Computing"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Henrik Solberg",
+        "NordWave Computing"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_02"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.012599863111972809,
+    "graph_traversal_ms": 0.008599832653999329,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0126,
+        "numerator": 0.0126,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0086,
+        "numerator": 0.0086,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.162841Z"
+  },
+  {
+    "case_id": "CH-013",
+    "system_name": "standard_kg",
+    "question": "Did Dr. Mateo Alvarez work on Project Vesper in 2023?",
+    "category": "temporal",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "Project Vesper"
+    ],
+    "expected_entities": [
+      "Project Vesper"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Mateo Alvarez",
+        "Project Vesper"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Mateo Alvarez",
+        "Project Vesper"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.012699980288743973,
+    "graph_traversal_ms": 0.007899943739175797,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0127,
+        "numerator": 0.0127,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0079,
+        "numerator": 0.0079,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "WORKED_ON"
+          ],
+          "gold": [
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.167601Z"
+  },
+  {
+    "case_id": "CH-014",
+    "system_name": "standard_kg",
+    "question": "Was Dr. Sofia Silva employed by IonGrid Labs in 2018?",
+    "category": "temporal",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "IonGrid Labs",
+      "Kestrel Foundry"
+    ],
+    "expected_entities": [],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [
+      [
+        "Dr. Sofia Silva",
+        "Kestrel Foundry"
+      ],
+      [
+        "Dr. Sofia Silva",
+        "IonGrid Labs"
+      ]
+    ],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": true,
+    "latency_ms": 0.012399861589074135,
+    "graph_traversal_ms": 0.008200062438845634,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0124,
+        "numerator": 0.0124,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0082,
+        "numerator": 0.0082,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.172086Z"
+  },
+  {
+    "case_id": "CH-015",
+    "system_name": "standard_kg",
+    "question": "Was Solaris Microelectronics located in Munich Photonics Hub in 2020?",
+    "category": "temporal",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Munich Photonics Hub"
+    ],
+    "expected_entities": [],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [
+      [
+        "Solaris Microelectronics",
+        "Munich Photonics Hub"
+      ]
+    ],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": true,
+    "latency_ms": 0.013100216165184975,
+    "graph_traversal_ms": 0.008200062438845634,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0131,
+        "numerator": 0.0131,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0082,
+        "numerator": 0.0082,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "LOCATED_IN"
+          ],
+          "gold": [
+            "LOCATED_IN"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.176917Z"
+  },
+  {
+    "case_id": "CH-016",
+    "system_name": "standard_kg",
+    "question": "Did Kestrel Foundry develop FluxGate Router?",
+    "category": "target_constraint",
+    "difficulty": "easy",
+    "split": "challenge",
+    "predicted_entities": [
+      "FluxGate Router"
+    ],
+    "expected_entities": [
+      "FluxGate Router"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Kestrel Foundry",
+        "FluxGate Router"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Kestrel Foundry",
+        "FluxGate Router"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_03"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.012899981811642647,
+    "graph_traversal_ms": 0.00809994526207447,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0129,
+        "numerator": 0.0129,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0081,
+        "numerator": 0.0081,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.181736Z"
+  },
+  {
+    "case_id": "CH-017",
+    "system_name": "standard_kg",
+    "question": "Did NordWave Computing develop FluxGate Router as claimed by unverified rumors?",
+    "category": "target_constraint",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "CryoBus Runtime"
+    ],
+    "expected_entities": [],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [
+      [
+        "NordWave Computing",
+        "CryoBus Runtime"
+      ]
+    ],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": true,
+    "latency_ms": 0.012999866157770157,
+    "graph_traversal_ms": 0.00800006091594696,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.013,
+        "numerator": 0.013,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.008,
+        "numerator": 0.008,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.187389Z"
+  },
+  {
+    "case_id": "CH-018",
+    "system_name": "standard_kg",
+    "question": "Did IonGrid Labs fund Project Vesper?",
+    "category": "target_constraint",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [],
+    "expected_entities": [],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": true,
+    "expected_abstention": true,
+    "latency_ms": 0.01100008375942707,
+    "graph_traversal_ms": 0.006200047209858894,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 0 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 0,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.011,
+        "numerator": 0.011,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0062,
+        "numerator": 0.0062,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.192762Z"
+  },
+  {
+    "case_id": "CH-019",
+    "system_name": "standard_kg",
+    "question": "Can StrataLink Protocol development by Helios Quantum Lab still be verified if CH_DOC_01 is excluded?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "StrataLink Protocol"
+    ],
+    "expected_entities": [
+      "StrataLink Protocol"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "StrataLink Protocol"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "StrataLink Protocol"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_07"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.012800097465515137,
+    "graph_traversal_ms": 0.008299946784973145,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0128,
+        "numerator": 0.0128,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0083,
+        "numerator": 0.0083,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.198821Z"
+  },
+  {
+    "case_id": "CH-020",
+    "system_name": "standard_kg",
+    "question": "Can StrataLink Protocol development by Helios Quantum Lab be verified if CH_DOC_01 and CH_DOC_07 are removed?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "StrataLink Protocol"
+    ],
+    "expected_entities": [],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "StrataLink Protocol"
+      ]
+    ],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": true,
+    "latency_ms": 0.012800097465515137,
+    "graph_traversal_ms": 0.00800006091594696,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0128,
+        "numerator": 0.0128,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.008,
+        "numerator": 0.008,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.204656Z"
+  },
+  {
+    "case_id": "CH-021",
+    "system_name": "standard_kg",
+    "question": "What technology was developed by Kestrel Foundry without CH_DOC_03?",
+    "category": "ablation",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "FluxGate Router"
+    ],
+    "expected_entities": [],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [
+      [
+        "Kestrel Foundry",
+        "FluxGate Router"
+      ]
+    ],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": true,
+    "latency_ms": 0.01209997572004795,
+    "graph_traversal_ms": 0.007200054824352264,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0121,
+        "numerator": 0.0121,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0072,
+        "numerator": 0.0072,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "DEVELOPED"
+          ],
+          "gold": [
+            "DEVELOPED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.211357Z"
+  },
+  {
+    "case_id": "CH-022",
+    "system_name": "standard_kg",
+    "question": "Who funded Project Vesper without CH_DOC_05?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Helios Quantum Lab",
+      "Solaris Microelectronics"
+    ],
+    "expected_entities": [
+      "Solaris Microelectronics"
+    ],
+    "is_exact_match": false,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "executed_paths": [
+      [
+        "Project Vesper",
+        "Helios Quantum Lab"
+      ],
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_08"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.013899989426136017,
+    "graph_traversal_ms": 0.008800067007541656,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.5,
+        "numerator": 1,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.6667,
+        "numerator": 2,
+        "denominator": 3,
+        "sample_size": 2,
+        "details": {
+          "precision": 0.5,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0139,
+        "numerator": 0.0139,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0088,
+        "numerator": 0.0088,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.217743Z"
+  },
+  {
+    "case_id": "CH-023",
+    "system_name": "standard_kg",
+    "question": "Is there a contradiction in who founded Helios Quantum Lab if CH_DOC_04 is ablated?",
+    "category": "ablation",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_07"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.011400086805224419,
+    "graph_traversal_ms": 0.007400056347250938,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0114,
+        "numerator": 0.0114,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0074,
+        "numerator": 0.0074,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED"
+          ],
+          "gold": [
+            "FOUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.224454Z"
+  },
+  {
+    "case_id": "CH-024",
+    "system_name": "standard_kg",
+    "question": "Who founded Helios Quantum Lab?",
+    "category": "contradiction",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Dr. Nadia Okafor"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_07"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": true,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.011699972674250603,
+    "graph_traversal_ms": 0.007700175046920776,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 1
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 1,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0117,
+        "numerator": 0.0117,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0077,
+        "numerator": 0.0077,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED"
+          ],
+          "gold": [
+            "FOUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      },
+      "contradiction_precision": {
+        "name": "contradiction_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "contradiction_recall": {
+        "name": "contradiction_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.231937Z"
+  },
+  {
+    "case_id": "CH-025",
+    "system_name": "standard_kg",
+    "question": "Where is Helios Quantum Lab located?",
+    "category": "contradiction",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Munich Photonics Hub",
+      "Osaka Bay Cluster"
+    ],
+    "expected_entities": [
+      "Munich Photonics Hub",
+      "Osaka Bay Cluster"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Munich Photonics Hub"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Osaka Bay Cluster"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Munich Photonics Hub"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Osaka Bay Cluster"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_04"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": true,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.01309998333454132,
+    "graph_traversal_ms": 0.008600065484642982,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0131,
+        "numerator": 0.0131,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0086,
+        "numerator": 0.0086,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "LOCATED_IN"
+          ],
+          "gold": [
+            "LOCATED_IN"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      },
+      "contradiction_precision": {
+        "name": "contradiction_precision",
+        "value": 1.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "contradiction_recall": {
+        "name": "contradiction_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.239586Z"
+  },
+  {
+    "case_id": "CH-026",
+    "system_name": "standard_kg",
+    "question": "Which organizations employed Dr. Sofia Silva across her career?",
+    "category": "single_hop",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "IonGrid Labs",
+      "Kestrel Foundry"
+    ],
+    "expected_entities": [
+      "Kestrel Foundry",
+      "IonGrid Labs"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Dr. Sofia Silva",
+        "Kestrel Foundry"
+      ],
+      [
+        "Dr. Sofia Silva",
+        "IonGrid Labs"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Dr. Sofia Silva",
+        "IonGrid Labs"
+      ],
+      [
+        "Dr. Sofia Silva",
+        "Kestrel Foundry"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_03",
+      "CH_DOC_06"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.011799857020378113,
+    "graph_traversal_ms": 0.00800006091594696,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0118,
+        "numerator": 0.0118,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.008,
+        "numerator": 0.008,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.247249Z"
+  },
+  {
+    "case_id": "CH-027",
+    "system_name": "standard_kg",
+    "question": "Which researchers worked on projects funded by Helios Quantum Lab?",
+    "category": "multi_hop",
+    "difficulty": "medium",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Mateo Alvarez",
+      "Dr. Nadia Okafor"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Mateo Alvarez"
+    ],
+    "is_exact_match": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "executed_paths": [
+      [
+        "Helios Quantum Lab",
+        "Project Meridian",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Helios Quantum Lab",
+        "Project Meridian",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.016600126400589943,
+    "graph_traversal_ms": 0.011899974197149277,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 2,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0166,
+        "numerator": 0.0166,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0119,
+        "numerator": 0.0119,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED",
+            "WORKED_ON"
+          ],
+          "gold": [
+            "FUNDED",
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.255388Z"
+  },
+  {
+    "case_id": "CH-028",
+    "system_name": "standard_kg",
+    "question": "Which researchers worked on any project funded by the organization that founded Project Meridian?",
+    "category": "multi_hop",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Dr. Mateo Alvarez"
+    ],
+    "expected_entities": [
+      "Dr. Nadia Okafor",
+      "Dr. Mateo Alvarez"
+    ],
+    "is_exact_match": false,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "executed_paths": [
+      [
+        "Project Meridian",
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "expected_paths": [
+      [
+        "Project Meridian",
+        "Helios Quantum Lab",
+        "Project Meridian",
+        "Dr. Nadia Okafor"
+      ],
+      [
+        "Project Meridian",
+        "Helios Quantum Lab",
+        "Project Vesper",
+        "Dr. Mateo Alvarez"
+      ]
+    ],
+    "citations": [],
+    "expected_evidence": [
+      "CH_DOC_01",
+      "CH_DOC_05"
+    ],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": false,
+    "latency_ms": 0.015599885955452919,
+    "graph_traversal_ms": 0.01100008375942707,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 2
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.5,
+        "numerator": 1,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.6667,
+        "numerator": 2,
+        "denominator": 3,
+        "sample_size": 2,
+        "details": {
+          "precision": 1.0,
+          "recall": 0.5
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0156,
+        "numerator": 0.0156,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.011,
+        "numerator": 0.011,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FOUNDED",
+            "FUNDED",
+            "WORKED_ON"
+          ],
+          "gold": [
+            "FOUNDED",
+            "FUNDED",
+            "WORKED_ON"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.263698Z"
+  },
+  {
+    "case_id": "CH-029",
+    "system_name": "standard_kg",
+    "question": "Was Dr. Mateo Alvarez employed by Kestrel Foundry?",
+    "category": "adversarial",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "IonGrid Labs"
+    ],
+    "expected_entities": [],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [
+      [
+        "Dr. Mateo Alvarez",
+        "IonGrid Labs"
+      ]
+    ],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": true,
+    "latency_ms": 0.012800097465515137,
+    "graph_traversal_ms": 0.00890018418431282,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 1 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 1,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0128,
+        "numerator": 0.0128,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0089,
+        "numerator": 0.0089,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "EMPLOYED_BY"
+          ],
+          "gold": [
+            "EMPLOYED_BY"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.272313Z"
+  },
+  {
+    "case_id": "CH-030",
+    "system_name": "standard_kg",
+    "question": "Rank all funders of Project Vesper strictly in ascending chronological order of incorporation.",
+    "category": "adversarial",
+    "difficulty": "hard",
+    "split": "challenge",
+    "predicted_entities": [
+      "Helios Quantum Lab",
+      "Solaris Microelectronics"
+    ],
+    "expected_entities": [],
+    "is_exact_match": false,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "executed_paths": [
+      [
+        "Project Vesper",
+        "Helios Quantum Lab"
+      ],
+      [
+        "Project Vesper",
+        "Solaris Microelectronics"
+      ]
+    ],
+    "expected_paths": [],
+    "citations": [],
+    "expected_evidence": [],
+    "contradiction_detected": false,
+    "expected_contradiction": false,
+    "abstained": false,
+    "expected_abstention": true,
+    "latency_ms": 0.014600111171603203,
+    "graph_traversal_ms": 0.009100185707211494,
+    "planning_ms": 0.0,
+    "llm_calls": 0,
+    "raw_response": "Found 2 entity matches via direct triple traversal.",
+    "metrics": {
+      "answer_exact_match": {
+        "name": "answer_exact_match",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "pred_count": 2,
+          "gold_count": 0
+        }
+      },
+      "entity_set_precision": {
+        "name": "entity_set_precision",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {}
+      },
+      "entity_set_recall": {
+        "name": "entity_set_recall",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 0,
+        "sample_size": 0,
+        "details": {}
+      },
+      "entity_set_f1": {
+        "name": "entity_set_f1",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 2,
+        "sample_size": 2,
+        "details": {
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      },
+      "reasoning_path_validity": {
+        "name": "reasoning_path_validity",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "sample_size": 1,
+        "details": {}
+      },
+      "abstention_accuracy": {
+        "name": "abstention_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "end_to_end_latency": {
+        "name": "end_to_end_latency",
+        "value": 0.0146,
+        "numerator": 0.0146,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "graph_traversal_latency": {
+        "name": "graph_traversal_latency",
+        "value": 0.0091,
+        "numerator": 0.0091,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "planning_latency": {
+        "name": "planning_latency",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "llm_calls_per_query": {
+        "name": "llm_calls_per_query",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "start_entity_accuracy": {
+        "name": "start_entity_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "predicate_sequence_accuracy": {
+        "name": "predicate_sequence_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "predicted": [
+            "FUNDED"
+          ],
+          "gold": [
+            "FUNDED"
+          ]
+        }
+      },
+      "traversal_direction_accuracy": {
+        "name": "traversal_direction_accuracy",
+        "value": 1.0,
+        "numerator": 1.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {}
+      },
+      "complete_query_plan_accuracy": {
+        "name": "complete_query_plan_accuracy",
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 1.0,
+        "sample_size": 1,
+        "details": {
+          "start_ok": false,
+          "pred_ok": true,
+          "dir_ok": true
+        }
+      }
+    },
+    "timestamp": "2026-11-29T08:30:22.282040Z"
+  }
+]

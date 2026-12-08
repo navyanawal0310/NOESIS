@@ -1,0 +1,825 @@
+{
+  "total_failures": 57,
+  "earliest_contributor_counts": {
+    "RELATIONSHIP_EXTRACTION": 2,
+    "INFRASTRUCTURE_FAILURE": 55
+  },
+  "all_taxonomy_counts": {
+    "DOCUMENT_PARSING": 0,
+    "ENTITY_EXTRACTION": 0,
+    "ENTITY_RESOLUTION": 0,
+    "RELATIONSHIP_EXTRACTION": 2,
+    "EVIDENCE_VALIDATION": 0,
+    "TEMPORAL_EXTRACTION": 0,
+    "QUERY_ANCHORING": 0,
+    "QUERY_COMPILATION": 0,
+    "CONSTRAINT_LOSS": 0,
+    "GRAPH_REASONING": 0,
+    "CONTRADICTION_CLASSIFICATION": 0,
+    "SOURCE_ABLATION": 0,
+    "ANSWER_RENDERING": 0,
+    "INFRASTRUCTURE_FAILURE": 55,
+    "UNSUPPORTED_ONTOLOGY": 0
+  },
+  "failing_cases": [
+    {
+      "id": "NRW-001",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Who developed AlphaFold?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "DeepMind"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-002",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "What dataset was AlphaFold 2 trained on?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Big Fantastic Database"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-003",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Who founded Isomorphic Labs?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Demis Hassabis"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-004",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Where is the Max Planck Institute for Infection Biology located?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Berlin"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-005",
+      "category": "direct",
+      "domain": "scientific",
+      "question": "Which company did Katalin Karikó co-found?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "RNARx"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-006",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Where is Nvidia headquartered?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Santa Clara, California"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-007",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Who acquired Pixar?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Walt Disney Company"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-008",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Who founded Genentech?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Robert A. Swanson",
+        "Herbert Boyer"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-009",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Which company acquired Genentech?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Roche"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-010",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Where is Arm Holdings headquartered?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Cambridge"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-011",
+      "category": "direct",
+      "domain": "corporate",
+      "question": "Who funded Pixar?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Steve Jobs"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-012",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who developed Python?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Guido van Rossum"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-013",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who developed PyTorch?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Meta Platforms"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-014",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who developed CUDA?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Nvidia"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-015",
+      "category": "direct",
+      "domain": "technology",
+      "question": "Who originally designed Kubernetes?",
+      "earliest_error_category": "RELATIONSHIP_EXTRACTION",
+      "cond_a_passed": false,
+      "cond_b_status": "insufficient_evidence",
+      "cond_b_error_type": null,
+      "expected_answers": [
+        "Google"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-016",
+      "category": "direct",
+      "domain": "technology",
+      "question": "What programming language is CUDA written in?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "C"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-017",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Who founded the organization that developed AlphaFold?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Demis Hassabis"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-018",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Which company acquired the organization that developed AlphaFold?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Google"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-019",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Where is the organization that developed AlphaFold headquartered?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "London"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-020",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Which organization employs Jennifer Doudna's CRISPR-Cas9 collaborator?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Max Planck Institute for Infection Biology"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-021",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Where is the institute that employs Emmanuelle Charpentier located?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Berlin"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-022",
+      "category": "two_hop",
+      "domain": "scientific",
+      "question": "Which organizations employed the co-founder of RNARx?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "University of Pennsylvania",
+        "University of Szeged",
+        "BioNTech"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-023",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Who founded the company that developed CUDA?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Jensen Huang",
+        "Chris Malachowsky",
+        "Curtis Priem"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-024",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Where is the company that developed CUDA headquartered?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Santa Clara, California"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-025",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Who funded the studio that developed RenderMan?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Steve Jobs"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-026",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Which company acquired the studio that developed RenderMan?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Walt Disney Company"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-027",
+      "category": "two_hop",
+      "domain": "corporate",
+      "question": "Who founded the biotechnology company acquired by Roche?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Robert A. Swanson",
+        "Herbert Boyer"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-028",
+      "category": "two_hop",
+      "domain": "technology",
+      "question": "Which container runtimes are used by the orchestration system designed by Google?",
+      "earliest_error_category": "RELATIONSHIP_EXTRACTION",
+      "cond_a_passed": false,
+      "cond_b_status": "insufficient_evidence",
+      "cond_b_error_type": null,
+      "expected_answers": [
+        "containerd",
+        "CRI-O"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-029",
+      "category": "two_hop",
+      "domain": "technology",
+      "question": "Which company developed the parallel computing platform used by PyTorch?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Nvidia"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-030",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Who founded the company that developed the parallel computing platform used by PyTorch?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMInferenceError",
+      "expected_answers": [
+        "Jensen Huang",
+        "Chris Malachowsky",
+        "Curtis Priem"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-031",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Where is the developer of the parallel computing platform used by PyTorch located?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Santa Clara, California"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-032",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Which systems use the deep learning library that relies on CUDA developed by Nvidia?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "ChatGPT",
+        "Tesla Autopilot",
+        "Pyro",
+        "Hugging Face's Transformers"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-033",
+      "category": "three_hop",
+      "domain": "scientific",
+      "question": "What dataset is used by the AI program whose developer was acquired by Google?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "insufficient_evidence",
+      "cond_b_error_type": null,
+      "expected_answers": [
+        "Big Fantastic Database"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-034",
+      "category": "three_hop",
+      "domain": "scientific",
+      "question": "What dataset is used by the protein prediction program developed by Demis Hassabis's company?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Big Fantastic Database"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-035",
+      "category": "three_hop",
+      "domain": "scientific",
+      "question": "Where is the institute located that employs Jennifer Doudna's CRISPR-Cas9 collaborator?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Berlin"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-036",
+      "category": "three_hop",
+      "domain": "corporate",
+      "question": "Which specification was originally used by the rendering software developed by the studio that Steve Jobs funded?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "RenderMan Interface Specification"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-037",
+      "category": "three_hop",
+      "domain": "corporate",
+      "question": "Which product was started by the company acquired by Roche's acquisition target Genentech?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "Xolair"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-038",
+      "category": "three_hop",
+      "domain": "corporate",
+      "question": "Who collaborated with the co-founder of the company acquired by Google?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "insufficient_evidence",
+      "cond_b_error_type": null,
+      "expected_answers": [
+        "John M. Jumper"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-039",
+      "category": "three_hop",
+      "domain": "technology",
+      "question": "Which container runtimes are used by the orchestration system originally designed by the acquirer of DeepMind?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "QueryPlanningError",
+      "expected_answers": [
+        "containerd",
+        "CRI-O"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-040",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Which company did Google acquire in 2014?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "DeepMind"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-041",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Which company did Genentech acquire in 2006?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "Tanox"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-042",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Who acquired Pixar in 2006?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "Walt Disney Company"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-043",
+      "category": "temporal",
+      "domain": "scientific",
+      "question": "Which organization employed Katalin Karikó from 2013 to 2022?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "BioNTech"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-044",
+      "category": "temporal",
+      "domain": "scientific",
+      "question": "Who collaborated with Jennifer Doudna in 2012?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Emmanuelle Charpentier"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-045",
+      "category": "temporal",
+      "domain": "corporate",
+      "question": "Who founded Nvidia in 1993?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Jensen Huang",
+        "Chris Malachowsky",
+        "Curtis Priem"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-046",
+      "category": "verification",
+      "domain": "scientific",
+      "question": "Did DeepMind develop AlphaFold?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "AlphaFold"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-047",
+      "category": "verification",
+      "domain": "corporate",
+      "question": "Did Roche acquire Genentech?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "Genentech"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-048",
+      "category": "verification",
+      "domain": "technology",
+      "question": "Does PyTorch use CUDA?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "CUDA"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-049",
+      "category": "verification",
+      "domain": "corporate",
+      "question": "Did Steve Jobs fund Pixar?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [
+        "Pixar"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-050",
+      "category": "verification",
+      "domain": "scientific",
+      "question": "Did the University of Pennsylvania fund Katalin Karikó?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-051",
+      "category": "verification",
+      "domain": "technology",
+      "question": "Did Nvidia develop PyTorch?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-052",
+      "category": "source_ablation",
+      "domain": "scientific",
+      "question": "Who founded Isomorphic Labs?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-053",
+      "category": "source_ablation",
+      "domain": "scientific",
+      "question": "Who collaborated with Jennifer Doudna in 2020?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [
+        "Emmanuelle Charpentier"
+      ],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-054",
+      "category": "source_ablation",
+      "domain": "corporate",
+      "question": "Who acquired Pixar?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-055",
+      "category": "source_ablation",
+      "domain": "corporate",
+      "question": "Which company acquired Genentech?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": false,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-056",
+      "category": "source_ablation",
+      "domain": "technology",
+      "question": "Who developed the Linux kernel?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "EntityNotFoundError",
+      "expected_answers": [],
+      "cond_b_predicted": []
+    },
+    {
+      "id": "NRW-058",
+      "category": "abstain_unanswerable",
+      "domain": "corporate",
+      "question": "Did Nvidia acquire Arm Holdings?",
+      "earliest_error_category": "INFRASTRUCTURE_FAILURE",
+      "cond_a_passed": true,
+      "cond_b_status": "planning_error",
+      "cond_b_error_type": "LLMUnavailableError",
+      "expected_answers": [],
+      "cond_b_predicted": []
+    }
+  ]
+}

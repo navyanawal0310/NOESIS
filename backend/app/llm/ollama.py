@@ -17,6 +17,7 @@ from backend.app.llm.base import (
     LLMStatus,
     LLMUnavailableError,
 )
+from backend.app.telemetry.metrics import LLMCallEvent, get_active_telemetry
 
 logger = logging.getLogger("noesis.llm.ollama")
 
@@ -64,16 +65,22 @@ class OllamaProvider(BaseLLMProvider):
             with urllib.request.urlopen(req, timeout=self.health_timeout) as resp:
                 if resp.status == 200:
                     payload = json.loads(resp.read().decode("utf-8"))
-                    models = [m.get("name", "") for m in payload.get("models", [])]
-                    # Check exact or tag-normalized match (e.g. qwen3:4b vs qwen3:4b-latest)
-                    model_found = any(
-                        self.model == m or m.startswith(f"{self.model}:") or self.model.startswith(m) for m in models
-                    )
+                    models_raw = payload.get("models", [])
+                    models = [m.get("name", "") for m in models_raw]
+                    matched_digest: Optional[str] = None
+                    model_found = False
+                    for m in models_raw:
+                        m_name = m.get("name", "")
+                        if self.model == m_name or m_name.startswith(f"{self.model}:") or self.model.startswith(m_name):
+                            model_found = True
+                            matched_digest = m.get("digest") or m.get("details", {}).get("digest")
+                            break
                     return LLMStatus(
                         available=True,
                         provider_name="ollama",
                         base_url=self.base_url,
                         configured_model=self.model,
+                        model_digest=matched_digest,
                         installed_models=models,
                         model_available=model_found,
                         details=(
@@ -164,6 +171,40 @@ class OllamaProvider(BaseLLMProvider):
             start_time = time.perf_counter()
             last_exception = None
             actual_attempts = 0
+            telemetry_collector = get_active_telemetry()
+            model_digest = status.model_digest
+
+            def _emit_call(
+                attempt_num: int,
+                succeeded: bool,
+                elapsed_ms: float,
+                p_tok: Optional[int] = None,
+                c_tok: Optional[int] = None,
+                load_ms_val: Optional[float] = None,
+                is_cold_val: bool = False,
+                err_msg: Optional[str] = None,
+                model_id_val: Optional[str] = None,
+            ) -> None:
+                if telemetry_collector is None:
+                    return
+                purpose = telemetry_collector.current_purpose
+                telemetry_collector.record_llm_event(
+                    LLMCallEvent(
+                        model_id=model_id_val or self.model,
+                        model_digest=model_digest,
+                        purpose=purpose,
+                        attempt=attempt_num,
+                        succeeded=succeeded,
+                        is_retry=attempt_num > 1,
+                        is_repair=(purpose == "repair"),
+                        prompt_tokens=p_tok,
+                        completion_tokens=c_tok,
+                        model_loading_duration_ms=load_ms_val,
+                        neural_inference_duration_ms=round(elapsed_ms, 2),
+                        is_cold_start=is_cold_val,
+                        error=err_msg,
+                    )
+                )
 
             # 5. Bounded retry loop with explicit attempts tracking
             for attempt in range(self.max_retries + 1):
@@ -187,6 +228,18 @@ class OllamaProvider(BaseLLMProvider):
                             # Check for truncated context overflow
                             done_reason = res_data.get("done_reason")
                             if done_reason == "length":
+                                _emit_call(
+                                    attempt_num=actual_attempts,
+                                    succeeded=False,
+                                    elapsed_ms=http_elapsed_ms,
+                                    p_tok=res_data.get("prompt_eval_count"),
+                                    c_tok=res_data.get("eval_count"),
+                                    load_ms_val=round(res_data["load_duration"] / 1e6, 2)
+                                    if res_data.get("load_duration") is not None
+                                    else None,
+                                    err_msg="done_reason=length truncation",
+                                    model_id_val=res_data.get("model"),
+                                )
                                 raise LLMInferenceError(
                                     f"Ollama generation truncated due to context window or token limit (done_reason='length'). "
                                     f"Eval count: {res_data.get('eval_count')}, context limit: {options['num_ctx']}."
@@ -197,37 +250,63 @@ class OllamaProvider(BaseLLMProvider):
                                 parts = raw_content.split("</think>", 1)
                                 raw_content = parts[1].strip()
 
-                            # Extract telemetry metrics
+                            # Extract telemetry metrics (preserve 0.0 when explicitly reported as 0)
                             total_dur = res_data.get("total_duration")
                             load_dur = res_data.get("load_duration")
                             p_eval_dur = res_data.get("prompt_eval_duration")
                             eval_dur = res_data.get("eval_duration")
 
-                            total_ms = (total_dur / 1e6) if total_dur else None
-                            load_ms = (load_dur / 1e6) if load_dur else None
-                            p_eval_ms = (p_eval_dur / 1e6) if p_eval_dur else None
-                            eval_ms = (eval_dur / 1e6) if eval_dur else None
-                            is_cold = bool(load_ms and load_ms > 1000)
+                            total_ms = (total_dur / 1e6) if total_dur is not None else None
+                            load_ms = (load_dur / 1e6) if load_dur is not None else None
+                            p_eval_ms = (p_eval_dur / 1e6) if p_eval_dur is not None else None
+                            eval_ms = (eval_dur / 1e6) if eval_dur is not None else None
+                            is_cold = bool(load_ms is not None and load_ms > 1000)
+                            load_ms_rounded = round(load_ms, 2) if load_ms is not None else None
+
+                            _emit_call(
+                                attempt_num=actual_attempts,
+                                succeeded=True,
+                                elapsed_ms=http_elapsed_ms,
+                                p_tok=res_data.get("prompt_eval_count"),
+                                c_tok=res_data.get("eval_count"),
+                                load_ms_val=load_ms_rounded,
+                                is_cold_val=is_cold,
+                                model_id_val=res_data.get("model"),
+                            )
 
                             return LLMResponse(
                                 content=raw_content,
                                 model=res_data.get("model", self.model),
+                                model_digest=model_digest,
                                 inference_duration_ms=round(http_elapsed_ms, 2),
                                 prompt_tokens=res_data.get("prompt_eval_count"),
                                 completion_tokens=res_data.get("eval_count"),
-                                total_duration_ms=round(total_ms, 2) if total_ms else None,
-                                load_duration_ms=round(load_ms, 2) if load_ms else None,
-                                prompt_eval_duration_ms=round(p_eval_ms, 2) if p_eval_ms else None,
-                                eval_duration_ms=round(eval_ms, 2) if eval_ms else None,
+                                total_duration_ms=round(total_ms, 2) if total_ms is not None else None,
+                                load_duration_ms=load_ms_rounded,
+                                prompt_eval_duration_ms=round(p_eval_ms, 2) if p_eval_ms is not None else None,
+                                eval_duration_ms=round(eval_ms, 2) if eval_ms is not None else None,
                                 done_reason=done_reason,
                                 is_cold_start=is_cold,
                                 raw_response=res_data,
                             )
                         else:
+                            _emit_call(
+                                attempt_num=actual_attempts,
+                                succeeded=False,
+                                elapsed_ms=http_elapsed_ms,
+                                err_msg=f"HTTP {resp.status}",
+                            )
                             raise LLMInferenceError(f"Ollama returned unexpected HTTP status {resp.status}")
 
                 except urllib.error.HTTPError as he:
                     last_exception = he
+                    attempt_ms = (time.perf_counter() - req_start) * 1000
+                    _emit_call(
+                        attempt_num=actual_attempts,
+                        succeeded=False,
+                        elapsed_ms=attempt_ms,
+                        err_msg=f"HTTPError {he.code}: {he}",
+                    )
                     elapsed_total = (time.perf_counter() - start_time) * 1000
                     if he.code == 404:
                         raise LLMUnavailableError(
@@ -238,6 +317,13 @@ class OllamaProvider(BaseLLMProvider):
                     if attempt < self.max_retries:
                         time.sleep(0.5 * (2**attempt))
                 except (socket.timeout, TimeoutError) as te:
+                    attempt_ms = (time.perf_counter() - req_start) * 1000
+                    _emit_call(
+                        attempt_num=actual_attempts,
+                        succeeded=False,
+                        elapsed_ms=attempt_ms,
+                        err_msg=f"Timeout: {te}",
+                    )
                     elapsed_total = (time.perf_counter() - start_time) * 1000
                     logger.error("Ollama inference timed out after %d attempt(s) (%.1fms)", actual_attempts, elapsed_total)
                     # Do not retry timed-out generation immediately
@@ -246,6 +332,13 @@ class OllamaProvider(BaseLLMProvider):
                     ) from te
                 except urllib.error.URLError as ue:
                     last_exception = ue
+                    attempt_ms = (time.perf_counter() - req_start) * 1000
+                    _emit_call(
+                        attempt_num=actual_attempts,
+                        succeeded=False,
+                        elapsed_ms=attempt_ms,
+                        err_msg=f"URLError: {ue}",
+                    )
                     elapsed_total = (time.perf_counter() - start_time) * 1000
                     if isinstance(ue.reason, (socket.timeout, TimeoutError)) or "timed out" in str(ue).lower():
                         logger.error(
@@ -257,8 +350,17 @@ class OllamaProvider(BaseLLMProvider):
                     logger.warning("Ollama URLError on attempt %d: %s", actual_attempts, str(ue))
                     if attempt < self.max_retries:
                         time.sleep(0.5 * (2**attempt))
+                except LLMInferenceError:
+                    raise
                 except Exception as e:
                     last_exception = e
+                    attempt_ms = (time.perf_counter() - req_start) * 1000
+                    _emit_call(
+                        attempt_num=actual_attempts,
+                        succeeded=False,
+                        elapsed_ms=attempt_ms,
+                        err_msg=str(e),
+                    )
                     logger.error("Unexpected error during Ollama inference: %s", str(e))
                     break
 

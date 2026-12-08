@@ -1,0 +1,38 @@
+{
+  "document": {
+    "id": "CORP_005",
+    "title": "Genentech",
+    "source_type": "txt",
+    "publication_date": "2026-11-28T00:00:36Z",
+    "source_uri": "https://en.wikipedia.org/wiki/Genentech",
+    "content_hash": "6d43219f0a54b987c57f8cd9c6c9d43e8862f552076d2b4feeb4c189365414d9",
+    "ingestion_timestamp": "2026-12-01T20:39:31.874358+00:00",
+    "raw_text": "Genentech, Inc. is an American biotechnology corporation headquartered in South San Francisco, California. It operates as an independent subsidiary of holding company Roche. Genentech Research and Early Development operates as an independent center within Roche. Historically, the company is regarded as the world's first biotechnology company.\nAs of 2026, Genentech employs around 12,100 people.\n\n\n== History ==\nThe company was founded in 1976 by venture capitalist Robert A. Swanson and biochemist Herbert Boyer. Boyer is considered to be a pioneer in the field of recombinant DNA technology. In 1973, Boyer and his colleague Stanley Norman Cohen demonstrated that restriction enzymes could be used as \"scissors\" to cut DNA fragments of interest from one source, to be ligated into a similarly cut plasmid vector. While Cohen returned to the laboratory in academia, Swanson contacted Boyer to found the company. Boyer worked with Arthur Riggs and Keiichi Itakura from the Beckman Research Institute, and the group became the first to successfully express a human gene in bacteria when they produced the hormone somatostatin in 1977. David Goeddel and Dennis Kleid were then added to the group, and contributed to its success with synthetic human insulin in 1978.\nIn 1982, Genentech agreed to sell a 6.5 percent equity stake to Corning Glass Works under which the companies created a jointly owned venture called Genencor to develop industrial enzymes using recombinant DNA technology.\nIn 1990 F. Hoffmann-La Roche AG acquired a majority stake in Genentech.\nIn 2006 Genentech acquired Tanox in its first acquisition deal. Tanox had started developing Xolair and development was completed in collaboration with Novartis and Genentech; the acquisition allowed Genentech to keep more of the revenue.\nIn March 2009, Roche fully acquired Genentech and made it a wholly owned subsidiary by buying all remaining shares it did not already control for approximately $46.8 billion.",
+    "metadata": {
+      "domain": "corporate"
+    }
+  },
+  "entities": [],
+  "claims": [],
+  "evidence": [],
+  "ingestion_summary": {
+    "document_id": "CORP_005",
+    "status": "failed",
+    "error_type": "LLMInferenceError",
+    "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048.",
+    "entities_created": 0,
+    "claims_created": 0,
+    "claims_rejected": 0,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "telemetry_model_calls": 1,
+    "telemetry_failed_model_calls": 1,
+    "telemetry_retry_calls": 0,
+    "telemetry_prompt_tokens": 994,
+    "telemetry_completion_tokens": 1024
+  },
+  "elapsed_ms": 70623.36,
+  "ingestion_status": "failed",
+  "error_type": "LLMInferenceError",
+  "error": "Ollama generation truncated due to context window or token limit (done_reason='length'). Eval count: 1024, context limit: 2048."
+}

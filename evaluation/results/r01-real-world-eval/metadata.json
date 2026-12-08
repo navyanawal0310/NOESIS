@@ -1,0 +1,31 @@
+{
+  "evaluation_id": "r01-real-world-eval",
+  "timestamp_utc": "2026-12-04T06:30:58.034525+00:00",
+  "git_commit": "77fc5aa2c66744aef1869820271db4627e9c2893",
+  "mode": "all",
+  "resume": true,
+  "model_config": {
+    "provider": "ollama",
+    "model_name": "qwen3:4b",
+    "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "num_ctx": 2048,
+    "temperature": 0.0,
+    "think": false,
+    "concurrency": 1,
+    "timeout_seconds": 180.0
+  },
+  "dataset_hashes": {
+    "source_manifest_sha256": "31b4d8341831313c459b11757923df8bbb50e4ef257ca21f9e859f376d9662d8",
+    "reference_annotations_sha256": "b68b52a377de6e0cd3e45850cf6b7096433ae022455fd2106e6ac387b4d3b804",
+    "benchmark_sha256": "eaee883e5e7e8c1fc32145100021cc72f95f53e37dff8abb2c34d82db34f3180"
+  },
+  "annotation_provenance": "agent_authored_reference",
+  "human_validated": false,
+  "contradiction_shortfall_disclosure": {
+    "target_protocol_quota": 4,
+    "natural_contradictions_found": 0,
+    "shortfall": 4,
+    "explanation": "Systematic inspection of all 15 Wikipedia corpus extracts (scientific, corporate, technology) found 0 genuine inter-document or intra-document conflicting factual claims in NOESIS's predicate schema. Documented temporal discontinuations (RISpec support dropped 2016 in CORP_004) and funding rejections (UPenn grant rejections in SCI_005) do not form opposing AFFIRMED vs NEGATED claims on the same assertion. Zero synthetic contradictions were fabricated; the 4 contradiction slots in NRW-60 were honestly reallocated before benchmark execution."
+  },
+  "statistical_note": "Wilson 95% score intervals treat NRW-60 items as reference evaluation trials; items share 15 underlying source documents and cross-document hubs, so items are clustered rather than strictly i.i.d."
+}
