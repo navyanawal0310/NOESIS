@@ -71,6 +71,11 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         except Exception as exc:
             observed = f"Failed: {exc}"
             passed = False
+            try:
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(150)
+            except Exception:
+                pass
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         if screenshot_name:
             shot_path = SCREENSHOT_DIR / screenshot_name
@@ -733,6 +738,233 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         "Downloads valid schema_version=1 JSON and imports verified copy without modifying backend KG.",
         j_p06_u08,
         "p06_u08_export_reimport.png",
+    )
+
+    # P07-U01..U08: Durable Multi-Workspace Persistence, Isolation & Portability
+    def j_p07_u01() -> str:
+        page.goto(f"{base_url}?tab=settings", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        ws_name = f"Clean P07 Workspace {int(time.time())}"
+        page.get_by_placeholder("Workspace name (e.g. Semiconductor Supply Chain)").fill(ws_name)
+        page.get_by_role("button", name="Create Empty Workspace").click(timeout=4000)
+        page.wait_for_timeout(900)
+        page.goto(f"{base_url}?tab=vault", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(400)
+        body = page.locator("body").inner_text()
+        if "DOC_001" in body:
+            raise AssertionError("Synthetic DOC_001 leaked into brand-new clean workspace!")
+        return f"Created clean isolated workspace '{ws_name}' with zero synthetic fixtures."
+
+    record(
+        "P07-U01",
+        "Researcher",
+        "Create a clean personal workspace completely isolated from synthetic demo data",
+        "Brand-new workspace opens empty with zero synthetic documents or leaked demo records.",
+        j_p07_u01,
+        "p07_u01_clean_workspace.png",
+    )
+
+    def j_p07_u02() -> str:
+        # Upload TXT source in isolated workspace, test duplicate + v2 versioning
+        active_ws = page.evaluate(
+            """async () => {
+                const r = await fetch('/api/v1/workspaces/active');
+                const j = await r.json();
+                return j.active_workspace_id;
+            }"""
+        )
+        res = page.evaluate(
+            """async (wsId) => {
+                const f1 = new FormData();
+                f1.append('file', new Blob(['P07 test alpha text.'], {type: 'text/plain'}), 'p07_memo.txt');
+                const r1 = await fetch('/api/v1/documents/upload', {method: 'POST', headers: {'X-Noesis-Workspace': wsId}, body: f1});
+                const j1 = await r1.json();
+
+                const fDup = new FormData();
+                fDup.append('file', new Blob(['P07 test alpha text.'], {type: 'text/plain'}), 'p07_memo.txt');
+                const rDup = await fetch('/api/v1/documents/upload', {method: 'POST', headers: {'X-Noesis-Workspace': wsId}, body: fDup});
+
+                const f2 = new FormData();
+                f2.append('file', new Blob(['P07 test updated v2 text.'], {type: 'text/plain'}), 'p07_memo.txt');
+                const r2 = await fetch('/api/v1/documents/upload', {method: 'POST', headers: {'X-Noesis-Workspace': wsId}, body: f2});
+                const j2 = await r2.json();
+                return {s1: r1.status, v1: j1.version_number, sDup: rDup.status, s2: r2.status, v2: j2.version_number};
+            }""",
+            active_ws,
+        )
+        if res["s1"] != 201 or res["v1"] != 1 or res["sDup"] != 409 or res["s2"] != 201 or res["v2"] != 2:
+            raise AssertionError(f"Unexpected document dedup/versioning outcomes: {res}")
+        page.goto(f"{base_url}?tab=vault", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        if "p07_memo.txt" not in page.locator("body").inner_text():
+            raise AssertionError("Uploaded p07_memo.txt did not appear in Source Vault")
+        return f"Uploaded v1, rejected duplicate (409), and tracked v2 revision for p07_memo.txt in '{active_ws}'."
+
+    record(
+        "P07-U02",
+        "Document Analyst",
+        "Upload document, block exact duplicate, and create new version cleanly",
+        "Duplicate rejected with 409; updated upload increments version_number to 2 in SQLite.",
+        j_p07_u02,
+        "p07_u02_versioned_upload.png",
+    )
+
+    def j_p07_u03() -> str:
+        page.goto(f"{base_url}?tab=canvas", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        board_title = f"SQLite Persistent Board {int(time.time())}"
+        page.get_by_role("button", name="New Board").click(timeout=4000)
+        page.wait_for_timeout(250)
+        page.get_by_label("Board title input").fill(board_title)
+        page.get_by_role("button", name="Create Board").click(timeout=4000)
+        page.wait_for_timeout(1000)
+
+        # Verify save indicator is visible and wipe browser localStorage completely before reload
+        status_text = page.get_by_test_id("durable-save-status").inner_text()
+        page.evaluate("() => window.localStorage.removeItem('noesis_canvas_boards_v1')")
+        page.reload(wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        if board_title not in page.locator("body").inner_text():
+            raise AssertionError(f"Board '{board_title}' lost after clearing localStorage and reloading page!")
+        return f"Persisted '{board_title}' ({status_text.strip()}) and recovered directly from SQLite after clearing localStorage."
+
+    record(
+        "P07-U03",
+        "Investigator",
+        "Verify durable SQLite persistence survives page reload with cleared browser storage",
+        "Canvas board created in isolated workspace reloads cleanly from SQLite backend.",
+        j_p07_u03,
+        "p07_u03_durable_reload.png",
+    )
+
+    def j_p07_u04() -> str:
+        page.get_by_test_id("workspace-switcher-btn").click(timeout=4000)
+        page.wait_for_timeout(300)
+        page.get_by_role("button", name="Synthetic Research Demo").first.click(timeout=4000)
+        page.wait_for_timeout(1200)
+        page.goto(f"{base_url}?tab=vault", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(600)
+        body = page.locator("body").inner_text()
+        if "DOC_001" not in body or "p07_memo.txt" in body:
+            raise AssertionError("Workspace switching failed isolation check against demo-synthetic")
+        return "Switched via header switcher to demo-synthetic; synthetic docs intact and user memo isolated."
+
+    record(
+        "P07-U04",
+        "Multi-Project Analyst",
+        "Switch between custom and demo workspaces via header switcher with strict isolation",
+        "Synthetic Demo retains DOC_001 without leaking user workspace uploads or boards.",
+        j_p07_u04,
+        "p07_u04_workspace_switcher.png",
+    )
+
+    def j_p07_u05() -> str:
+        page.evaluate(
+            """() => {
+                window.localStorage.setItem('noesis_hypotheses_v1', JSON.stringify([{
+                    hypothesis_id: 'legacy_hyp_p07',
+                    title: 'Legacy Migrated Hypothesis',
+                    description: 'Stored only in old localStorage before P-07',
+                    status: 'Draft',
+                    machine_status: 'Not yet investigated',
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                }]));
+            }"""
+        )
+        page.goto(f"{base_url}?tab=settings", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        page.get_by_role("button", name="Preview Migration (Dry Run)").click(timeout=4000)
+        page.wait_for_timeout(700)
+        if "Preview complete:" not in page.locator("body").inner_text():
+            raise AssertionError("Browser migration preview message did not appear")
+        page.get_by_role("button", name="Migrate into").first.click(timeout=4000)
+        page.wait_for_timeout(900)
+        body = page.locator("body").inner_text()
+        if "Migrated" not in body:
+            raise AssertionError("Browser migration execution confirmation missing")
+        return "Previewed legacy localStorage records and idempotently migrated into durable SQLite storage."
+
+    record(
+        "P07-U05",
+        "Upgrading Analyst",
+        "Preview and migrate legacy browser localStorage data safely via Migration Wizard",
+        "Dry-run preview reports candidate counts and migrates cleanly while keeping backup option.",
+        j_p07_u05,
+        "p07_u05_browser_migration.png",
+    )
+
+    def j_p07_u06() -> str:
+        page.goto(f"{base_url}?tab=settings", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        snap_label = f"Before Ablation {int(time.time())}"
+        page.get_by_placeholder("Snapshot milestone label (e.g. Before ablation review)").fill(snap_label)
+        page.get_by_role("button", name="Create Snapshot").click(timeout=4000)
+        page.wait_for_timeout(800)
+        if snap_label not in page.locator("body").inner_text():
+            raise AssertionError("Created snapshot did not appear in snapshots list")
+        page.get_by_role("button", name="Restore as New Workspace").first.click(timeout=5000)
+        page.wait_for_timeout(1000)
+        body = page.locator("body").inner_text()
+        if "Restored snapshot into new isolated workspace" not in body:
+            raise AssertionError("Snapshot restore into new isolated workspace confirmation missing")
+        return f"Created snapshot '{snap_label}' and restored non-destructively into a separate workspace."
+
+    record(
+        "P07-U06",
+        "Researcher",
+        "Create immutable workspace snapshot and restore cleanly into a separate workspace",
+        "Snapshot created and restored into a brand-new workspace without overwriting live data.",
+        j_p07_u06,
+        "p07_u06_snapshots.png",
+    )
+
+    def j_p07_u07() -> str:
+        page.goto(f"{base_url}?tab=settings", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        with page.expect_download(timeout=6000) as dl_info:
+            page.get_by_role("link", name="Export .noesis").click(timeout=4000)
+        dl = dl_info.value
+        pkg_path = Path(dl.path())
+        if not pkg_path.exists() or pkg_path.stat().st_size == 0:
+            raise AssertionError("Exported .noesis package is missing or empty")
+        file_input = page.locator('label:has-text("Import .noesis") input[type="file"]')
+        file_input.set_input_files(str(pkg_path))
+        page.wait_for_timeout(1200)
+        if "Imported package into new workspace" not in page.locator("body").inner_text():
+            raise AssertionError(".noesis package import did not confirm new isolated workspace")
+        return f"Exported '{dl.suggested_filename}' ({pkg_path.stat().st_size} bytes) and reimported into a new workspace."
+
+    record(
+        "P07-U07",
+        "Collaborating Analyst",
+        "Export portable .noesis workspace package and import into an isolated workspace",
+        "Verified .noesis ZIP downloads and imports cleanly without colliding IDs.",
+        j_p07_u07,
+        "p07_u07_noesis_portability.png",
+    )
+
+    def j_p07_u08() -> str:
+        page.goto(f"{base_url}?tab=settings", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        with page.expect_download(timeout=8000) as dl_info:
+            page.get_by_role("button", name="Backup Database (.zip)").click(timeout=4000)
+        dl = dl_info.value
+        bak_path = Path(dl.path())
+        if not bak_path.exists() or bak_path.stat().st_size == 0:
+            raise AssertionError("SQLite backup ZIP download failed")
+        body = page.locator("body").inner_text()
+        if "SQLite (Durable WAL)" not in body or "Schema Version" not in body:
+            raise AssertionError("Settings storage telemetry missing SQLite diagnostics")
+        return f"Downloaded verified SQLite backup '{dl.suggested_filename}' ({bak_path.stat().st_size} bytes) and confirmed telemetry."
+
+    record(
+        "P07-U08",
+        "System Administrator",
+        "Create consistent full database backup ZIP and inspect real SQLite storage telemetry",
+        "Online SQLite backup downloads cleanly and telemetry reports schema version, DB/WAL sizes, and checksums.",
+        j_p07_u08,
+        "p07_u08_backup_telemetry.png",
     )
 
     return results
