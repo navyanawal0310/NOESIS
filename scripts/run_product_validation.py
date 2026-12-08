@@ -52,6 +52,8 @@ def _ensure_demo_workspace(page: Page, base_url: str) -> None:
 def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
     results: List[Dict[str, object]] = []
+    page_errors: List[str] = []
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
 
     def record(
         scenario_id: str,
@@ -65,11 +67,13 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         passed = False
         observed = ""
         shot_rel = None
+        page_errors.clear()
         try:
             observed = fn()
             passed = True
         except Exception as exc:
-            observed = f"Failed: {exc}"
+            err_tail = f" | pageerror={page_errors[-1]}" if page_errors else ""
+            observed = f"Failed: {exc}{err_tail}"
             passed = False
             try:
                 page.keyboard.press("Escape")
@@ -629,14 +633,19 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         page.wait_for_timeout(500)
         save_btns = page.get_by_role("button", name="Save finding")
         if save_btns.count() == 0:
+            submit_btn = page.locator("[data-testid='investigation-submit-btn']")
+            if submit_btn.count() == 0:
+                new_thread_btn = page.get_by_title("New investigation")
+                if new_thread_btn.count() > 0:
+                    new_thread_btn.first.click(timeout=4000)
+                    page.wait_for_timeout(300)
+            submit_btn.wait_for(state="visible", timeout=15000)
             box = page.locator("[data-testid='investigation-composer-input']")
             box.fill("What technology was developed by Cognitive Dynamics?")
-            page.locator("[data-testid='investigation-submit-btn']").click(timeout=5000)
-            page.wait_for_timeout(2000)
-            save_btns = page.get_by_role("button", name="Save finding")
-        if save_btns.count() > 0:
-            save_btns.first.click(timeout=4000)
-            page.wait_for_timeout(300)
+            submit_btn.click(timeout=5000)
+            save_btns.first.wait_for(state="visible", timeout=15000)
+        save_btns.first.click(timeout=4000)
+        page.wait_for_timeout(400)
         page.locator("nav >> button:has-text('Saved Findings')").click(timeout=5000)
         page.wait_for_timeout(500)
         page.get_by_role("button", name="Findings", exact=True).click(timeout=4000)
@@ -843,9 +852,9 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         page.get_by_role("button", name="Synthetic Research Demo").first.click(timeout=4000)
         page.wait_for_timeout(1200)
         page.goto(f"{base_url}?tab=vault", wait_until="networkidle", timeout=30000)
-        page.wait_for_timeout(600)
+        page.get_by_text("Foundations of Project Prometheus", exact=False).first.wait_for(timeout=8000)
         body = page.locator("body").inner_text()
-        if "DOC_001" not in body or "p07_memo.txt" in body:
+        if "Foundations of Project Prometheus" not in body or "p07_memo.txt" in body:
             raise AssertionError("Workspace switching failed isolation check against demo-synthetic")
         return "Switched via header switcher to demo-synthetic; synthetic docs intact and user memo isolated."
 
@@ -879,7 +888,7 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         if "Preview complete:" not in page.locator("body").inner_text():
             raise AssertionError("Browser migration preview message did not appear")
         page.get_by_role("button", name="Migrate into").first.click(timeout=4000)
-        page.wait_for_timeout(900)
+        page.get_by_text("browser record(s) safely", exact=False).first.wait_for(timeout=8000)
         body = page.locator("body").inner_text()
         if "Migrated" not in body:
             raise AssertionError("Browser migration execution confirmation missing")
@@ -900,11 +909,11 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         snap_label = f"Before Ablation {int(time.time())}"
         page.get_by_placeholder("Snapshot milestone label (e.g. Before ablation review)").fill(snap_label)
         page.get_by_role("button", name="Create Snapshot").click(timeout=4000)
-        page.wait_for_timeout(800)
+        page.get_by_text(snap_label).first.wait_for(timeout=8000)
         if snap_label not in page.locator("body").inner_text():
             raise AssertionError("Created snapshot did not appear in snapshots list")
         page.get_by_role("button", name="Restore as New Workspace").first.click(timeout=5000)
-        page.wait_for_timeout(1000)
+        page.get_by_text("Restored snapshot into new isolated workspace").first.wait_for(timeout=10000)
         body = page.locator("body").inner_text()
         if "Restored snapshot into new isolated workspace" not in body:
             raise AssertionError("Snapshot restore into new isolated workspace confirmation missing")
@@ -965,6 +974,57 @@ def _run_scenarios(page: Page, base_url: str) -> List[Dict[str, object]]:
         "Online SQLite backup downloads cleanly and telemetry reports schema version, DB/WAL sizes, and checksums.",
         j_p07_u08,
         "p07_u08_backup_telemetry.png",
+    )
+
+    def j_r01_reports() -> str:
+        page.goto(f"{base_url}?tab=reports", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        body_lower = page.locator("body").inner_text().lower()
+        if "1. executive summary" not in body_lower or "epistemic boundaries" not in body_lower:
+            raise AssertionError("Reports view missing structured executive summary or epistemic boundaries")
+        with page.expect_download(timeout=5000) as dl_md:
+            page.get_by_role("button", name="Export Markdown").click(timeout=4000)
+        md_file = dl_md.value
+        with page.expect_download(timeout=5000) as dl_json:
+            page.get_by_role("button", name="Export JSON").click(timeout=4000)
+        json_file = dl_json.value
+        return f"Generated verified report briefing and exported '{md_file.suggested_filename}' + '{json_file.suggested_filename}'."
+
+    record(
+        "R01-U01",
+        "Intelligence Analyst",
+        "Compile verifiable Intelligence Report and export Markdown and JSON briefings",
+        "Reports destination compiles actual findings, evidence quotations, limitations, and downloads MD/JSON.",
+        j_r01_reports,
+        "r01_u01_reports_briefing.png",
+    )
+
+    def j_r01_guided_demo() -> str:
+        page.goto(f"{base_url}?tab=home", wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(500)
+        page.get_by_role("button", name="Start Guided Demo").click(timeout=5000)
+        page.wait_for_timeout(900)
+        bar = page.get_by_test_id("guided-demo-bar")
+        if not bar.is_visible() or "step 1 / 7" not in bar.inner_text().lower():
+            raise AssertionError(f"Guided Demo did not start at Step 1 / 7 (text={bar.inner_text()!r})")
+        for step_idx in range(2, 8):
+            bar.get_by_role("button", name="Next Step").click(timeout=5000)
+            wait_ms = 1800 if step_idx in (2, 5) else 800
+            page.wait_for_timeout(wait_ms)
+            if f"step {step_idx} / 7" not in bar.inner_text().lower():
+                raise AssertionError(f"Guided Demo failed advancing to Step {step_idx}")
+        if "intelligence briefing" not in page.locator("body").inner_text().lower() and "report sources" not in page.locator("body").inner_text().lower():
+            raise AssertionError("Step 7 of Guided Demo did not land on Reports destination")
+        bar.get_by_role("button", name="Finish Tour").click(timeout=4000)
+        return "Completed full 7-step Guided Demo walkthrough end-to-end across Discoveries, Investigation, Source Vault, Atlas, Stress Lab, and Reports."
+
+    record(
+        "R01-U02",
+        "Exhibition Visitor",
+        "Complete full 7-step Guided Expo Demo from Home through Stress Lab to Reports",
+        "Walks smoothly through all 7 live backend steps on isolated demo-synthetic workspace and exits cleanly.",
+        j_r01_guided_demo,
+        "r01_u02_guided_demo_walkthrough.png",
     )
 
     return results
