@@ -6,10 +6,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.deps import (
+    get_analyst_workspace_service,
     get_answer_generator,
     get_atlas_service,
     get_discovery_engine,
@@ -75,6 +76,12 @@ from backend.app.reasoning.stress_service import (
     StressExperimentRequest,
 )
 from backend.app.telemetry.metrics import telemetry_scope
+from backend.app.workspace.models import (
+    CanvasImportValidationResponse,
+    HypothesisEvaluateRequest,
+    HypothesisEvaluationResponse,
+)
+from backend.app.workspace.service import AnalystWorkspaceService
 
 router = APIRouter(prefix="/api/v1", tags=["NOESIS API v1"])
 
@@ -1379,3 +1386,31 @@ def run_conflict_counterfactual(
         return svc.run_conflict_counterfactual(request)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+
+
+# 22. P-06 Analyst Workspace: Hypotheses Evaluation & Canvas Import Validation
+@router.post("/hypotheses/evaluate", response_model=HypothesisEvaluationResponse)
+def evaluate_hypothesis(
+    request: HypothesisEvaluateRequest,
+    svc: AnalystWorkspaceService = Depends(get_analyst_workspace_service),
+):
+    """Evaluates a user-formulated hypothesis strictly against indexed graph evidence without asserting truth."""
+    return svc.evaluate_hypothesis(request)
+
+
+@router.post("/canvas/validate-import", response_model=CanvasImportValidationResponse)
+async def validate_canvas_import(
+    request: Request,
+    svc: AnalystWorkspaceService = Depends(get_analyst_workspace_service),
+):
+    """Validates an exported Investigation Canvas JSON payload and checks active graph references without mutating the graph."""
+    raw = await request.body()
+    try:
+        parsed = json.loads(raw.decode("utf-8"))
+    except Exception as exc:
+        return CanvasImportValidationResponse(
+            valid=False,
+            errors=[f"Malformed JSON payload: {exc}"],
+            current_graph_revision=svc.engine.repo.get_revisions().global_revision,
+        )
+    return svc.validate_canvas_import(parsed, payload_bytes=len(raw))

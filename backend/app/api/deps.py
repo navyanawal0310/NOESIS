@@ -16,6 +16,7 @@ from backend.app.reasoning.engine import BoundedReasoningEngine
 from backend.app.reasoning.gap_detector import KnowledgeGapDetector
 from backend.app.reasoning.nl_planner import NLQueryPlanner
 from backend.app.reasoning.stress_service import StressConflictAnalyticsService
+from backend.app.workspace.service import AnalystWorkspaceService
 
 
 def get_repository() -> BaseGraphRepository:
@@ -100,6 +101,7 @@ def get_atlas_service(
 
 
 _STRESS_SERVICES_BY_REPO: Dict[int, StressConflictAnalyticsService] = {}
+_WORKSPACE_SERVICES_BY_REPO: Dict[int, AnalystWorkspaceService] = {}
 
 
 def get_stress_conflict_service(
@@ -111,4 +113,19 @@ def get_stress_conflict_service(
     if svc is None:
         svc = StressConflictAnalyticsService(engine=BoundedReasoningEngine(repository=repo))
         _STRESS_SERVICES_BY_REPO[key] = svc
+    return svc
+
+
+def get_analyst_workspace_service(
+    repo: BaseGraphRepository = Depends(get_repository),
+) -> AnalystWorkspaceService:
+    """Provides an AnalystWorkspaceService bound to the active repository."""
+    key = id(repo)
+    svc = _WORKSPACE_SERVICES_BY_REPO.get(key)
+    if svc is None:
+        svc = AnalystWorkspaceService(
+            engine=BoundedReasoningEngine(repository=repo),
+            discovery_engine=get_discovery_engine(repo),
+        )
+        _WORKSPACE_SERVICES_BY_REPO[key] = svc
     return svc

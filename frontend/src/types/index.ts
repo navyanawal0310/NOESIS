@@ -497,6 +497,9 @@ export type NavigationTab =
   | 'home'
   | 'inside'
   | 'investigation'
+  | 'canvas'
+  | 'hypotheses'
+  | 'findings'
   | 'discoveries'
   | 'atlas'
   | 'timeline'
@@ -1442,4 +1445,311 @@ export interface ConflictCounterfactualResponse {
   surviving_claim_2_evidence: Evidence[];
   explanation: string;
   epistemic_note: string;
+}
+
+// =============================================================================
+// P-06 ANALYST WORKSPACE TYPES
+// =============================================================================
+
+export type CanvasNodeType =
+  | 'ENTITY'
+  | 'CLAIM'
+  | 'DOCUMENT'
+  | 'EVIDENCE'
+  | 'FINDING'
+  | 'DISCOVERY'
+  | 'HYPOTHESIS'
+  | 'ANALYST_NOTE'
+  | 'RESEARCH_TASK'
+  | 'CONFLICT'
+  | 'EXPERIMENT';
+
+export type CanvasEdgeType =
+  | 'indexed_relationship'
+  | 'evidence_supports'
+  | 'evidence_opposes'
+  | 'user_proposed_connection'
+  | 'related_finding'
+  | 'depends_on'
+  | 'requires_investigation'
+  | 'analyst_annotation';
+
+export type CanvasTemplateId =
+  | 'OPEN_INVESTIGATION'
+  | 'CORPORATE_ANALYSIS'
+  | 'TECHNOLOGY_RESEARCH'
+  | 'EVIDENCE_COMPARISON'
+  | 'HYPOTHESIS_EVALUATION'
+  | 'CONFLICT_INVESTIGATION';
+
+export interface CanvasNode {
+  node_id: string;
+  node_type: CanvasNodeType;
+  title: string;
+  subtitle?: string | null;
+  reference_id?: string | null;
+  entity_ids: string[];
+  claim_ids: string[];
+  evidence_ids: string[];
+  document_ids: string[];
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  group_id?: string | null;
+  is_user_created: boolean;
+  is_expanded: boolean;
+  color?: string | null;
+  notes: string;
+  metadata?: Record<string, any>;
+}
+
+export interface CanvasEdge {
+  edge_id: string;
+  source_node_id: string;
+  target_node_id: string;
+  edge_type: CanvasEdgeType;
+  label: string;
+  is_user_created: boolean;
+  claim_id?: string | null;
+  notes: string;
+}
+
+export interface CanvasGroup {
+  group_id: string;
+  title: string;
+  category?: string | null;
+  color: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  collapsed: boolean;
+}
+
+export interface CanvasViewportState {
+  pan_x: number;
+  pan_y: number;
+  zoom: number;
+}
+
+export interface CanvasBoard {
+  schema_version: number;
+  board_id: string;
+  workspace_id: WorkspaceId;
+  title: string;
+  description: string;
+  template_id?: CanvasTemplateId | null;
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+  groups: CanvasGroup[];
+  viewport_state: CanvasViewportState;
+  created_at: string;
+  updated_at: string;
+  graph_revision: string;
+}
+
+export interface CanvasAddPayload {
+  nodeType: CanvasNodeType;
+  title: string;
+  subtitle?: string | null;
+  referenceId?: string | null;
+  entityIds?: string[];
+  claimIds?: string[];
+  evidenceIds?: string[];
+  documentIds?: string[];
+  notes?: string;
+  metadata?: Record<string, any>;
+}
+
+export interface CanvasImportValidationResponse {
+  valid: boolean;
+  schema_version?: number | null;
+  board?: CanvasBoard | null;
+  errors: string[];
+  warnings: string[];
+  is_stale_revision: boolean;
+  current_graph_revision: string;
+  unresolved_references: {
+    missing_entities?: string[];
+    missing_claims?: string[];
+    missing_documents?: string[];
+    missing_evidence?: string[];
+  };
+}
+
+export type HypothesisWorkflowStatus =
+  | 'Draft'
+  | 'Not yet investigated'
+  | 'Under investigation'
+  | 'Requires additional sources';
+
+export type HypothesisMachineStatus =
+  | 'Not yet investigated'
+  | 'Supported by available evidence'
+  | 'Conflicting evidence'
+  | 'Insufficient evidence'
+  | 'Not supported by available evidence'
+  | 'Requires additional sources';
+
+export interface HypothesisEvidenceRow {
+  evidence_id: string;
+  claim_id: string;
+  predicate: string;
+  document_id: string;
+  document_title: string;
+  publication_date?: string | null;
+  quote: string;
+  char_offset_start: number;
+  char_offset_end: number;
+  classification: string;
+  eligible_for_positive_reasoning: boolean;
+  dependency_group_id?: string | null;
+}
+
+export interface HypothesisEvaluationResult {
+  hypothesis_id: string;
+  executed_at: string;
+  graph_revision: string;
+  machine_status: HypothesisMachineStatus;
+  explanation: string;
+  epistemic_note: string;
+  structured_query_plan_used?: StructuredQueryPlan | null;
+  direct_claims: Array<Record<string, any>>;
+  alternative_paths: Array<{
+    path_kind: string;
+    hop_count: number;
+    claim_ids: string[];
+    predicates: string[];
+    entity_names: string[];
+    supporting_document_ids?: string[];
+    epistemic_warning?: string;
+  }>;
+  supporting_evidence: HypothesisEvidenceRow[];
+  opposing_evidence: HypothesisEvidenceRow[];
+  temporal_records: Array<Record<string, any>>;
+  source_dependency_summary: Record<string, any>;
+  related_discoveries: Array<Record<string, any>>;
+  related_conflicts: Array<Record<string, any>>;
+  knowledge_gaps: string[];
+}
+
+export interface HypothesisRecord {
+  hypothesis_id: string;
+  workspace_id: WorkspaceId;
+  title: string;
+  description: string;
+  proposed_subject?: string | null;
+  proposed_predicate?: string | null;
+  proposed_object?: string | null;
+  structured_query_plan?: StructuredQueryPlan | null;
+  supporting_evidence_ids: string[];
+  opposing_evidence_ids: string[];
+  related_findings: string[];
+  related_discoveries: string[];
+  related_experiments: string[];
+  status: HypothesisWorkflowStatus;
+  machine_status: HypothesisMachineStatus;
+  evaluation_result?: HypothesisEvaluationResult | null;
+  analyst_notes: string;
+  created_at: string;
+  updated_at: string;
+  graph_revision: string;
+}
+
+export type EvidenceBoardCategory =
+  | 'Supporting'
+  | 'Opposing'
+  | 'Contextual'
+  | 'Uncertain'
+  | 'Requires review';
+
+export interface EvidenceBoardAssignment {
+  scope_key: string; // e.g. hypothesis_id or 'global' or board_id
+  evidence_id: string;
+  claim_id?: string | null;
+  document_id?: string | null;
+  user_category: EvidenceBoardCategory;
+  backend_classification?: string | null;
+  analyst_note: string;
+  updated_at: string;
+}
+
+export type UnifiedSavedItemType =
+  | 'finding'
+  | 'discovery'
+  | 'evidence'
+  | 'experiment'
+  | 'hypothesis'
+  | 'bookmark'
+  | 'conflict_review'
+  | 'canvas';
+
+export interface UnifiedSavedItem {
+  item_id: string;
+  item_type: UnifiedSavedItemType;
+  workspace_id: WorkspaceId;
+  title: string;
+  description: string;
+  origin_module: string;
+  referenced_entity_ids: string[];
+  referenced_claim_ids: string[];
+  referenced_evidence_ids: string[];
+  referenced_document_ids: string[];
+  original_result: any;
+  graph_revision: string;
+  created_at: string;
+  updated_at: string;
+  tags: string[];
+  collection_ids: string[];
+  analyst_notes: string;
+  schema_version: number;
+}
+
+export interface InvestigationCollection {
+  collection_id: string;
+  workspace_id: WorkspaceId;
+  title: string;
+  description: string;
+  saved_item_ids: string[];
+  tags: string[];
+  associated_hypothesis_ids: string[];
+  associated_board_ids: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export type ResearchTaskStatus = 'Open' | 'In progress' | 'Blocked' | 'Completed';
+export type ResearchTaskPriority = 'Low' | 'Medium' | 'High' | 'Critical';
+
+export interface ResearchTask {
+  task_id: string;
+  workspace_id: WorkspaceId;
+  title: string;
+  description: string;
+  status: ResearchTaskStatus;
+  priority: ResearchTaskPriority;
+  associated_investigation_id?: string | null;
+  associated_hypothesis_id?: string | null;
+  associated_board_id?: string | null;
+  associated_discovery_id?: string | null;
+  associated_entity_ids: string[];
+  associated_document_ids: string[];
+  due_date?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type JournalEntryKind = 'system_event' | 'analyst_note';
+
+export interface InvestigationJournalEntry {
+  entry_id: string;
+  workspace_id: WorkspaceId;
+  scope_id: string; // 'workspace' | board_id | collection_id
+  kind: JournalEntryKind;
+  event_type: string;
+  summary: string;
+  detail?: string;
+  timestamp: string;
+  referenced_ids?: string[];
 }

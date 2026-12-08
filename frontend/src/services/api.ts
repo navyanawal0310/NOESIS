@@ -3,7 +3,10 @@ import {
   AtlasPathResponse,
   AutomatedValidationReport,
   BenchmarkOverview,
+  CanvasImportValidationResponse,
   Claim,
+  ConflictCounterfactualResponse,
+  ConflictIntelligenceResponse,
   ContradictionPair,
   ConversationContextInput,
   DiscoveriesResponse,
@@ -23,6 +26,7 @@ import {
   GroundedAnswer,
   GraphPayload,
   HealthData,
+  HypothesisEvaluationResult,
   IngestionJob,
   IngestSubmitResponse,
   KnowledgeCommunityRecord,
@@ -33,8 +37,6 @@ import {
   TimelineResponse,
   StressExperimentResponse,
   StressPresetItem,
-  ConflictIntelligenceResponse,
-  ConflictCounterfactualResponse,
 } from '../types';
 
 const API_BASE = '/api/v1';
@@ -644,6 +646,40 @@ export const api = {
     });
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Conflict counterfactual evaluation failed'));
+    }
+    return res.json();
+  },
+
+  async evaluateHypothesis(payload: {
+    hypothesis_id: string;
+    title: string;
+    description?: string;
+    proposed_subject?: string | null;
+    proposed_predicate?: string | null;
+    proposed_object?: string | null;
+    structured_query_plan?: StructuredQueryPlan | null;
+    temporal_constraint?: string | null;
+    excluded_document_ids?: string[];
+  }): Promise<HypothesisEvaluationResult> {
+    const res = await fetch(`${API_BASE}/hypotheses/evaluate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Hypothesis evidence evaluation failed'));
+    }
+    return res.json();
+  },
+
+  async validateCanvasImport(rawJsonText: string): Promise<CanvasImportValidationResponse> {
+    const res = await fetch(`${API_BASE}/canvas/validate-import`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: rawJsonText,
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Canvas import validation failed'));
     }
     return res.json();
   },
