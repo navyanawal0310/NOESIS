@@ -447,7 +447,8 @@ def ingest_document_claims(
 
             # Persist and synchronize metadata back to repository
             doc_to_save = repo.get_document(doc_id) or doc
-            doc_to_save.metadata["ingestion_status"] = "ingested"
+            final_proc_status = str(ingest_result.get("processing_status") or "indexed")
+            doc_to_save.metadata["ingestion_status"] = "partial" if final_proc_status == "partial" else "ingested"
             doc_to_save.metadata["chunks_count"] = len(chunks)
             doc_to_save.metadata["accepted_claims_count"] = ingest_result.get("claims_accepted", 0)
             doc_to_save.metadata["rejected_claims_count"] = ingest_result.get("claims_rejected", 0)
@@ -456,7 +457,9 @@ def ingest_document_claims(
             doc_to_save.metadata["contradictions_flagged"] = ingest_result.get("newly_detected_contradictions", 0)
             doc_to_save.metadata["total_corpus_contradictions"] = ingest_result.get("total_corpus_contradictions", 0)
             doc_to_save.metadata["last_ingested_at"] = datetime.now(timezone.utc).isoformat()
-            doc_to_save.metadata["processing_status"] = "indexed"
+            doc_to_save.metadata["processing_status"] = final_proc_status
+            doc_to_save.metadata["failed_chunks_count"] = ingest_result.get("failed_chunks_count", 0)
+            doc_to_save.metadata["extraction_warnings"] = ingest_result.get("extraction_warnings", [])
             doc_to_save.metadata.pop("error_message", None)
             repo.add_document(doc_to_save)
             if hasattr(repo, "record_document_version"):
@@ -466,7 +469,7 @@ def ingest_document_claims(
                     doc_to_save,
                     version_number=int(doc_to_save.metadata.get("version_number", 1)),
                     parent_document_id=doc_to_save.metadata.get("parent_document_id"),
-                    processing_status="indexed",
+                    processing_status=final_proc_status,
                     claim_ids=doc_claims,
                     evidence_ids=doc_evs,
                 )

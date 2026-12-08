@@ -125,3 +125,6 @@ class ExtractionResult(BaseModel):
     from_cache: bool = False
     llm_calls_made: int = 0
     stage_a_skipped: bool = False
+    chunk_failed: bool = False
+    truncation_recovered: bool = False
+    error_message: Optional[str] = None

@@ -21,7 +21,7 @@ from backend.app.extraction.validator import locate_best_quote_span, validate_cl
 from backend.app.graph.base import BaseGraphRepository
 from backend.app.ingestion.chunking import DocumentChunk
 from backend.app.ingestion.parser import ParsedDocument
-from backend.app.llm.base import BaseLLMProvider
+from backend.app.llm.base import BaseLLMProvider, LLMInferenceError
 from backend.app.ontology.models import Claim, Document, EntityType, Evidence, Predicate
 from backend.app.ontology.temporal import normalize_temporal_expression, temporal_scopes_overlap
 from backend.app.telemetry.metrics import get_active_telemetry
@@ -203,11 +203,55 @@ class EvidenceConstrainedExtractor:
         sig = "|".join(f"{e.id}:{e.canonical_name}" for e in cand_entities) + f"|{chunk.leading_context or ''}"
         return block, sig
 
+    @staticmethod
+    def _split_chunk_in_half(chunk: DocumentChunk) -> Tuple[DocumentChunk, DocumentChunk]:
+        """Splits an oversized chunk cleanly on whitespace while keeping exact document character offsets."""
+        text = chunk.text
+        n = len(text)
+        mid = n // 2
+        split_at = text.rfind("\n", n // 3, (2 * n) // 3)
+        if split_at <= 0:
+            split_at = text.rfind(" ", n // 3, (2 * n) // 3)
+        if split_at <= 0:
+            split_at = mid
+        left_end = split_at
+        right_start = split_at + 1 if text[split_at].isspace() and split_at + 1 < n else split_at
+        c1 = DocumentChunk(
+            chunk_id=f"{chunk.chunk_id}_a",
+            document_id=chunk.document_id,
+            chunk_index=chunk.chunk_index,
+            text=text[:left_end],
+            char_offset_start=chunk.char_offset_start,
+            char_offset_end=chunk.char_offset_start + left_end,
+            page_start=chunk.page_start,
+            page_end=chunk.page_end,
+            approx_tokens=max(1, left_end // 4),
+            section_title=chunk.section_title,
+            section_kind=chunk.section_kind,
+            leading_context=chunk.leading_context,
+        )
+        c2 = DocumentChunk(
+            chunk_id=f"{chunk.chunk_id}_b",
+            document_id=chunk.document_id,
+            chunk_index=chunk.chunk_index,
+            text=text[right_start:],
+            char_offset_start=chunk.char_offset_start + right_start,
+            char_offset_end=chunk.char_offset_end,
+            page_start=chunk.page_start,
+            page_end=chunk.page_end,
+            approx_tokens=max(1, len(text[right_start:]) // 4),
+            section_title=chunk.section_title,
+            section_kind=chunk.section_kind,
+            leading_context=text[:left_end].strip()[-240:] or chunk.leading_context,
+        )
+        return c1, c2
+
     def extract_from_chunk(
         self,
         document: ParsedDocument,
         chunk: DocumentChunk,
         resolver: EntityResolver,
+        _allow_truncation_split: bool = True,
     ) -> ExtractionResult:
         """Executes staged extraction on a single chunk with Evidence Integrity Gate."""
         stage_a = (
@@ -264,11 +308,62 @@ class EvidenceConstrainedExtractor:
                 prompt = LEGACY_USER_PROMPT_TEMPLATE.replace("{chunk_text}", chunk.text)
                 sys_prompt = LEGACY_EXTRACTION_SYSTEM_PROMPT
 
-            llm_res = self.llm.generate(
-                prompt=prompt,
-                system_prompt=sys_prompt,
-                schema=EXTRACTION_JSON_SCHEMA,
-            )
+            try:
+                llm_res = self.llm.generate(
+                    prompt=prompt,
+                    system_prompt=sys_prompt,
+                    schema=EXTRACTION_JSON_SCHEMA,
+                )
+            except LLMInferenceError as exc:
+                err_str = str(exc)
+                if _allow_truncation_split and "length" in err_str.lower() and len(chunk.text) >= 400:
+                    logger.warning(
+                        "Chunk %s truncated (%s); splitting into two bounded windows cleanly.",
+                        chunk.chunk_id,
+                        err_str,
+                    )
+                    sub_a, sub_b = self._split_chunk_in_half(chunk)
+                    res_a = self.extract_from_chunk(document, sub_a, resolver, _allow_truncation_split=False)
+                    res_b = self.extract_from_chunk(document, sub_b, resolver, _allow_truncation_split=False)
+                    return ExtractionResult(
+                        document_id=document.document_id,
+                        chunk_id=chunk.chunk_id,
+                        total_extracted_claims=res_a.total_extracted_claims + res_b.total_extracted_claims,
+                        accepted_claims=[*res_a.accepted_claims, *res_b.accepted_claims],
+                        uncertain_claims=[*res_a.uncertain_claims, *res_b.uncertain_claims],
+                        rejected_claims=[*res_a.rejected_claims, *res_b.rejected_claims],
+                        unsupported_claims=[*res_a.unsupported_claims, *res_b.unsupported_claims],
+                        resolved_entities=[*res_a.resolved_entities, *res_b.resolved_entities],
+                        ambiguous_entities=[*res_a.ambiguous_entities, *res_b.ambiguous_entities],
+                        model_used=res_a.model_used or res_b.model_used,
+                        inference_duration_ms=round(res_a.inference_duration_ms + res_b.inference_duration_ms, 2),
+                        from_cache=False,
+                        llm_calls_made=1 + res_a.llm_calls_made + res_b.llm_calls_made,
+                        stage_a_skipped=False,
+                        chunk_failed=res_a.chunk_failed and res_b.chunk_failed,
+                        truncation_recovered=True,
+                        error_message=res_a.error_message or res_b.error_message,
+                    )
+                logger.warning("Chunk %s inference failed: %s", chunk.chunk_id, err_str)
+                return ExtractionResult(
+                    document_id=document.document_id,
+                    chunk_id=chunk.chunk_id,
+                    model_used=configured_model,
+                    llm_calls_made=1,
+                    chunk_failed=True,
+                    error_message=err_str,
+                )
+            except Exception as exc:
+                logger.warning("Chunk %s extraction failed cleanly: %s", chunk.chunk_id, str(exc))
+                return ExtractionResult(
+                    document_id=document.document_id,
+                    chunk_id=chunk.chunk_id,
+                    model_used=configured_model,
+                    llm_calls_made=1,
+                    chunk_failed=True,
+                    error_message=str(exc),
+                )
+
             llm_calls_made = 1
             duration_ms = llm_res.inference_duration_ms
             model_used = llm_res.model
@@ -287,8 +382,16 @@ class EvidenceConstrainedExtractor:
                     mode=mode_tag,
                 )
             except Exception as e:
-                logger.error("Failed to parse LLM extraction JSON: %s (Content: %s)", str(e), llm_res.content[:200])
-                raw_output = {"entities": [], "claims": [], "unsupported_claims": []}
+                logger.error("Failed to parse LLM extraction JSON on %s: %s", chunk.chunk_id, str(e))
+                return ExtractionResult(
+                    document_id=document.document_id,
+                    chunk_id=chunk.chunk_id,
+                    model_used=model_used,
+                    inference_duration_ms=round(duration_ms, 2),
+                    llm_calls_made=1,
+                    chunk_failed=True,
+                    error_message=f"Malformed JSON extraction output: {e}",
+                )
 
         try:
             parsed_output = ExtractionOutput(
@@ -655,10 +758,21 @@ class EvidenceConstrainedExtractor:
         fresh_inferences = 0
         stage_a_skips = 0
         llm_calls_total = 0
+        failed_chunks: List[Dict[str, str]] = []
+        truncation_recoveries = 0
 
         for idx, chunk in enumerate(chunks):
             chunk_res = self.extract_from_chunk(document, chunk, resolver)
             llm_calls_total += chunk_res.llm_calls_made
+            if chunk_res.truncation_recovered:
+                truncation_recoveries += 1
+            if chunk_res.chunk_failed:
+                failed_chunks.append(
+                    {
+                        "chunk_id": chunk.chunk_id,
+                        "error": chunk_res.error_message or "Chunk extraction failed.",
+                    }
+                )
             if chunk_res.stage_a_skipped:
                 stage_a_skips += 1
             elif chunk_res.from_cache:
@@ -684,6 +798,23 @@ class EvidenceConstrainedExtractor:
             if progress_callback:
                 progress_callback(idx + 1, total_chunks, len(all_accepted), len(all_rejected))
 
+        attempted_chunks = max(0, total_chunks - stage_a_skips)
+        if attempted_chunks > 0 and len(failed_chunks) >= attempted_chunks:
+            raise RuntimeError(
+                f"Extraction failed across all {len(failed_chunks)} content chunk(s): {failed_chunks[0]['error']}"
+            )
+
+        extraction_warnings: List[str] = []
+        if failed_chunks:
+            extraction_warnings.append(
+                f"{len(failed_chunks)} of {total_chunks} chunk(s) failed extraction and were omitted: {failed_chunks[0]['error']}"
+            )
+        if truncation_recoveries > 0:
+            extraction_warnings.append(
+                f"Recovered from output-token truncation by splitting {truncation_recoveries} chunk(s) into smaller windows."
+            )
+        processing_status = "partial" if failed_chunks else "indexed"
+
         doc_metadata = {
             **document.metadata,
             "source_independence": source_indep["status"],
@@ -691,6 +822,10 @@ class EvidenceConstrainedExtractor:
             "similarity_to_existing": source_indep["similarity"],
             "uncertain_claims_count": len(all_uncertain),
             "unsupported_claims_count": len(all_unsupported),
+            "failed_chunks_count": len(failed_chunks),
+            "truncation_recoveries": truncation_recoveries,
+            "extraction_warnings": extraction_warnings,
+            "processing_status": processing_status,
         }
 
         t_ingest_0 = time.perf_counter()
@@ -889,5 +1024,9 @@ class EvidenceConstrainedExtractor:
             "cache_hits": cache_hits,
             "fresh_inferences": fresh_inferences,
             "stage_a_skipped_chunks": stage_a_skips,
+            "failed_chunks_count": len(failed_chunks),
+            "truncation_recoveries": truncation_recoveries,
+            "extraction_warnings": extraction_warnings,
+            "processing_status": processing_status,
             "cache_status": cache_status,
         }

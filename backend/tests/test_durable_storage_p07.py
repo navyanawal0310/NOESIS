@@ -460,3 +460,90 @@ def test_api_workspace_isolation_dedup_versions_and_benchmarks(tmp_path: Path):
         set_workspace_manager(None)
         settings.SQLITE_DB_PATH = orig_db
         settings.BACKUP_DIR = orig_bak
+
+
+def test_document_truncation_recovery_and_partial_status_smoke(tmp_path: Path):
+    """Real-document smoke test verifying bounded windows, truncation split recovery, and partial warnings."""
+    from backend.app.extraction.cache import ExtractionCache
+    from backend.app.extraction.pipeline import EvidenceConstrainedExtractor
+    from backend.app.ingestion.chunking import DocumentChunker
+    from backend.app.ingestion.parser import DocumentParser
+    from backend.app.llm.base import BaseLLMProvider, LLMInferenceError, LLMResponse, LLMStatus
+
+    sample_text = (
+        "Dr. Elena Rostova founded Meridien Photonics in 2021 to commercialize silicon waveguides.\n\n"
+        "Meridien Photonics developed the Aurora Optical Interconnect for high-density clusters.\n\n"
+        + ("Additional supplementary background context describing hardware rack measurements. " * 12)
+        + "\n\nNational Science Foundation funded Meridien Photonics with seed research grants."
+    )
+    parsed = DocumentParser.parse_file("real_smoke.txt", sample_text.encode("utf-8"), corpus="uploaded")
+
+    class _TruncationSimProvider(BaseLLMProvider):
+        def is_available(self) -> bool:
+            return True
+
+        def check_status(self) -> LLMStatus:
+            return LLMStatus(
+                available=True,
+                provider_name="stub",
+                base_url="http://localhost:11434",
+                configured_model="qwen3:4b",
+                installed_models=["qwen3:4b"],
+                model_available=True,
+            )
+
+        def generate(self, prompt: str, **kwargs) -> LLMResponse:
+            source_part = prompt.split("<SOURCE_TEXT>")[-1]
+            if len(source_part) > 950:
+                raise LLMInferenceError("Ollama generation truncated due to context window (done_reason='length').")
+            if "Meridien Photonics developed the Aurora Optical Interconnect" in prompt:
+                payload = {
+                    "entities": [
+                        {"canonical_name": "Meridien Photonics", "entity_type": "ORGANIZATION", "aliases": []},
+                        {"canonical_name": "Aurora Optical Interconnect", "entity_type": "TECHNOLOGY", "aliases": []},
+                    ],
+                    "claims": [
+                        {
+                            "subject_name": "Meridien Photonics",
+                            "predicate": "DEVELOPED",
+                            "object_name": "Aurora Optical Interconnect",
+                            "polarity": "affirmed",
+                            "modality": "certain",
+                            "exact_quote": "Meridien Photonics developed the Aurora Optical Interconnect for high-density clusters.",
+                        }
+                    ],
+                    "unsupported_claims": [],
+                }
+                return LLMResponse(content=json.dumps(payload), model="qwen3:4b", inference_duration_ms=4.0)
+            if "National Science Foundation" in prompt:
+                raise LLMInferenceError("Simulated unrecoverable chunk timeout")
+            return LLMResponse(
+                content=json.dumps({"entities": [], "claims": [], "unsupported_claims": []}),
+                model="qwen3:4b",
+                inference_duration_ms=2.0,
+            )
+
+    mgr = _new_manager(tmp_path / "doc_smoke.db")
+    ws = mgr.create_workspace(WorkspaceCreateRequest(name="Smoke Workspace"))
+    repo = mgr.get_repository(ws.workspace_id)
+    chunker = DocumentChunker(chunk_size_chars=1200, chunk_overlap_chars=120)
+    chunks = chunker.chunk_document(parsed)
+    assert len(chunks) >= 1
+
+    extractor = EvidenceConstrainedExtractor(
+        llm_provider=_TruncationSimProvider(),
+        repository=repo,
+        cache=ExtractionCache(cache_dir=str(tmp_path / "ext_cache")),
+    )
+    res = extractor.ingest_document_into_graph(parsed, chunks)
+    assert res["claims_accepted"] >= 1
+    assert res["truncation_recoveries"] >= 1
+    assert res["processing_status"] == "partial"
+    assert res["failed_chunks_count"] >= 1
+    assert len(res["extraction_warnings"]) >= 1
+    # Verify persisted evidence exact offset integrity against raw_text
+    stored_doc = repo.get_document(parsed.document_id)
+    assert stored_doc is not None
+    for ev in repo.evidence.values():
+        assert stored_doc.raw_text[ev.char_offset_start : ev.char_offset_end] == ev.quote
+
