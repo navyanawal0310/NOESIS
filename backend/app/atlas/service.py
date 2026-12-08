@@ -1022,6 +1022,30 @@ class AtlasAnalyticsService:
             for s in history
         ]
 
+        # Merge durable evolution milestones persisted across restarts when available
+        durable_events = (
+            self.repo.list_evolution_events(limit=50)
+            if hasattr(self.repo, "list_evolution_events")
+            else []
+        )
+        if durable_events:
+            merged_durable = [
+                {
+                    "revision": ev["revision"],
+                    "counts": ev.get("counts", {}),
+                    "event_type": ev.get("event_type"),
+                    "summary": ev.get("summary"),
+                    "timestamp": ev.get("timestamp"),
+                }
+                for ev in durable_events
+            ]
+            for live_snap in formatted_snaps:
+                if live_snap["revision"] not in {d["revision"] for d in merged_durable}:
+                    merged_durable.append(live_snap)
+            formatted_snaps = merged_durable
+            baseline_rev = formatted_snaps[0]["revision"]
+            is_initial = len(formatted_snaps) <= 1
+
         return EvolutionResponse(
             current_revision=rev,
             baseline_revision=baseline_rev,
@@ -1029,6 +1053,8 @@ class AtlasAnalyticsService:
             history_snapshots=formatted_snaps,
             latest_delta=latest_delta,
             limitations=[
-                "Tracks graph revisions observed during the active backend session; historical states prior to server startup are not fabricated."
+                "Tracks durable recorded workspace evolution milestones and active session revisions; unlogged pre-persistence states are not fabricated."
+                if durable_events
+                else "Tracks graph revisions observed during the active backend session; historical states prior to server startup are not fabricated."
             ],
         )

@@ -65,8 +65,13 @@ htmlcov/
 .ruff_cache/
 scratch/
 
-# Databases
+# Databases & Local Workspace Storage
 neo4j_data/
 neo4j_logs/
 *.db
+*.db-*
 *.sqlite3
+*.sqlite3-*
+*.noesis
+*.backup.zip
+data/

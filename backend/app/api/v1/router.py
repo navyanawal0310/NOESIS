@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile, status
 from pydantic import BaseModel, Field
 
 from backend.app.api.deps import (
@@ -21,6 +21,7 @@ from backend.app.api.deps import (
     get_reasoning_engine,
     get_repository,
     get_stress_conflict_service,
+    get_workspace_manager_dep,
 )
 from backend.app.atlas.models import (
     AtlasPathResponse,
@@ -75,6 +76,28 @@ from backend.app.reasoning.stress_service import (
     StressConflictAnalyticsService,
     StressExperimentRequest,
 )
+from backend.app.storage import portability
+from backend.app.storage.models import (
+    CURRENT_DB_SCHEMA_VERSION,
+    AnalystRecordEnvelope,
+    AnalystRecordUpsert,
+    BrowserMigrationRequest,
+    BrowserMigrationResponse,
+    PersistentThreadPayload,
+    SnapshotCreateRequest,
+    SnapshotMetadata,
+    SnapshotRestoreRequest,
+    StorageStatusResponse,
+    WorkspaceCreateRequest,
+    WorkspaceDuplicateRequest,
+    WorkspaceMetadata,
+    WorkspaceUpdateRequest,
+)
+from backend.app.storage.workspace_manager import (
+    VersionConflictError,
+    WorkspaceManager,
+    WorkspaceNotFoundError,
+)
 from backend.app.telemetry.metrics import telemetry_scope
 from backend.app.workspace.models import (
     CanvasImportValidationResponse,
@@ -99,6 +122,10 @@ class HealthResponse(BaseModel):
     total_contradictions: int = 0
     graph_revision: str = ""
     is_seeded_demo: bool = False
+    workspace_id: str = ""
+    workspace_name: str = ""
+    is_demo: bool = False
+    schema_version: int = CURRENT_DB_SCHEMA_VERSION
 
 
 class CounterfactualRequest(BaseModel):
@@ -136,6 +163,17 @@ def get_health(repo: BaseGraphRepository = Depends(get_repository)):
         d.source_type == "synthetic" or bool(d.metadata.get("benchmark"))
         for d in docs
     )
+    ws_id = getattr(repo, "workspace_id", "") or ""
+    ws_name = ""
+    is_demo = is_seeded_demo
+    if ws_id and repo.get_storage_mode() == "sqlite":
+        try:
+            ws_meta = get_workspace_manager_dep().get_workspace(ws_id)
+            if ws_meta is not None:
+                ws_name = ws_meta.name
+                is_demo = ws_meta.is_demo
+        except Exception:
+            pass
     return HealthResponse(
         status="healthy",
         app_name=settings.APP_NAME,
@@ -149,6 +187,10 @@ def get_health(repo: BaseGraphRepository = Depends(get_repository)):
         total_contradictions=stats.get("contradictions", 0),
         graph_revision=repo.get_revisions().global_revision,
         is_seeded_demo=is_seeded_demo,
+        workspace_id=ws_id,
+        workspace_name=ws_name,
+        is_demo=is_demo,
+        schema_version=CURRENT_DB_SCHEMA_VERSION,
     )
 
 
@@ -209,14 +251,30 @@ async def upload_document(
             detail="Document contains no extractable text.",
         )
 
-    # Duplicate content check via SHA-256
-    existing_docs = repo.list_documents()
-    for d in existing_docs:
-        if d.content_hash == parsed.content_hash:
+    # Duplicate content check via SHA-256 and version lineage detection
+    version_number = 1
+    parent_document_id: Optional[str] = None
+    if hasattr(repo, "check_document_ingest_status"):
+        v_check = repo.check_document_ingest_status(parsed.filename, parsed.content_hash)
+        if v_check["status"] == "duplicate":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"Duplicate document detected. Content matches existing document '{d.id}' ({d.title}).",
+                detail=(
+                    f"Duplicate document detected. Content matches existing document "
+                    f"'{v_check['existing_document_id']}' ({v_check['existing_title']}, v{v_check['version_number']})."
+                ),
             )
+        if v_check["status"] == "new_version":
+            version_number = int(v_check["next_version_number"])
+            parent_document_id = v_check["parent_document_id"]
+    else:
+        existing_docs = repo.list_documents()
+        for d in existing_docs:
+            if d.content_hash == parsed.content_hash:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Duplicate document detected. Content matches existing document '{d.id}' ({d.title}).",
+                )
 
     doc_node = Document(
         id=parsed.document_id,
@@ -237,9 +295,33 @@ async def upload_document(
             "total_chars": parsed.total_chars,
             "page_spans": [ps.model_dump() for ps in parsed.page_spans],
             "ingestion_status": "uploaded",
+            "version_number": version_number,
+            "parent_document_id": parent_document_id,
+            "is_latest_version": True,
+            "processing_status": "uploaded",
         },
     )
     repo.add_document(doc_node)
+    if hasattr(repo, "record_document_version"):
+        repo.record_document_version(
+            doc_node,
+            version_number=version_number,
+            parent_document_id=parent_document_id,
+            processing_status="uploaded",
+        )
+    if hasattr(repo, "append_evolution_event"):
+        repo.append_evolution_event(
+            "document_uploaded",
+            f"Uploaded document '{doc_node.title}' (v{version_number}).",
+            details={"document_id": doc_node.id, "version_number": version_number},
+        )
+    if hasattr(repo, "append_activity"):
+        repo.append_activity(
+            "document_uploaded",
+            f"Uploaded '{doc_node.title}' (v{version_number}, {parsed.total_chars} chars).",
+            actor_kind="user",
+            details={"document_id": doc_node.id, "version_number": version_number},
+        )
 
     return {
         "document_id": doc_node.id,
@@ -248,6 +330,8 @@ async def upload_document(
         "content_hash": doc_node.content_hash,
         "total_pages": parsed.total_pages,
         "total_chars": parsed.total_chars,
+        "version_number": version_number,
+        "parent_document_id": parent_document_id,
         "status": "uploaded",
         "message": "Document uploaded and parsed successfully. Ready for claim extraction.",
     }
@@ -372,8 +456,33 @@ def ingest_document_claims(
             doc_to_save.metadata["contradictions_flagged"] = ingest_result.get("newly_detected_contradictions", 0)
             doc_to_save.metadata["total_corpus_contradictions"] = ingest_result.get("total_corpus_contradictions", 0)
             doc_to_save.metadata["last_ingested_at"] = datetime.now(timezone.utc).isoformat()
+            doc_to_save.metadata["processing_status"] = "indexed"
             doc_to_save.metadata.pop("error_message", None)
             repo.add_document(doc_to_save)
+            if hasattr(repo, "record_document_version"):
+                doc_claims = [c.id for c in repo.get_claims_for_document(doc_id)]
+                doc_evs = list(repo.document_to_evidence.get(doc_id, set()))
+                repo.record_document_version(
+                    doc_to_save,
+                    version_number=int(doc_to_save.metadata.get("version_number", 1)),
+                    parent_document_id=doc_to_save.metadata.get("parent_document_id"),
+                    processing_status="indexed",
+                    claim_ids=doc_claims,
+                    evidence_ids=doc_evs,
+                )
+            if hasattr(repo, "append_evolution_event"):
+                repo.append_evolution_event(
+                    "document_ingested",
+                    f"Indexed '{doc_to_save.title}' (+{ingest_result.get('claims_accepted', 0)} claims).",
+                    details={"document_id": doc_id, "claims_accepted": ingest_result.get("claims_accepted", 0)},
+                )
+            if hasattr(repo, "append_activity"):
+                repo.append_activity(
+                    "document_ingested",
+                    f"Extracted {ingest_result.get('claims_accepted', 0)} grounded claims from '{doc_to_save.title}'.",
+                    actor_kind="system",
+                    details={"document_id": doc_id},
+                )
 
             return ingest_result
         except Exception as e:
@@ -1074,14 +1183,35 @@ def get_evaluation_summary():
 
 # 17. Workspace Switching & Demo Management Endpoints
 @router.post("/workspace/load-demo")
-def load_demo_workspace(repo: BaseGraphRepository = Depends(get_repository)):
-    """Populates the active repository with the synthetic demonstration knowledge corpus."""
+def load_demo_workspace(
+    request: Request,
+    repo: BaseGraphRepository = Depends(get_repository),
+):
+    """Activates & populates the dedicated synthetic demonstration workspace (preserving user workspaces)."""
+    explicit_ws = request.headers.get("X-Noesis-Workspace")
+    if repo.get_storage_mode() == "sqlite" and not explicit_ws:
+        manager = get_workspace_manager_dep()
+        demo_ws = manager.load_or_reset_demo_workspace(reset=True, activate=True)
+        demo_repo = manager.get_repository(demo_ws.workspace_id)
+        stats = demo_repo.get_full_graph().get("stats", {})
+        return {
+            "status": "loaded",
+            "workspace_id": demo_ws.workspace_id,
+            "workspace_mode": "demo_synthetic",
+            "is_seeded_demo": True,
+            "graph_revision": demo_repo.get_revisions().global_revision,
+            "stats": stats,
+        }
+
     from scripts.seed_graph import seed_database
 
     full_graph = seed_database(clear_existing=True, repo=repo)
     stats = full_graph.get("stats", {})
+    if hasattr(repo, "append_evolution_event"):
+        repo.append_evolution_event("demo_seeded", "Loaded synthetic demonstration corpus.")
     return {
         "status": "loaded",
+        "workspace_id": getattr(repo, "workspace_id", ""),
         "workspace_mode": "demo_synthetic",
         "is_seeded_demo": True,
         "graph_revision": repo.get_revisions().global_revision,
@@ -1091,11 +1221,16 @@ def load_demo_workspace(repo: BaseGraphRepository = Depends(get_repository)):
 
 @router.post("/workspace/clear")
 def clear_workspace(repo: BaseGraphRepository = Depends(get_repository)):
-    """Clears the active repository into an empty research workspace ready for user uploads."""
+    """Clears only the target workspace graph into an empty state ready for user uploads."""
     repo.clear()
+    if hasattr(repo, "append_evolution_event"):
+        repo.append_evolution_event("workspace_cleared", "Cleared workspace graph data.")
+    if hasattr(repo, "append_activity"):
+        repo.append_activity("workspace_cleared", "Cleared workspace graph data.", actor_kind="user")
     stats = repo.get_full_graph().get("stats", {})
     return {
         "status": "cleared",
+        "workspace_id": getattr(repo, "workspace_id", ""),
         "workspace_mode": "clean",
         "is_seeded_demo": False,
         "graph_revision": repo.get_revisions().global_revision,
@@ -1414,3 +1549,444 @@ async def validate_canvas_import(
             current_graph_revision=svc.engine.repo.get_revisions().global_revision,
         )
     return svc.validate_canvas_import(parsed, payload_bytes=len(raw))
+
+
+# 23. P-07 Durable Multi-Workspace Management, Analyst Persistence & Portability
+class WorkspaceActivateRequest(BaseModel):
+    workspace_id: str
+
+
+@router.get("/workspaces")
+def list_workspaces(
+    include_archived: bool = Query(default=True),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Lists all isolated durable workspaces with counts, timestamps, and active selection."""
+    return {
+        "active_workspace_id": manager.get_active_workspace_id(),
+        "workspaces": manager.list_workspaces(include_archived=include_archived),
+    }
+
+
+@router.post("/workspaces", response_model=WorkspaceMetadata, status_code=status.HTTP_201_CREATED)
+def create_workspace(
+    request: WorkspaceCreateRequest,
+    activate: bool = Query(default=True),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Creates a clean isolated workspace without ever injecting synthetic demo documents."""
+    return manager.create_workspace(request, activate=activate)
+
+
+@router.get("/workspaces/active")
+def get_active_workspace(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    active_id = manager.get_active_workspace_id()
+    ws = manager.get_workspace(active_id)
+    return {"active_workspace_id": active_id, "workspace": ws}
+
+
+@router.post("/workspaces/active", response_model=WorkspaceMetadata)
+def activate_workspace(
+    request: WorkspaceActivateRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Switches the persisted default workspace and records last-opened timestamp."""
+    try:
+        return manager.set_active_workspace_id(request.workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/demo/load", response_model=WorkspaceMetadata)
+def demo_load_explicit(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    """Loads or activates the isolated synthetic demonstration workspace without affecting user workspaces."""
+    return manager.load_or_reset_demo_workspace(reset=False, activate=True)
+
+
+@router.post("/workspaces/demo/reset", response_model=WorkspaceMetadata)
+def demo_reset_explicit(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    """Resets only the isolated synthetic demonstration workspace back to the canonical synthetic benchmark."""
+    return manager.load_or_reset_demo_workspace(reset=True, activate=True)
+
+
+@router.post("/workspaces/demo/duplicate", response_model=WorkspaceMetadata)
+def demo_duplicate_explicit(
+    request: Optional[WorkspaceDuplicateRequest] = None,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Duplicates the synthetic demonstration corpus into an editable personal workspace."""
+    name = request.name if request else "Demo Sandbox Copy"
+    return manager.duplicate_demo_workspace(new_name=name)
+
+
+@router.post("/workspaces/import", response_model=WorkspaceMetadata, status_code=status.HTTP_201_CREATED)
+async def import_noesis_package(
+    file: UploadFile = File(...),
+    name: Optional[str] = Form(default=None),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Validates and imports a portable .noesis package as a brand-new isolated workspace."""
+    raw = await file.read()
+    try:
+        return portability.import_workspace_package(manager, raw, new_workspace_name=name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}", response_model=WorkspaceMetadata)
+def get_workspace_detail(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    ws = manager.get_workspace(workspace_id)
+    if ws is None:
+        raise HTTPException(status_code=404, detail=f"Workspace '{workspace_id}' not found.")
+    return ws
+
+
+@router.patch("/workspaces/{workspace_id}", response_model=WorkspaceMetadata)
+def update_workspace_detail(
+    workspace_id: str,
+    request: WorkspaceUpdateRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.update_workspace(workspace_id, request)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.delete("/workspaces/{workspace_id}")
+def delete_workspace_endpoint(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        deleted = manager.delete_workspace(workspace_id)
+        return {"deleted": deleted, "workspace_id": workspace_id}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/duplicate", response_model=WorkspaceMetadata, status_code=status.HTTP_201_CREATED)
+def duplicate_workspace_endpoint(
+    workspace_id: str,
+    request: WorkspaceDuplicateRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.duplicate_workspace(
+            workspace_id,
+            new_name=request.name,
+            include_analyst_state=request.include_analyst_state,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/archive", response_model=WorkspaceMetadata)
+def archive_workspace_endpoint(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.archive_workspace(workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/restore", response_model=WorkspaceMetadata)
+def restore_workspace_endpoint(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.restore_workspace(workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/threads", response_model=List[PersistentThreadPayload])
+def list_workspace_threads(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.list_threads(workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.put("/workspaces/{workspace_id}/threads/{thread_id}", response_model=PersistentThreadPayload)
+def upsert_workspace_thread(
+    workspace_id: str,
+    thread_id: str,
+    request: PersistentThreadPayload,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        payload = request.model_copy(update={"thread_id": thread_id})
+        return manager.upsert_thread(workspace_id, payload)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except VersionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": str(exc),
+                "current_version": exc.current_version,
+                "expected_version": exc.expected_version,
+                "entity_id": exc.entity_id,
+            },
+        )
+
+
+@router.delete("/workspaces/{workspace_id}/threads/{thread_id}")
+def delete_workspace_thread(
+    workspace_id: str,
+    thread_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return {"deleted": manager.delete_thread(workspace_id, thread_id), "thread_id": thread_id}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/records", response_model=List[AnalystRecordEnvelope])
+def list_workspace_records(
+    workspace_id: str,
+    record_type: Optional[str] = Query(default=None),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return manager.list_records(workspace_id, record_type=record_type)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.put("/workspaces/{workspace_id}/records/{record_type}/{record_id}", response_model=AnalystRecordEnvelope)
+def upsert_workspace_record(
+    workspace_id: str,
+    record_type: str,
+    record_id: str,
+    request: AnalystRecordUpsert,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        req = request.model_copy(update={"record_id": record_id, "record_type": record_type})
+        return manager.upsert_record(workspace_id, record_type, req)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except VersionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": str(exc),
+                "current_version": exc.current_version,
+                "expected_version": exc.expected_version,
+                "entity_id": exc.entity_id,
+            },
+        )
+
+
+@router.post("/workspaces/{workspace_id}/records/{record_type}/bulk", response_model=List[AnalystRecordEnvelope])
+def bulk_upsert_workspace_records(
+    workspace_id: str,
+    record_type: str,
+    items: List[AnalystRecordUpsert],
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        normalized = [item.model_copy(update={"record_type": record_type}) for item in items]
+        return manager.bulk_upsert_records(workspace_id, record_type, normalized)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except VersionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": str(exc),
+                "current_version": exc.current_version,
+                "expected_version": exc.expected_version,
+                "entity_id": exc.entity_id,
+            },
+        )
+
+
+@router.delete("/workspaces/{workspace_id}/records/{record_type}/{record_id}")
+def delete_workspace_record(
+    workspace_id: str,
+    record_type: str,
+    record_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        deleted = manager.delete_record(workspace_id, record_type, record_id)
+        return {"deleted": deleted, "record_id": record_id, "record_type": record_type}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/migrate-browser", response_model=BrowserMigrationResponse)
+def migrate_browser_local_storage(
+    workspace_id: str,
+    request: BrowserMigrationRequest,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Previews or idempotently imports browser localStorage records into durable SQLite storage."""
+    try:
+        return manager.migrate_browser_data(workspace_id, request)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/documents/versions")
+def list_document_versions(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        repo = manager.get_repository(workspace_id)
+        return {"workspace_id": workspace_id, "versions": repo.list_document_versions()}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/snapshots", response_model=List[SnapshotMetadata])
+def list_workspace_snapshots(
+    workspace_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return portability.list_snapshots(manager, workspace_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/snapshots", response_model=SnapshotMetadata, status_code=status.HTTP_201_CREATED)
+def create_workspace_snapshot(
+    workspace_id: str,
+    request: Optional[SnapshotCreateRequest] = None,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        desc = request.description if request else ""
+        return portability.create_snapshot(manager, workspace_id, description=desc)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.post("/workspaces/{workspace_id}/snapshots/{snapshot_id}/restore", response_model=WorkspaceMetadata)
+def restore_workspace_snapshot(
+    workspace_id: str,
+    snapshot_id: str,
+    request: Optional[SnapshotRestoreRequest] = None,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        req = request or SnapshotRestoreRequest()
+        return portability.restore_snapshot(
+            manager,
+            workspace_id,
+            snapshot_id,
+            restore_as_new_workspace=not req.overwrite_existing_workspace,
+            new_workspace_name=req.target_workspace_name,
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.delete("/workspaces/{workspace_id}/snapshots/{snapshot_id}")
+def delete_workspace_snapshot(
+    workspace_id: str,
+    snapshot_id: str,
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        return {"deleted": portability.delete_snapshot(manager, workspace_id, snapshot_id)}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/export")
+def export_noesis_package(
+    workspace_id: str,
+    collection_id: Optional[str] = Query(default=None),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Exports the chosen workspace or collection as a portable verified .noesis ZIP archive."""
+    try:
+        pkg_bytes, filename = portability.export_workspace_package(
+            manager, workspace_id, collection_id=collection_id
+        )
+        return Response(
+            content=pkg_bytes,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/workspaces/{workspace_id}/activity")
+def get_workspace_activity(
+    workspace_id: str,
+    limit: int = Query(default=100, ge=1, le=500),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    try:
+        repo = manager.get_repository(workspace_id)
+        return {"workspace_id": workspace_id, "events": repo.list_activity(limit=limit)}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/storage/status", response_model=StorageStatusResponse)
+def get_storage_status(manager: WorkspaceManager = Depends(get_workspace_manager_dep)):
+    """Returns real local SQLite database metrics, schema version, and backup state."""
+    return manager.get_storage_status()
+
+
+@router.post("/storage/backup")
+def create_full_backup(
+    download: bool = Query(default=False),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Creates a consistent online SQLite backup ZIP with SHA-256 verification."""
+    zip_bytes, meta = portability.export_backup_zip(manager)
+    if download:
+        return Response(
+            content=zip_bytes,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{meta["filename"]}"'},
+        )
+    return meta
+
+
+@router.post("/storage/restore")
+async def restore_full_backup(
+    file: UploadFile = File(...),
+    restore_mode: str = Query(default="isolated", pattern="^(isolated|replace_all)$"),
+    manager: WorkspaceManager = Depends(get_workspace_manager_dep),
+):
+    """Validates a backup archive checksum/schema and restores isolated workspaces or full DB safely."""
+    raw = await file.read()
+    try:
+        return portability.validate_and_restore_backup_zip(manager, raw, restore_mode=restore_mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))

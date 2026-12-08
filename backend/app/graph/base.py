@@ -11,6 +11,7 @@ from backend.app.ontology.models import Claim, Document, Entity, Evidence
 class GraphRevisions(BaseModel):
     """Granular monotonic revision counters tracking knowledge graph mutations."""
 
+    workspace_id: str = ""
     entity_revision: int = 0
     claim_revision: int = 0
     evidence_revision: int = 0
@@ -21,8 +22,9 @@ class GraphRevisions(BaseModel):
     @property
     def global_revision(self) -> str:
         """Composite revision signature across all graph dimensions."""
+        prefix = f"{self.workspace_id}:" if self.workspace_id else ""
         return (
-            f"e{self.entity_revision}_c{self.claim_revision}_"
+            f"{prefix}e{self.entity_revision}_c{self.claim_revision}_"
             f"ev{self.evidence_revision}_d{self.document_revision}_"
             f"dep{self.dependency_revision}_ct{self.contradiction_revision}"
         )

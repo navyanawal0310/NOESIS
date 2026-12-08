@@ -2,13 +2,13 @@
 
 from typing import Dict
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, Request, status
 
 from backend.app.atlas.service import AtlasAnalyticsService
 from backend.app.discovery.engine import DeterministicDiscoveryEngine
 from backend.app.extraction.pipeline import EvidenceConstrainedExtractor
 from backend.app.graph.base import BaseGraphRepository
-from backend.app.graph.factory import get_graph_repository
+from backend.app.graph.factory import get_graph_repository, get_workspace_manager
 from backend.app.llm.base import BaseLLMProvider
 from backend.app.llm.factory import get_llm_provider
 from backend.app.reasoning.answer_generator import GroundedAnswerGenerator
@@ -16,12 +16,23 @@ from backend.app.reasoning.engine import BoundedReasoningEngine
 from backend.app.reasoning.gap_detector import KnowledgeGapDetector
 from backend.app.reasoning.nl_planner import NLQueryPlanner
 from backend.app.reasoning.stress_service import StressConflictAnalyticsService
+from backend.app.storage.workspace_manager import WorkspaceManager, WorkspaceNotFoundError
 from backend.app.workspace.service import AnalystWorkspaceService
 
 
-def get_repository() -> BaseGraphRepository:
-    """Provides the active graph repository singleton."""
-    return get_graph_repository()
+def get_workspace_manager_dep() -> WorkspaceManager:
+    """Provides the durable SQLite WorkspaceManager."""
+    return get_workspace_manager()
+
+
+def get_repository(request: Request) -> BaseGraphRepository:
+    """Provides the graph repository scoped to the request workspace or default active workspace."""
+    requested_ws = request.headers.get("X-Noesis-Workspace") or request.query_params.get("workspace_id")
+    ws_id = requested_ws.strip() if requested_ws and requested_ws.strip() else None
+    try:
+        return get_graph_repository(workspace_id=ws_id)
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
 
 
 def get_reasoning_engine(
