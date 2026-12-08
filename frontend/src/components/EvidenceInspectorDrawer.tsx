@@ -5,6 +5,7 @@ import {
   FileText,
   HelpCircle,
   Layers,
+  LayoutGrid,
   Network,
   ShieldAlert,
   X,
@@ -27,7 +28,7 @@ export const EvidenceInspectorDrawer: React.FC<EvidenceInspectorDrawerProps> = (
   onSelectDocument,
   onSelectEntity,
 }) => {
-  const { entities, claims, documents, exploreInAtlas } = useNoesis();
+  const { entities, claims, documents, exploreInAtlas, openAddToCanvasModal } = useNoesis();
 
   const [evidenceList, setEvidenceList] = useState<Evidence[]>([]);
   const [subjectEntity, setSubjectEntity] = useState<Entity | null>(null);
@@ -219,6 +220,25 @@ export const EvidenceInspectorDrawer: React.FC<EvidenceInspectorDrawerProps> = (
               <Network className="w-3.5 h-3.5 text-[#5E9E7C]" />
               Explore relationship in Atlas
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                openAddToCanvasModal({
+                  nodeType: 'CLAIM',
+                  title: `${subjectEntity?.canonical_name || claim.subject_id} ${claim.predicate} ${objectEntity?.canonical_name || claim.object_id}`,
+                  subtitle: `${claim.polarity} · ${(claim.confidence * 100).toFixed(0)}% conf`,
+                  referenceId: claim.id,
+                  entityIds: [claim.subject_id, claim.object_id],
+                  claimIds: [claim.id],
+                  evidenceIds: evidenceList.map((e) => e.id),
+                  documentIds: Array.from(new Set(evidenceList.map((e) => e.document_id))),
+                });
+              }}
+              className="px-2.5 py-1.5 rounded-md bg-[#141413] border border-[#343430] hover:border-[#D97757] text-[12px] text-[#F0EEE6] flex items-center gap-1.5 transition-colors"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+              Add to Investigation Canvas
+            </button>
           </div>
         </div>
 
@@ -351,6 +371,27 @@ export const EvidenceInspectorDrawer: React.FC<EvidenceInspectorDrawerProps> = (
                           {exactOffsetVerified ? 'Offset match confirmed' : 'Offset mismatch'}
                         </span>
                       )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openAddToCanvasModal({
+                            nodeType: 'EVIDENCE',
+                            title: ev.quote.slice(0, 110),
+                            subtitle: `${sourceTitle} [${ev.char_offset_start}:${ev.char_offset_end}]`,
+                            referenceId: ev.id,
+                            claimIds: [ev.claim_id],
+                            evidenceIds: [ev.id],
+                            documentIds: [ev.document_id],
+                          })
+                        }
+                        className="text-[11px] text-[#D97757] hover:underline flex items-center gap-1"
+                      >
+                        <LayoutGrid className="w-3 h-3" />
+                        <span>Add Evidence to Canvas</span>
+                      </button>
                     </div>
 
                     {/* Surrounding Source Context */}

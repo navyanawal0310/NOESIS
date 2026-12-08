@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   FlaskConical,
+  LayoutGrid,
   Network,
   Plus,
   Scale,
@@ -110,6 +111,7 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
     exploreInAtlas,
     openTimelineForEntity,
     inspectClaimById,
+    openAddToCanvasModal,
   } = useNoesis();
 
   const [briefings, setBriefings] = useState<ConflictBriefingItem[]>([]);
@@ -588,6 +590,24 @@ export const ConflictRadar: React.FC<ConflictRadarProps> = ({
                     >
                       <Network className="w-3.5 h-3.5 text-[#5E9E7C]" />
                       <span>Explore in Atlas</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openAddToCanvasModal({
+                          nodeType: 'CONFLICT',
+                          title: `${activeConflict.subject_name} (${activeConflict.predicate})`,
+                          subtitle: activeConflict.summary,
+                          referenceId: activeConflict.conflict_id,
+                          entityIds: [activeConflict.subject_id],
+                          claimIds: [activeConflict.claim_1.id, activeConflict.claim_2.id],
+                          documentIds: activeConflict.source_document_ids,
+                        })
+                      }
+                      className="px-2.5 py-1.5 rounded-lg bg-[#242422] hover:bg-[#30302C] border border-[#343430] text-[12px] text-[#F0EEE6] flex items-center gap-1.5"
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+                      <span>Add to Canvas</span>
                     </button>
                   </div>
                 </div>

@@ -4,11 +4,13 @@ import {
   Archive,
   Bookmark,
   BookmarkCheck,
+  CheckSquare,
   Compass,
   EyeOff,
   FlaskConical,
   HelpCircle,
   Layers,
+  LayoutGrid,
   Loader2,
   Network,
   RefreshCw,
@@ -30,6 +32,7 @@ import { useNoesis } from '../context/NoesisContext';
 import { EntityChip } from './EntityChip';
 import { DiscoveryGraphPreview } from './discovery/DiscoveryGraphPreview';
 import { DiscoveryDetailInspector } from './discovery/DiscoveryDetailInspector';
+import { useCollectionsTasksJournal } from '../hooks/useCollectionsTasksJournal';
 
 const CATEGORY_TABS: Array<{ id: DiscoveryCategory; label: string }> = [
   { id: 'all', label: 'All' },
@@ -80,7 +83,12 @@ export const DiscoveriesPage: React.FC = () => {
     restoreAllDismissedDiscoveries,
     setSelectedEntity,
     pushNotification,
+    openAddToCanvasModal,
   } = useNoesis();
+
+  const { createTaskFromDiscoveryGap } = useCollectionsTasksJournal(
+    activeWorkspaceId || 'demo-synthetic'
+  );
 
   const [data, setData] = useState<DiscoveriesResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -761,6 +769,45 @@ export const DiscoveriesPage: React.FC = () => {
                           >
                             Inspect
                           </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openAddToCanvasModal({
+                                nodeType: 'DISCOVERY',
+                                title: disc.title,
+                                subtitle: disc.description,
+                                referenceId: disc.discovery_id,
+                                entityIds: disc.entity_ids,
+                                claimIds: disc.claim_ids,
+                                evidenceIds: disc.evidence_ids,
+                                documentIds: disc.source_document_ids,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#141413] hover:bg-[#242422] border border-[#343430] text-[#E6E4DC]"
+                            title="Add to Investigation Canvas"
+                          >
+                            <LayoutGrid className="w-3 h-3 text-[#D97757]" />
+                            <span>Canvas</span>
+                          </button>
+                          {disc.discovery_type === 'knowledge_gap' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const task = createTaskFromDiscoveryGap(disc);
+                                pushNotification({
+                                  title: 'Research Task Created',
+                                  message: `Converted knowledge gap into task: "${task.title}"`,
+                                  tone: 'success',
+                                  actionTab: 'findings',
+                                  actionLabel: 'View Tasks',
+                                });
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#60A5FA]/15 hover:bg-[#60A5FA]/25 border border-[#60A5FA]/35 text-[#BFDBFE]"
+                            >
+                              <CheckSquare className="w-3 h-3" />
+                              <span>Create Task</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleToggleSave(disc)}

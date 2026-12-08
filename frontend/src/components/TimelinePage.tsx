@@ -9,6 +9,7 @@ import {
   Filter,
   GitBranch,
   Layers,
+  LayoutGrid,
   Loader2,
   Network,
   RefreshCw,
@@ -50,6 +51,7 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({ embeddedEntityId }) 
     loadSyntheticDemoWorkspace,
     isSwitchingWorkspace,
     setActiveTab,
+    openAddToCanvasModal,
   } = useNoesis();
 
   const initialEntityFilter = useMemo(() => {
@@ -654,6 +656,24 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({ embeddedEntityId }) 
             >
               <Compass className="w-3.5 h-3.5" />
               Investigate Event
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openAddToCanvasModal({
+                  nodeType: selectedEvent.claim_id ? 'CLAIM' : 'FINDING',
+                  title: selectedEvent.title,
+                  subtitle: `${selectedEvent.raw_date || 'Undated'} · ${selectedEvent.date_kind}`,
+                  referenceId: selectedEvent.claim_id || selectedEvent.event_id,
+                  entityIds: selectedEvent.entities.map((e) => e.id),
+                  claimIds: selectedEvent.claim_id ? [selectedEvent.claim_id] : [],
+                  documentIds: selectedEvent.document_ids,
+                })
+              }
+              className="w-full py-1.5 rounded bg-[#242422] border border-[#343430] hover:border-[#D97757] text-[#F0EEE6] flex items-center justify-center gap-1.5"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+              Add to Investigation Canvas
             </button>
           </div>
         </aside>

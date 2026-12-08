@@ -14,6 +14,7 @@ import {
   GitBranch,
   GitCompare,
   Layers,
+  LayoutGrid,
   Loader2,
   Play,
   Quote,
@@ -32,6 +33,7 @@ import {
   StructuredQueryPlan,
 } from '../../types';
 import { getFriendlyStatus } from '../../utils/statusLabels';
+import { useNoesis } from '../../context/NoesisContext';
 
 interface ConversationTimelineProps {
   messages: InvestigationMessage[];
@@ -141,6 +143,7 @@ export const ConversationTimeline: React.FC<ConversationTimelineProps> = ({
   onClearConstraintsAndRetry,
   onFocusStepOnGraph,
 }) => {
+  const { openAddToCanvasModal } = useNoesis();
   const [expandedDiagnostics, setExpandedDiagnostics] = useState<Record<string, boolean>>({});
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
   const [activeCitationId, setActiveCitationId] = useState<string | null>(null);
@@ -814,6 +817,26 @@ export const ConversationTimeline: React.FC<ConversationTimelineProps> = ({
                     >
                       <GitCompare className="w-3.5 h-3.5" />
                       <span>Compare</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openAddToCanvasModal({
+                          nodeType: 'FINDING',
+                          title: msg.question,
+                          subtitle: (msg.groundedAnswer?.answer || msg.answerText || '').slice(0, 120),
+                          referenceId: msg.id,
+                          documentIds: msg.groundedAnswer?.supporting_document_ids || [],
+                          evidenceIds: getPathsFromMessage(msg).flatMap((p) =>
+                            p.segments.flatMap((s) => s.evidence_ids || [])
+                          ),
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#242422] hover:bg-[#2A2A27] border border-[#343430] text-[#E6E4DC] hover:border-[#D97757]"
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+                      <span>Add to Canvas</span>
                     </button>
 
                     {terminalNames[0] && (

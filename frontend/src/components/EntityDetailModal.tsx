@@ -10,6 +10,7 @@ import {
   FileSearch,
   GitCompare,
   GitFork,
+  LayoutGrid,
   Loader2,
   Network,
   ShieldAlert,
@@ -43,6 +44,7 @@ export const EntityDetailModal: React.FC<EntityDetailModalProps> = ({ entity, on
     savedEntityIds,
     toggleSaveEntity,
     setSelectedEntity,
+    openAddToCanvasModal,
   } = useNoesis();
 
   const [tab, setTab] = useState<ProfileTab>('overview');
@@ -173,6 +175,23 @@ export const EntityDetailModal: React.FC<EntityDetailModalProps> = ({ entity, on
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                openAddToCanvasModal({
+                  nodeType: 'ENTITY',
+                  title: entity.canonical_name,
+                  subtitle: `${entity.type} · ${relationships.length} relationships`,
+                  referenceId: entity.id,
+                  entityIds: [entity.id],
+                  documentIds: supDocs.map((d: any) => d.id),
+                })
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border bg-[#242422] border-[#343430] text-[#E6E4DC] hover:border-[#D97757] text-[11.5px] transition-colors"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+              <span>Add to Investigation Canvas</span>
+            </button>
             <button
               type="button"
               onClick={() => toggleSaveEntity(entity)}

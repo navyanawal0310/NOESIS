@@ -5,6 +5,10 @@ import { NavigationSidebar } from './components/NavigationSidebar';
 import { TopHeader } from './components/TopHeader';
 import { HomePage } from './components/HomePage';
 import { InvestigationWorkspace } from './components/InvestigationWorkspace';
+import { InvestigationCanvas } from './components/InvestigationCanvas';
+import { HypothesisManager } from './components/HypothesisManager';
+import { SavedFindingsLibrary } from './components/SavedFindingsLibrary';
+import { AddToCanvasModal } from './components/AddToCanvasModal';
 import { DiscoveriesPage } from './components/DiscoveriesPage';
 import { KnowledgeGraphExplorer } from './components/KnowledgeGraphExplorer';
 import { TimelinePage } from './components/TimelinePage';
@@ -87,6 +91,9 @@ const NoesisShell: React.FC = () => {
   const fullBleedCanvas =
     activeTab === 'inside' ||
     activeTab === 'investigation' ||
+    activeTab === 'canvas' ||
+    activeTab === 'hypotheses' ||
+    activeTab === 'findings' ||
     activeTab === 'discoveries' ||
     activeTab === 'atlas' ||
     activeTab === 'timeline' ||
@@ -132,6 +139,12 @@ const NoesisShell: React.FC = () => {
               onExecuteQuery={handleExecuteQuery}
             />
           )}
+
+          {activeTab === 'canvas' && <InvestigationCanvas />}
+
+          {activeTab === 'hypotheses' && <HypothesisManager />}
+
+          {activeTab === 'findings' && <SavedFindingsLibrary />}
 
           {activeTab === 'discoveries' && <DiscoveriesPage />}
 
@@ -217,6 +230,8 @@ const NoesisShell: React.FC = () => {
         entity={selectedEntity}
         onClose={() => setSelectedEntity(null)}
       />
+
+      <AddToCanvasModal />
     </div>
   );
 };

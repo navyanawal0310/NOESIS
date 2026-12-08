@@ -12,6 +12,7 @@ import {
   GitCompare,
   GitFork,
   History,
+  LayoutGrid,
   Plus,
   RotateCcw,
   ShieldCheck,
@@ -72,6 +73,7 @@ export const StressLab: React.FC<StressLabProps> = ({
     claims,
     pendingStressScenario,
     clearPendingStressScenario,
+    openAddToCanvasModal,
   } = useNoesis();
 
   const reducedMotion = useMemo(() => {
@@ -629,6 +631,26 @@ export const StressLab: React.FC<StressLabProps> = ({
 
         {/* Right Save & Export */}
         <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            disabled={!experiment}
+            onClick={() =>
+              experiment &&
+              openAddToCanvasModal({
+                nodeType: 'EXPERIMENT',
+                title: activeBase.title,
+                subtitle: `${experiment.conclusion_comparison.outcome_category} · ${experiment.conclusion_comparison.remaining_paths_count}/${experiment.conclusion_comparison.original_paths_count} paths`,
+                referenceId: experiment.investigation_id,
+                entityIds: [activeBase.plan.start_entity, activeBase.targetEntityId].filter(Boolean),
+                documentIds: experiment.sources.map((s) => s.document_id),
+              })
+            }
+            className="px-2.5 py-1.5 rounded-lg bg-[#141413] border border-[#343430] hover:border-[#D97757]/50 text-[12px] text-[#E6E4DC] flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+            <span>Add to Canvas</span>
+          </button>
+
           <button
             onClick={handleSaveExperimentHistory}
             disabled={!experiment}

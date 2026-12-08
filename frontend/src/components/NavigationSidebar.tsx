@@ -11,6 +11,7 @@ import {
   Home,
   Info,
   LayoutGrid,
+  Lightbulb,
   Network,
   PanelLeft,
   PanelLeftClose,
@@ -61,9 +62,8 @@ export const NavigationSidebar: React.FC = () => {
       heading: 'WORKSPACE',
       items: [
         { id: 'investigation', label: 'Investigation', icon: Compass },
-        ...(preferences.enableDevFeatureFlags
-          ? [{ id: 'investigation' as NavigationTab, label: 'Investigation Canvas', icon: LayoutGrid, futureOnly: true, disabledNote: 'P-02' }]
-          : []),
+        { id: 'canvas', label: 'Investigation Canvas', icon: LayoutGrid },
+        { id: 'hypotheses', label: 'Hypotheses', icon: Lightbulb },
         { id: 'atlas', label: 'Knowledge Atlas', icon: Network },
         { id: 'vault', label: 'Source Vault', icon: Archive },
       ],
@@ -77,17 +77,15 @@ export const NavigationSidebar: React.FC = () => {
         { id: 'stress', label: 'Stress Lab', icon: FlaskConical },
       ],
     },
-    ...(preferences.enableDevFeatureFlags
-      ? [
-          {
-            heading: 'OUTPUT',
-            items: [
-              { id: 'settings' as NavigationTab, label: 'Saved Findings', icon: Bookmark, futureOnly: true, disabledNote: 'P-04' },
-              { id: 'settings' as NavigationTab, label: 'Reports', icon: FileSpreadsheet, futureOnly: true, disabledNote: 'P-04' },
-            ],
-          },
-        ]
-      : []),
+    {
+      heading: 'OUTPUT',
+      items: [
+        { id: 'findings', label: 'Saved Findings', icon: Bookmark },
+        ...(preferences.enableDevFeatureFlags
+          ? [{ id: 'settings' as NavigationTab, label: 'Reports', icon: FileSpreadsheet, futureOnly: true, disabledNote: 'P-08' }]
+          : []),
+      ],
+    },
     {
       heading: 'SYSTEM',
       items: [

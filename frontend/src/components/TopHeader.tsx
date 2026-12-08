@@ -27,6 +27,18 @@ const PAGE_META: Record<NavigationTab, { title: string; subtitle: string }> = {
     title: 'Investigation',
     subtitle: 'Multi-hop inquiry grounded in verified source quotations',
   },
+  canvas: {
+    title: 'Investigation Canvas',
+    subtitle: 'Organize entities, evidence quotations, hypotheses, notes, and user-proposed links',
+  },
+  hypotheses: {
+    title: 'Hypothesis Manager',
+    subtitle: 'Formulate hypotheses, gather evidence, categorize quotes, and compare alternatives',
+  },
+  findings: {
+    title: 'Saved Findings Library',
+    subtitle: 'Unified intelligence items, collections, research tasks, and investigation journal',
+  },
   discoveries: {
     title: 'Discoveries',
     subtitle: 'Proactive connections, structural bridges, conflicts, and evidence fragility',

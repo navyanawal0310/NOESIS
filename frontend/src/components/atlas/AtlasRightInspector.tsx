@@ -10,6 +10,7 @@ import {
   FlaskConical,
   GitBranch,
   Layers,
+  LayoutGrid,
   Maximize2,
   Network,
   Play,
@@ -141,7 +142,7 @@ export const AtlasRightInspector: React.FC<AtlasRightInspectorProps> = ({
   savedEntityIds,
   onToggleSaveEntity,
 }) => {
-  const { challengeInStressLab } = useNoesis();
+  const { challengeInStressLab, openAddToCanvasModal } = useNoesis();
   const [entityProfile, setEntityProfile] = useState<EntityProfileResponse | null>(null);
   const [profileLoading, setProfileLoading] = useState<boolean>(false);
 
@@ -833,6 +834,21 @@ export const AtlasRightInspector: React.FC<AtlasRightInspectorProps> = ({
               <Compass className="w-3.5 h-3.5" />
               <span>Investigate Entity</span>
             </button>
+            <button
+              onClick={() =>
+                openAddToCanvasModal({
+                  nodeType: 'ENTITY',
+                  title: selectedEntity.canonical_name,
+                  subtitle: `${selectedEntity.type} · ${covCategory}`,
+                  referenceId: selectedEntity.id,
+                  entityIds: [selectedEntity.id],
+                })
+              }
+              className="col-span-2 py-1.5 px-2 rounded border border-[#343430] bg-[#242422] hover:border-[#D97757] text-[11px] text-[#F0EEE6] flex items-center justify-center gap-1"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+              <span>Add to Investigation Canvas</span>
+            </button>
           </div>
 
           <div className="space-y-2">
@@ -967,6 +983,24 @@ export const AtlasRightInspector: React.FC<AtlasRightInspectorProps> = ({
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Investigate Claim</span>
+          </button>
+          <button
+            onClick={() =>
+              openAddToCanvasModal({
+                nodeType: 'CLAIM',
+                title: `${subj?.canonical_name || selectedClaim.subject_id} ${selectedClaim.predicate} ${obj?.canonical_name || selectedClaim.object_id}`,
+                subtitle: `${selectedClaim.polarity}${selectedClaim.temporal_scope ? ` · ${selectedClaim.temporal_scope}` : ''}`,
+                referenceId: selectedClaim.id,
+                entityIds: [selectedClaim.subject_id, selectedClaim.object_id],
+                claimIds: [selectedClaim.id],
+                evidenceIds: relEvidence.map((e) => e.id),
+                documentIds: Array.from(new Set(relEvidence.map((e) => e.document_id))),
+              })
+            }
+            className="w-full py-2 rounded-lg bg-[#242422] border border-[#343430] hover:border-[#D97757] text-[#F0EEE6] text-[12px] flex items-center justify-center gap-1.5"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+            <span>Add to Investigation Canvas</span>
           </button>
         </div>
       </aside>

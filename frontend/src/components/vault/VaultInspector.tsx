@@ -10,12 +10,14 @@ import {
   FlaskConical,
   HelpCircle,
   Layers,
+  LayoutGrid,
   MapPin,
   Network,
   ShieldAlert,
   User,
 } from 'lucide-react';
 import { Claim, Document, Entity, EntityType } from '../../types';
+import { useNoesis } from '../../context/NoesisContext';
 import { TYPE_COLORS } from '../graph/graphCommon';
 import {
   DocumentIntelligenceSummary,
@@ -74,6 +76,7 @@ export const VaultInspector: React.FC<VaultInspectorProps> = ({
   onTestSourceInStressLab,
   onViewConflictsInRadar,
 }) => {
+  const { openAddToCanvasModal } = useNoesis();
   if (!document || !intelligence) {
     return (
       <aside className="w-[320px] flex-shrink-0 h-full border-l border-[#343430] bg-[#1B1B19] p-6 flex items-center justify-center text-center text-[12px] text-[#A6A59F]">
@@ -547,6 +550,25 @@ export const VaultInspector: React.FC<VaultInspectorProps> = ({
           >
             <FlaskConical className="w-3.5 h-3.5 text-[#D97757]" />
             <span>Test source</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              openAddToCanvasModal({
+                nodeType: 'DOCUMENT',
+                title: document.title,
+                subtitle: `${document.source_type} · ${document.publication_date || 'Undated'}`,
+                referenceId: document.id,
+                documentIds: [document.id],
+                entityIds: intelligence.entities.map((e) => e.id),
+                claimIds: intelligence.claims.map((c) => c.id),
+              })
+            }
+            className="col-span-2 inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md border border-[#343430] bg-[#242422] hover:border-[#D97757] text-[11.5px] font-medium text-[#F0EEE6]"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-[#D97757]" />
+            <span>Add to Investigation Canvas</span>
           </button>
         </section>
       </div>

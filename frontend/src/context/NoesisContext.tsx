@@ -10,6 +10,7 @@ import React, {
 import {
   AtlasGraphLens,
   AtlasWorkspaceMode,
+  CanvasAddPayload,
   Claim,
   DiscoveryRecord,
   Document,
@@ -34,6 +35,7 @@ import {
   DemoPresetQuestion,
   SuggestedInvestigation,
 } from '../utils/suggestedInvestigations';
+import { appendWorkspaceJournalEvent } from '../hooks/useCollectionsTasksJournal';
 
 const PREFS_STORAGE_KEY = 'noesis_prefs_v1';
 const HISTORY_STORAGE_KEY = 'noesis_history_v1';
@@ -102,6 +104,13 @@ interface NoesisContextValue {
   clearPendingInvestigation: () => void;
   pendingStressScenario: PendingStressScenario | null;
   clearPendingStressScenario: () => void;
+  pendingCanvasItem: CanvasAddPayload | null;
+  openAddToCanvasModal: (item: CanvasAddPayload) => void;
+  closeAddToCanvasModal: () => void;
+  selectedBoardId: string | null;
+  setSelectedBoardId: (boardId: string | null) => void;
+  selectedHypothesisId: string | null;
+  setSelectedHypothesisId: (hypothesisId: string | null) => void;
 
   // Live service & repository telemetry
   backendOnline: boolean;
@@ -213,7 +222,22 @@ function normalizeInitialTab(): { tab: NavigationTab; subTab: SystemIntelligence
   if (p === 'validation') return { tab: 'system-intelligence', subTab: 'validation' };
   if (
     p &&
-    ['home', 'inside', 'investigation', 'discoveries', 'atlas', 'timeline', 'vault', 'radar', 'stress', 'system-intelligence', 'settings'].includes(p)
+    [
+      'home',
+      'inside',
+      'investigation',
+      'canvas',
+      'hypotheses',
+      'findings',
+      'discoveries',
+      'atlas',
+      'timeline',
+      'vault',
+      'radar',
+      'stress',
+      'system-intelligence',
+      'settings',
+    ].includes(p)
   ) {
     return { tab: p as NavigationTab, subTab: 'overview' };
   }
@@ -238,6 +262,9 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [vaultDocId, setVaultDocId] = useState<string | null>(null);
   const [pendingInvestigation, setPendingInvestigation] = useState<PendingInvestigationLaunch | null>(null);
   const [pendingStressScenario, setPendingStressScenario] = useState<PendingStressScenario | null>(null);
+  const [pendingCanvasItem, setPendingCanvasItem] = useState<CanvasAddPayload | null>(null);
+  const [selectedBoardId, setSelectedBoardId] = useState<string | null>(null);
+  const [selectedHypothesisId, setSelectedHypothesisId] = useState<string | null>(null);
 
   const [backendOnline, setBackendOnline] = useState<boolean>(true);
   const [backendError, setBackendError] = useState<string | null>(null);
@@ -611,6 +638,14 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [setActiveTab]
   );
 
+  const openAddToCanvasModal = useCallback((item: CanvasAddPayload) => {
+    setPendingCanvasItem(item);
+  }, []);
+
+  const closeAddToCanvasModal = useCallback(() => {
+    setPendingCanvasItem(null);
+  }, []);
+
   const reopenHistoryEntry = useCallback(
     (entry: InvestigationHistoryEntry) => {
       const currentRev = health?.graph_revision || '';
@@ -673,10 +708,16 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const challengeInStressLab = useCallback(
     (scenario: PendingStressScenario) => {
+      appendWorkspaceJournalEvent({
+        workspaceId: activeWorkspaceId,
+        eventType: 'stress_challenge_launched',
+        summary: `Challenged in Stress Lab: ${scenario.title}`,
+        referencedIds: [scenario.id],
+      });
       setPendingStressScenario(scenario);
       setActiveTab('stress');
     },
-    [setActiveTab]
+    [activeWorkspaceId, setActiveTab]
   );
 
   const runDemoPreset = useCallback(
@@ -755,6 +796,13 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           (item) => !(item.question === entry.question && item.graphRevisionAtRun === entry.graphRevisionAtRun)
         );
         return [entry, ...deduped].slice(0, 50);
+      });
+      appendWorkspaceJournalEvent({
+        workspaceId: activeWorkspaceId,
+        eventType: 'question_executed',
+        summary: `Executed question: ${params.question}`,
+        detail: friendly.label,
+        referencedIds: [entry.id],
       });
     },
     [activeWorkspaceId, health?.graph_revision]
@@ -892,6 +940,13 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     clearPendingInvestigation: () => setPendingInvestigation(null),
     pendingStressScenario,
     clearPendingStressScenario: () => setPendingStressScenario(null),
+    pendingCanvasItem,
+    openAddToCanvasModal,
+    closeAddToCanvasModal,
+    selectedBoardId,
+    setSelectedBoardId,
+    selectedHypothesisId,
+    setSelectedHypothesisId,
     backendOnline,
     backendError,
     health,
