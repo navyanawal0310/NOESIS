@@ -1,12 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   InvestigationLayoutMode,
   InvestigationMessage,
   InvestigationThread,
+  PersistentThreadPayload,
   SavedFinding,
   ThreadContextState,
   WorkspaceId,
 } from '../types';
+import { api } from '../services/api';
+import {
+  durableDeleteRecord,
+  durableDeleteThread,
+  durableListRecords,
+  durableUpsertRecord,
+  durableUpsertThread,
+  setTrackedRecordVersion,
+} from '../storage/workspaceStorage';
 
 const THREADS_STORAGE_KEY = 'noesis_inv_threads_v1';
 const ACTIVE_THREAD_STORAGE_KEY = 'noesis_inv_active_thread_v1';
@@ -86,6 +96,44 @@ function loadJsonFromStorage<T>(key: string, fallback: T): T {
   return fallback;
 }
 
+function toPersistentThreadPayload(t: InvestigationThread): PersistentThreadPayload {
+  return {
+    thread_id: t.id,
+    title: t.title,
+    parent_thread_id: t.parentThreadId ?? null,
+    parent_message_id: t.parentMessageId ?? null,
+    branched_from_entity_name: t.branchedFromEntityName ?? null,
+    graph_revision_at_last_run: t.graphRevisionAtLastRun || '',
+    context: t.context as unknown as Record<string, any>,
+    messages: t.messages as any[],
+    created_at: t.createdAt,
+    updated_at: t.updatedAt,
+    version: 1,
+  };
+}
+
+function fromPersistentThreadPayload(
+  p: PersistentThreadPayload,
+  workspaceId: WorkspaceId
+): InvestigationThread {
+  return {
+    id: p.thread_id,
+    title: p.title,
+    createdAt: p.created_at,
+    updatedAt: p.updated_at,
+    workspaceId,
+    graphRevisionAtLastRun: p.graph_revision_at_last_run || '',
+    parentThreadId: p.parent_thread_id ?? null,
+    parentMessageId: p.parent_message_id ?? null,
+    branchedFromEntityName: p.branched_from_entity_name ?? null,
+    context: {
+      ...createEmptyThreadContext(),
+      ...(p.context || {}),
+    },
+    messages: Array.isArray(p.messages) ? p.messages : [],
+  };
+}
+
 export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision: string) {
   const [allThreads, setAllThreads] = useState<InvestigationThread[]>(() => {
     const loaded = loadJsonFromStorage<InvestigationThread[]>(THREADS_STORAGE_KEY, []);
@@ -105,6 +153,55 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
     const loaded = loadJsonFromStorage<Partial<InvestigationLayoutConfig>>(LAYOUT_STORAGE_KEY, {});
     return { ...DEFAULT_LAYOUT, ...loaded };
   });
+
+  const threadTimersRef = useRef<Map<string, number>>(new Map());
+
+  const scheduleThreadSave = useCallback(
+    (thread: InvestigationThread) => {
+      const existingTimer = threadTimersRef.current.get(thread.id);
+      if (existingTimer) window.clearTimeout(existingTimer);
+      const timerId = window.setTimeout(() => {
+        threadTimersRef.current.delete(thread.id);
+        void durableUpsertThread(thread.workspaceId, toPersistentThreadPayload(thread));
+      }, 220);
+      threadTimersRef.current.set(thread.id, timerId);
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    Promise.all([
+      api.listThreads(workspaceId),
+      durableListRecords(workspaceId, 'saved_finding'),
+    ])
+      .then(([remoteThreads, remoteFindings]) => {
+        if (!active) return;
+        const mappedThreads = remoteThreads.map((p) => {
+          setTrackedRecordVersion(workspaceId, '__thread__', p.thread_id, p.version);
+          return fromPersistentThreadPayload(p, workspaceId);
+        });
+        setAllThreads((prev) => [
+          ...mappedThreads,
+          ...prev.filter((t) => t.workspaceId !== workspaceId),
+        ]);
+        const mappedFindings = remoteFindings.map((r) => ({
+          ...(r.payload as SavedFinding),
+          workspaceId,
+        }));
+        setSavedFindings((prev) => [
+          ...mappedFindings,
+          ...prev.filter((f) => f.workspaceId !== workspaceId),
+        ]);
+      })
+      .catch(() => {
+        // Keep local draft when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
 
   // Persist locally in browser storage
   useEffect(() => {
@@ -195,20 +292,27 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
       const fresh = createThreadRecord(workspaceId, graphRevision, opts);
       setAllThreads((prev) => [fresh, ...prev]);
       setActiveThreadByWorkspace((prev) => ({ ...prev, [workspaceId]: fresh.id }));
+      void durableUpsertThread(workspaceId, toPersistentThreadPayload(fresh));
       return fresh;
     },
     [workspaceId, graphRevision]
   );
 
-  const renameThread = useCallback((threadId: string, newTitle: string) => {
-    const clean = newTitle.trim();
-    if (!clean) return;
-    setAllThreads((prev) =>
-      prev.map((t) =>
-        t.id === threadId ? { ...t, title: clean, updatedAt: new Date().toISOString() } : t
-      )
-    );
-  }, []);
+  const renameThread = useCallback(
+    (threadId: string, newTitle: string) => {
+      const clean = newTitle.trim();
+      if (!clean) return;
+      setAllThreads((prev) =>
+        prev.map((t) => {
+          if (t.id !== threadId) return t;
+          const updated = { ...t, title: clean, updatedAt: new Date().toISOString() };
+          scheduleThreadSave(updated);
+          return updated;
+        })
+      );
+    },
+    [scheduleThreadSave]
+  );
 
   const duplicateThread = useCallback(
     (threadId: string) => {
@@ -226,6 +330,7 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
       };
       setAllThreads((prev) => [copy, ...prev]);
       setActiveThreadByWorkspace((prev) => ({ ...prev, [workspaceId]: copy.id }));
+      void durableUpsertThread(workspaceId, toPersistentThreadPayload(copy));
       return copy;
     },
     [allThreads, workspaceId]
@@ -234,25 +339,27 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
   const deleteThread = useCallback(
     (threadId: string) => {
       setAllThreads((prev) => prev.filter((t) => t.id !== threadId));
+      void durableDeleteThread(workspaceId, threadId);
     },
-    []
+    [workspaceId]
   );
 
   const updateThreadContext = useCallback(
     (threadId: string, patch: Partial<ThreadContextState>) => {
       setAllThreads((prev) =>
-        prev.map((t) =>
-          t.id === threadId
-            ? {
-                ...t,
-                updatedAt: new Date().toISOString(),
-                context: { ...t.context, ...patch },
-              }
-            : t
-        )
+        prev.map((t) => {
+          if (t.id !== threadId) return t;
+          const updated = {
+            ...t,
+            updatedAt: new Date().toISOString(),
+            context: { ...t.context, ...patch },
+          };
+          scheduleThreadSave(updated);
+          return updated;
+        })
       );
     },
-    []
+    [scheduleThreadSave]
   );
 
   const appendMessages = useCallback(
@@ -275,7 +382,7 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
               ? opts.autoTitleFromQuestion.trim().slice(0, 56) +
                 (opts.autoTitleFromQuestion.trim().length > 56 ? '…' : '')
               : t.title;
-          return {
+          const updated = {
             ...t,
             title: derivedTitle,
             updatedAt: new Date().toISOString(),
@@ -283,10 +390,12 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
             context: opts?.nextContext ? { ...t.context, ...opts.nextContext } : t.context,
             messages: [...t.messages, ...newMessages],
           };
+          scheduleThreadSave(updated);
+          return updated;
         })
       );
     },
-    []
+    [scheduleThreadSave]
   );
 
   const updateMessage = useCallback(
@@ -300,17 +409,19 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
       setAllThreads((prev) =>
         prev.map((t) => {
           if (t.id !== threadId) return t;
-          return {
+          const updated = {
             ...t,
             updatedAt: new Date().toISOString(),
             graphRevisionAtLastRun: revision || t.graphRevisionAtLastRun,
             context: nextContext ? { ...t.context, ...nextContext } : t.context,
             messages: t.messages.map((m) => (m.id === messageId ? { ...m, ...patch } : m)),
           };
+          scheduleThreadSave(updated);
+          return updated;
         })
       );
     },
-    []
+    [scheduleThreadSave]
   );
 
   const saveFinding = useCallback(
@@ -399,14 +510,26 @@ export function useInvestigationThreads(workspaceId: WorkspaceId, graphRevision:
         const filtered = prev.filter((f) => f.messageId !== message.id);
         return [finding, ...filtered];
       });
+      void durableUpsertRecord(
+        thread.workspaceId,
+        'saved_finding',
+        finding.id,
+        finding.title,
+        finding,
+        finding.graphRevisionAtSave
+      );
       return finding;
     },
     [graphRevision]
   );
 
-  const removeSavedFinding = useCallback((findingId: string) => {
-    setSavedFindings((prev) => prev.filter((f) => f.id !== findingId));
-  }, []);
+  const removeSavedFinding = useCallback(
+    (findingId: string) => {
+      setSavedFindings((prev) => prev.filter((f) => f.id !== findingId));
+      void durableDeleteRecord(workspaceId, 'saved_finding', findingId);
+    },
+    [workspaceId]
+  );
 
   const isRevisionStale = useCallback(
     (recordedRevision?: string | null): boolean => {

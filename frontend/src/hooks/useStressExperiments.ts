@@ -6,6 +6,11 @@ import {
   StructuredQueryPlan,
   WorkspaceId,
 } from '../types';
+import {
+  durableDeleteRecord,
+  durableListRecords,
+  durableUpsertRecord,
+} from '../storage/workspaceStorage';
 
 const STRESS_HISTORY_KEY = 'noesis_stress_experiments_v1';
 
@@ -141,6 +146,29 @@ export function useStressExperiments(workspaceId: WorkspaceId, currentRevision: 
   });
 
   useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    durableListRecords(workspaceId, 'stress_experiment')
+      .then((rows) => {
+        if (!active) return;
+        const remote = rows.map((r) => ({
+          ...(r.payload as StressExperimentHistoryEntry),
+          workspaceId,
+        }));
+        setEntries((prev) => {
+          const otherWs = prev.filter((e) => e.workspaceId !== workspaceId);
+          return [...remote, ...otherWs];
+        });
+      })
+      .catch(() => {
+        // Keep local draft when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(STRESS_HISTORY_KEY, JSON.stringify(entries.slice(0, 40)));
     } catch {
@@ -188,6 +216,14 @@ export function useStressExperiments(workspaceId: WorkspaceId, currentRevision: 
           scenarios: params.scenarios,
         };
         savedEntry = nextEntry;
+        void durableUpsertRecord(
+          workspaceId,
+          'stress_experiment',
+          nextEntry.experimentId,
+          nextEntry.title,
+          nextEntry,
+          currentRevision
+        );
         const others = prev.filter((e) => e.experimentId !== targetId);
         return [nextEntry, ...others];
       });
@@ -212,9 +248,13 @@ export function useStressExperiments(workspaceId: WorkspaceId, currentRevision: 
     [workspaceId, currentRevision]
   );
 
-  const deleteExperiment = useCallback((experimentId: string) => {
-    setEntries((prev) => prev.filter((e) => e.experimentId !== experimentId));
-  }, []);
+  const deleteExperiment = useCallback(
+    (experimentId: string) => {
+      setEntries((prev) => prev.filter((e) => e.experimentId !== experimentId));
+      void durableDeleteRecord(workspaceId, 'stress_experiment', experimentId);
+    },
+    [workspaceId]
+  );
 
   const isExperimentStale = useCallback(
     (entry: StressExperimentHistoryEntry) =>

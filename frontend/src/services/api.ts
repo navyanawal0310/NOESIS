@@ -1,8 +1,10 @@
 import {
   AblationReport,
+  AnalystRecordEnvelope,
   AtlasPathResponse,
   AutomatedValidationReport,
   BenchmarkOverview,
+  BrowserMigrationResponse,
   CanvasImportValidationResponse,
   Claim,
   ConflictCounterfactualResponse,
@@ -14,6 +16,7 @@ import {
   Document,
   DocumentStatusResponse,
   DocumentUploadResponse,
+  DocumentVersionRecord,
   Entity,
   EntityComparisonResponse,
   EntityProfileResponse,
@@ -32,14 +35,43 @@ import {
   KnowledgeCommunityRecord,
   LLMStatus,
   MatrixResponse,
+  PersistentThreadPayload,
   ReasoningResult,
+  SnapshotMetadata,
+  StorageStatusResponse,
   StructuredQueryPlan,
   TimelineResponse,
   StressExperimentResponse,
   StressPresetItem,
+  WorkspaceActivityEvent,
+  WorkspaceMetadata,
+  WorkspaceType,
 } from '../types';
 
 const API_BASE = '/api/v1';
+
+let activeApiWorkspaceId: string | null = null;
+
+export function setActiveApiWorkspaceId(wsId: string | null): void {
+  activeApiWorkspaceId = wsId && wsId.trim() ? wsId.trim() : null;
+}
+
+export function getActiveApiWorkspaceId(): string | null {
+  return activeApiWorkspaceId;
+}
+
+async function apiFetch(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  workspaceOverride?: string | null
+): Promise<Response> {
+  const ws = workspaceOverride !== undefined ? workspaceOverride : activeApiWorkspaceId;
+  const headers = new Headers(init.headers || {});
+  if (ws && !headers.has('X-Noesis-Workspace')) {
+    headers.set('X-Noesis-Workspace', ws);
+  }
+  return fetch(input, { ...init, headers });
+}
 
 export class ApiOfflineError extends Error {
   constructor(message: string = 'NOESIS backend service is unreachable.') {
@@ -72,27 +104,34 @@ async function parseErrorDetail(res: Response, fallbackMsg: string): Promise<str
 
 export const api = {
   async getHealthStrict(): Promise<{ online: boolean; data: HealthData | null; error?: string }> {
-    try {
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(`${API_BASE}/health`, { signal: controller.signal });
-      window.clearTimeout(timeout);
-      if (res.ok) {
-        const data: HealthData = await res.json();
-        return { online: true, data };
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 12000);
+        const res = await apiFetch(`${API_BASE}/health`, { signal: controller.signal });
+        window.clearTimeout(timeout);
+        if (res.ok) {
+          const data: HealthData = await res.json();
+          return { online: true, data };
+        }
+        return {
+          online: false,
+          data: null,
+          error: `Backend responded with HTTP ${res.status}`,
+        };
+      } catch (err: any) {
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 250));
+          continue;
+        }
+        return {
+          online: false,
+          data: null,
+          error: err?.name === 'AbortError' ? 'Health check timed out' : 'Unable to reach backend API',
+        };
       }
-      return {
-        online: false,
-        data: null,
-        error: `Backend responded with HTTP ${res.status}`,
-      };
-    } catch (err: any) {
-      return {
-        online: false,
-        data: null,
-        error: err?.name === 'AbortError' ? 'Health check timed out' : 'Unable to reach backend API',
-      };
     }
+    return { online: false, data: null, error: 'Unable to reach backend API' };
   },
 
   async getHealth(): Promise<HealthData> {
@@ -117,7 +156,7 @@ export const api = {
 
   async getLLMStatus(): Promise<LLMStatus> {
     try {
-      const res = await fetch(`${API_BASE}/llm/status`);
+      const res = await apiFetch(`${API_BASE}/llm/status`);
       if (res.ok) return await res.json();
     } catch {
       // Backend offline or unreachable
@@ -134,7 +173,7 @@ export const api = {
   },
 
   async getGraph(): Promise<GraphPayload> {
-    const res = await fetch(`${API_BASE}/graph`);
+    const res = await apiFetch(`${API_BASE}/graph`);
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, 'Failed to fetch knowledge graph'));
     }
@@ -143,7 +182,7 @@ export const api = {
 
   async getDocuments(): Promise<Document[]> {
     try {
-      const res = await fetch(`${API_BASE}/documents`);
+      const res = await apiFetch(`${API_BASE}/documents`);
       if (res.ok) return await res.json();
     } catch {
       // Backend offline
@@ -152,7 +191,7 @@ export const api = {
   },
 
   async getDocument(id: string): Promise<Document> {
-    const res = await fetch(`${API_BASE}/documents/${encodeURIComponent(id)}`);
+    const res = await apiFetch(`${API_BASE}/documents/${encodeURIComponent(id)}`);
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, `Document ${id} not found`));
     }
@@ -162,7 +201,7 @@ export const api = {
   async uploadDocument(file: File): Promise<DocumentUploadResponse> {
     const formData = new FormData();
     formData.append('file', file);
-    const res = await fetch(`${API_BASE}/documents/upload`, {
+    const res = await apiFetch(`${API_BASE}/documents/upload`, {
       method: 'POST',
       body: formData,
     });
@@ -176,7 +215,7 @@ export const api = {
     const url = sync
       ? `${API_BASE}/documents/${encodeURIComponent(docId)}/ingest?sync=true`
       : `${API_BASE}/documents/${encodeURIComponent(docId)}/ingest`;
-    const res = await fetch(url, { method: 'POST' });
+    const res = await apiFetch(url, { method: 'POST' });
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, 'Document ingestion failed'));
     }
@@ -184,7 +223,7 @@ export const api = {
   },
 
   async getJobStatus(jobId: string): Promise<IngestionJob> {
-    const res = await fetch(`${API_BASE}/jobs/${encodeURIComponent(jobId)}`);
+    const res = await apiFetch(`${API_BASE}/jobs/${encodeURIComponent(jobId)}`);
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, `Fetch job ${jobId} failed`));
     }
@@ -192,7 +231,7 @@ export const api = {
   },
 
   async getDocumentStatus(docId: string): Promise<DocumentStatusResponse> {
-    const res = await fetch(`${API_BASE}/documents/${encodeURIComponent(docId)}/status`);
+    const res = await apiFetch(`${API_BASE}/documents/${encodeURIComponent(docId)}/status`);
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, `Fetch document status ${docId} failed`));
     }
@@ -204,7 +243,7 @@ export const api = {
       const url = type
         ? `${API_BASE}/entities?type=${encodeURIComponent(type)}`
         : `${API_BASE}/entities`;
-      const res = await fetch(url);
+      const res = await apiFetch(url);
       if (res.ok) return await res.json();
     } catch {
       // Backend offline
@@ -213,7 +252,7 @@ export const api = {
   },
 
   async getEntity(id: string): Promise<Entity> {
-    const res = await fetch(`${API_BASE}/entities/${encodeURIComponent(id)}`);
+    const res = await apiFetch(`${API_BASE}/entities/${encodeURIComponent(id)}`);
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, `Entity ${id} not found`));
     }
@@ -222,7 +261,7 @@ export const api = {
 
   async getClaims(): Promise<Claim[]> {
     try {
-      const res = await fetch(`${API_BASE}/claims`);
+      const res = await apiFetch(`${API_BASE}/claims`);
       if (res.ok) return await res.json();
     } catch {
       // Backend offline
@@ -231,7 +270,7 @@ export const api = {
   },
 
   async getClaim(id: string): Promise<Claim> {
-    const res = await fetch(`${API_BASE}/claims/${encodeURIComponent(id)}`);
+    const res = await apiFetch(`${API_BASE}/claims/${encodeURIComponent(id)}`);
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, `Claim ${id} not found`));
     }
@@ -240,7 +279,7 @@ export const api = {
 
   async getAllEvidence(): Promise<Evidence[]> {
     try {
-      const res = await fetch(`${API_BASE}/evidence`);
+      const res = await apiFetch(`${API_BASE}/evidence`);
       if (res.ok) return await res.json();
     } catch {
       // Backend offline
@@ -250,7 +289,7 @@ export const api = {
 
   async getClaimEvidence(claimId: string): Promise<Evidence[]> {
     try {
-      const res = await fetch(`${API_BASE}/claims/${encodeURIComponent(claimId)}/evidence`);
+      const res = await apiFetch(`${API_BASE}/claims/${encodeURIComponent(claimId)}/evidence`);
       if (res.ok) return await res.json();
     } catch {
       // Backend offline
@@ -264,7 +303,7 @@ export const api = {
   ): Promise<ReasoningResult> {
     let res: Response;
     try {
-      res = await fetch(`${API_BASE}/query/structured`, {
+      res = await apiFetch(`${API_BASE}/query/structured`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(plan),
@@ -294,7 +333,7 @@ export const api = {
   ): Promise<GroundedAnswer> {
     let res: Response;
     try {
-      res = await fetch(`${API_BASE}/query/natural`, {
+      res = await apiFetch(`${API_BASE}/query/natural`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -320,7 +359,7 @@ export const api = {
   },
 
   async runCounterfactual(plan: StructuredQueryPlan, targetEntityId: string): Promise<AblationReport> {
-    const res = await fetch(`${API_BASE}/counterfactual`, {
+    const res = await apiFetch(`${API_BASE}/counterfactual`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query_plan: plan, target_entity_id: targetEntityId }),
@@ -333,7 +372,7 @@ export const api = {
 
   async getContradictions(): Promise<{ total_contradictions: number; contradictions: ContradictionPair[] }> {
     try {
-      const res = await fetch(`${API_BASE}/contradictions`);
+      const res = await apiFetch(`${API_BASE}/contradictions`);
       if (res.ok) return await res.json();
     } catch {
       // Backend offline
@@ -348,7 +387,7 @@ export const api = {
     graph_revision: string;
     stats: Record<string, number>;
   }> {
-    const res = await fetch(`${API_BASE}/workspace/load-demo`, { method: 'POST' });
+    const res = await apiFetch(`${API_BASE}/workspace/load-demo`, { method: 'POST' });
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, 'Failed to load synthetic demonstration corpus'));
     }
@@ -362,7 +401,7 @@ export const api = {
     graph_revision: string;
     stats: Record<string, number>;
   }> {
-    const res = await fetch(`${API_BASE}/workspace/clear`, { method: 'POST' });
+    const res = await apiFetch(`${API_BASE}/workspace/clear`, { method: 'POST' });
     if (!res.ok) {
       throw new Error(await parseErrorDetail(res, 'Failed to clear workspace repository'));
     }
@@ -370,25 +409,25 @@ export const api = {
   },
 
   async getBenchmarkOverview(): Promise<BenchmarkOverview> {
-    const res = await fetch(`${API_BASE}/evaluation/benchmark`);
+    const res = await apiFetch(`${API_BASE}/evaluation/benchmark`);
     if (!res.ok) throw new Error(`Fetch benchmark overview failed: ${res.statusText}`);
     return res.json();
   },
 
   async getExperiments(): Promise<{ experiments: ExperimentSummaryItem[] }> {
-    const res = await fetch(`${API_BASE}/evaluation/experiments`);
+    const res = await apiFetch(`${API_BASE}/evaluation/experiments`);
     if (!res.ok) throw new Error(`Fetch experiments failed: ${res.statusText}`);
     return res.json();
   },
 
   async getExperimentDetails(experimentId: string): Promise<ExperimentDetails> {
-    const res = await fetch(`${API_BASE}/evaluation/experiments/${encodeURIComponent(experimentId)}`);
+    const res = await apiFetch(`${API_BASE}/evaluation/experiments/${encodeURIComponent(experimentId)}`);
     if (!res.ok) throw new Error(`Fetch experiment ${experimentId} failed: ${res.statusText}`);
     return res.json();
   },
 
   async getEvaluationSummary(): Promise<EvaluationSummaryData> {
-    const res = await fetch(`${API_BASE}/evaluation/summary`);
+    const res = await apiFetch(`${API_BASE}/evaluation/summary`);
     if (!res.ok) throw new Error(`Fetch evaluation summary failed: ${res.statusText}`);
     return res.json();
   },
@@ -409,7 +448,7 @@ export const api = {
     const qs = sp.toString();
     let res: Response;
     try {
-      res = await fetch(`${API_BASE}/discoveries${qs ? `?${qs}` : ''}`);
+      res = await apiFetch(`${API_BASE}/discoveries${qs ? `?${qs}` : ''}`);
     } catch {
       throw new ApiOfflineError('Unable to reach NOESIS backend API to compute discoveries.');
     }
@@ -429,7 +468,7 @@ export const api = {
     const qs = sp.toString();
     let res: Response;
     try {
-      res = await fetch(`${API_BASE}/discoveries/refresh${qs ? `?${qs}` : ''}`, {
+      res = await apiFetch(`${API_BASE}/discoveries/refresh${qs ? `?${qs}` : ''}`, {
         method: 'POST',
       });
     } catch {
@@ -447,7 +486,7 @@ export const api = {
     evidence: Evidence[];
     graph_revision: string;
   }> {
-    const res = await fetch(`${API_BASE}/discoveries/${encodeURIComponent(discoveryId)}`);
+    const res = await apiFetch(`${API_BASE}/discoveries/${encodeURIComponent(discoveryId)}`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Discovery detail unavailable'));
     }
@@ -461,7 +500,7 @@ export const api = {
     documents: Array<{ id: string; title: string; source_type: string; publication_date?: string }>;
     graph_revision: string;
   }> {
-    const res = await fetch(`${API_BASE}/discoveries/${encodeURIComponent(discoveryId)}/evidence`);
+    const res = await apiFetch(`${API_BASE}/discoveries/${encodeURIComponent(discoveryId)}/evidence`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Discovery evidence unavailable'));
     }
@@ -474,7 +513,7 @@ export const api = {
     graph_revision: string;
     is_demo_data: boolean;
   }> {
-    const res = await fetch(`${API_BASE}/discoveries/communities`);
+    const res = await apiFetch(`${API_BASE}/discoveries/communities`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Communities unavailable'));
     }
@@ -482,7 +521,7 @@ export const api = {
   },
 
   async getAtlasEntityProfile(entityId: string): Promise<EntityProfileResponse> {
-    const res = await fetch(`${API_BASE}/atlas/entities/${encodeURIComponent(entityId)}/profile`);
+    const res = await apiFetch(`${API_BASE}/atlas/entities/${encodeURIComponent(entityId)}/profile`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Entity profile unavailable'));
     }
@@ -506,7 +545,7 @@ export const api = {
       sp.set('excluded_document_ids', params.excluded_document_ids.join(','));
     }
     if (params.temporal_constraint) sp.set('temporal_constraint', params.temporal_constraint);
-    const res = await fetch(`${API_BASE}/atlas/paths?${sp.toString()}`);
+    const res = await apiFetch(`${API_BASE}/atlas/paths?${sp.toString()}`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Path discovery failed'));
     }
@@ -515,7 +554,7 @@ export const api = {
 
   async compareAtlasEntities(entityAId: string, entityBId: string): Promise<EntityComparisonResponse> {
     const sp = new URLSearchParams({ entity_a_id: entityAId, entity_b_id: entityBId });
-    const res = await fetch(`${API_BASE}/atlas/compare?${sp.toString()}`);
+    const res = await apiFetch(`${API_BASE}/atlas/compare?${sp.toString()}`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Entity comparison failed'));
     }
@@ -523,7 +562,7 @@ export const api = {
   },
 
   async getAtlasCoverage(): Promise<EvidenceCoverageResponse> {
-    const res = await fetch(`${API_BASE}/atlas/coverage`);
+    const res = await apiFetch(`${API_BASE}/atlas/coverage`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Coverage overlay unavailable'));
     }
@@ -546,7 +585,7 @@ export const api = {
     if (params?.document_id) sp.set('document_id', params.document_id);
     if (params?.entity_id) sp.set('entity_id', params.entity_id);
     const qs = sp.toString();
-    const res = await fetch(`${API_BASE}/atlas/timeline${qs ? `?${qs}` : ''}`);
+    const res = await apiFetch(`${API_BASE}/atlas/timeline${qs ? `?${qs}` : ''}`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Timeline unavailable'));
     }
@@ -565,7 +604,7 @@ export const api = {
     if (params?.eligible_only !== undefined) sp.set('eligible_only', String(params.eligible_only));
     if (params?.max_entities !== undefined) sp.set('max_entities', String(params.max_entities));
     const qs = sp.toString();
-    const res = await fetch(`${API_BASE}/atlas/matrix${qs ? `?${qs}` : ''}`);
+    const res = await apiFetch(`${API_BASE}/atlas/matrix${qs ? `?${qs}` : ''}`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Relationship matrix unavailable'));
     }
@@ -573,7 +612,7 @@ export const api = {
   },
 
   async getAtlasEvolution(): Promise<EvolutionResponse> {
-    const res = await fetch(`${API_BASE}/atlas/evolution`);
+    const res = await apiFetch(`${API_BASE}/atlas/evolution`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Evolution history unavailable'));
     }
@@ -581,7 +620,7 @@ export const api = {
   },
 
   async getAutomatedProductValidation(): Promise<AutomatedValidationReport> {
-    const res = await fetch(`${API_BASE}/validation/automated`);
+    const res = await apiFetch(`${API_BASE}/validation/automated`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Automated validation report unavailable'));
     }
@@ -600,7 +639,7 @@ export const api = {
     temporal_override?: string | null;
     include_ablation_matrix?: boolean;
   }): Promise<StressExperimentResponse> {
-    const res = await fetch(`${API_BASE}/stress-lab/evaluate`, {
+    const res = await apiFetch(`${API_BASE}/stress-lab/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -616,7 +655,7 @@ export const api = {
     is_synthetic_corpus: boolean;
     graph_revision: string;
   }> {
-    const res = await fetch(`${API_BASE}/stress-lab/presets`);
+    const res = await apiFetch(`${API_BASE}/stress-lab/presets`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Stress Lab presets unavailable'));
     }
@@ -624,7 +663,7 @@ export const api = {
   },
 
   async getConflictIntelligence(): Promise<ConflictIntelligenceResponse> {
-    const res = await fetch(`${API_BASE}/conflicts/intelligence`);
+    const res = await apiFetch(`${API_BASE}/conflicts/intelligence`);
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Conflict intelligence unavailable'));
     }
@@ -639,7 +678,7 @@ export const api = {
     excluded_source_groups?: string[];
     temporal_constraint?: string | null;
   }): Promise<ConflictCounterfactualResponse> {
-    const res = await fetch(`${API_BASE}/conflicts/counterfactual`, {
+    const res = await apiFetch(`${API_BASE}/conflicts/counterfactual`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -661,7 +700,7 @@ export const api = {
     temporal_constraint?: string | null;
     excluded_document_ids?: string[];
   }): Promise<HypothesisEvaluationResult> {
-    const res = await fetch(`${API_BASE}/hypotheses/evaluate`, {
+    const res = await apiFetch(`${API_BASE}/hypotheses/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -673,13 +712,441 @@ export const api = {
   },
 
   async validateCanvasImport(rawJsonText: string): Promise<CanvasImportValidationResponse> {
-    const res = await fetch(`${API_BASE}/canvas/validate-import`, {
+    const res = await apiFetch(`${API_BASE}/canvas/validate-import`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: rawJsonText,
     });
     if (!res.ok) {
       throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Canvas import validation failed'));
+    }
+    return res.json();
+  },
+
+  // -------------------------------------------------------------------------
+  // P-07: Durable Workspaces, Analyst Persistence, Snapshots & Portability
+  // -------------------------------------------------------------------------
+
+  async listWorkspaces(includeArchived: boolean = true): Promise<{
+    active_workspace_id: string;
+    workspaces: WorkspaceMetadata[];
+  }> {
+    const res = await apiFetch(`${API_BASE}/workspaces?include_archived=${includeArchived}`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to list workspaces'));
+    }
+    return res.json();
+  },
+
+  async createWorkspace(payload: {
+    name: string;
+    description?: string;
+    workspace_type?: WorkspaceType;
+    activate?: boolean;
+  }): Promise<WorkspaceMetadata> {
+    const { activate = true, ...body } = payload;
+    const res = await apiFetch(`${API_BASE}/workspaces?activate=${activate}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to create workspace'));
+    }
+    return res.json();
+  },
+
+  async activateWorkspace(workspaceId: string): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(`${API_BASE}/workspaces/active`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workspace_id: workspaceId }),
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to activate workspace'));
+    }
+    return res.json();
+  },
+
+  async updateWorkspace(
+    workspaceId: string,
+    payload: { name?: string; description?: string; workspace_type?: WorkspaceType }
+  ): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to update workspace'));
+    }
+    return res.json();
+  },
+
+  async duplicateWorkspace(
+    workspaceId: string,
+    payload: { name: string; description?: string; include_analyst_state?: boolean }
+  ): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/duplicate`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to duplicate workspace'));
+    }
+    return res.json();
+  },
+
+  async archiveWorkspace(workspaceId: string): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/archive`,
+      { method: 'POST' }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to archive workspace'));
+    }
+    return res.json();
+  },
+
+  async restoreWorkspace(workspaceId: string): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/restore`,
+      { method: 'POST' }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to restore workspace'));
+    }
+    return res.json();
+  },
+
+  async deleteWorkspace(workspaceId: string): Promise<{ deleted: boolean; workspace_id: string }> {
+    const res = await apiFetch(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to delete workspace'));
+    }
+    return res.json();
+  },
+
+  async loadDemoExplicit(): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(`${API_BASE}/workspaces/demo/load`, { method: 'POST' });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to load demo workspace'));
+    }
+    return res.json();
+  },
+
+  async resetDemoExplicit(): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(`${API_BASE}/workspaces/demo/reset`, { method: 'POST' });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to reset demo workspace'));
+    }
+    return res.json();
+  },
+
+  async duplicateDemoExplicit(name: string = 'Demo Sandbox Copy'): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(`${API_BASE}/workspaces/demo/duplicate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to duplicate demo workspace'));
+    }
+    return res.json();
+  },
+
+  async listThreads(workspaceId: string): Promise<PersistentThreadPayload[]> {
+    const res = await apiFetch(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/threads`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to load threads'));
+    }
+    return res.json();
+  },
+
+  async upsertThread(
+    workspaceId: string,
+    payload: PersistentThreadPayload
+  ): Promise<PersistentThreadPayload> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/threads/${encodeURIComponent(
+        payload.thread_id
+      )}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to save thread'));
+    }
+    return res.json();
+  },
+
+  async deleteThread(workspaceId: string, threadId: string): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/threads/${encodeURIComponent(
+        threadId
+      )}`,
+      { method: 'DELETE' }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to delete thread'));
+    }
+  },
+
+  async listRecords(workspaceId: string, recordType?: string): Promise<AnalystRecordEnvelope[]> {
+    const qs = recordType ? `?record_type=${encodeURIComponent(recordType)}` : '';
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/records${qs}`
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to load workspace records'));
+    }
+    return res.json();
+  },
+
+  async upsertRecord(
+    workspaceId: string,
+    recordType: string,
+    payload: {
+      record_id: string;
+      title?: string;
+      payload: Record<string, any>;
+      graph_revision?: string;
+      expected_version?: number | null;
+    }
+  ): Promise<AnalystRecordEnvelope> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/records/${encodeURIComponent(
+        recordType
+      )}/${encodeURIComponent(payload.record_id)}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          record_id: payload.record_id,
+          record_type: recordType,
+          title: payload.title || '',
+          payload: payload.payload,
+          graph_revision: payload.graph_revision || '',
+          expected_version: payload.expected_version ?? null,
+        }),
+      }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to save workspace record'));
+    }
+    return res.json();
+  },
+
+  async bulkUpsertRecords(
+    workspaceId: string,
+    recordType: string,
+    items: Array<{
+      record_id: string;
+      title?: string;
+      payload: Record<string, any>;
+      graph_revision?: string;
+    }>
+  ): Promise<AnalystRecordEnvelope[]> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/records/${encodeURIComponent(
+        recordType
+      )}/bulk`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          items.map((item) => ({
+            record_id: item.record_id,
+            record_type: recordType,
+            title: item.title || '',
+            payload: item.payload,
+            graph_revision: item.graph_revision || '',
+          }))
+        ),
+      }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to bulk save records'));
+    }
+    return res.json();
+  },
+
+  async deleteRecord(workspaceId: string, recordType: string, recordId: string): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/records/${encodeURIComponent(
+        recordType
+      )}/${encodeURIComponent(recordId)}`,
+      { method: 'DELETE' }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to delete record'));
+    }
+  },
+
+  async migrateBrowserData(
+    workspaceId: string,
+    payload: Record<string, any>
+  ): Promise<BrowserMigrationResponse> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/migrate-browser`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Browser migration failed'));
+    }
+    return res.json();
+  },
+
+  async listDocumentVersions(workspaceId: string): Promise<{
+    workspace_id: string;
+    versions: DocumentVersionRecord[];
+  }> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/documents/versions`
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to fetch document versions'));
+    }
+    return res.json();
+  },
+
+  async listSnapshots(workspaceId: string): Promise<SnapshotMetadata[]> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/snapshots`
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to fetch snapshots'));
+    }
+    return res.json();
+  },
+
+  async createSnapshot(workspaceId: string, description: string = ''): Promise<SnapshotMetadata> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/snapshots`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description }),
+      }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to create snapshot'));
+    }
+    return res.json();
+  },
+
+  async restoreSnapshot(
+    workspaceId: string,
+    snapshotId: string,
+    opts?: { target_workspace_name?: string; overwrite_existing_workspace?: boolean }
+  ): Promise<WorkspaceMetadata> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/snapshots/${encodeURIComponent(
+        snapshotId
+      )}/restore`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(opts || {}),
+      }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to restore snapshot'));
+    }
+    return res.json();
+  },
+
+  async deleteSnapshot(workspaceId: string, snapshotId: string): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/snapshots/${encodeURIComponent(
+        snapshotId
+      )}`,
+      { method: 'DELETE' }
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to delete snapshot'));
+    }
+  },
+
+  getWorkspaceExportUrl(workspaceId: string, collectionId?: string): string {
+    const qs = collectionId ? `?collection_id=${encodeURIComponent(collectionId)}` : '';
+    return `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/export${qs}`;
+  },
+
+  async importWorkspacePackage(file: File, name?: string): Promise<WorkspaceMetadata> {
+    const form = new FormData();
+    form.append('file', file);
+    if (name && name.trim()) form.append('name', name.trim());
+    const res = await apiFetch(`${API_BASE}/workspaces/import`, {
+      method: 'POST',
+      body: form,
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to import .noesis package'));
+    }
+    return res.json();
+  },
+
+  async getWorkspaceActivity(workspaceId: string, limit: number = 60): Promise<{
+    workspace_id: string;
+    events: WorkspaceActivityEvent[];
+  }> {
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/activity?limit=${limit}`
+    );
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to load workspace activity'));
+    }
+    return res.json();
+  },
+
+  async getStorageStatus(): Promise<StorageStatusResponse> {
+    const res = await apiFetch(`${API_BASE}/storage/status`);
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to fetch storage status'));
+    }
+    return res.json();
+  },
+
+  async createStorageBackup(download: boolean = false): Promise<any> {
+    const res = await apiFetch(`${API_BASE}/storage/backup?download=${download}`, { method: 'POST' });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to create database backup'));
+    }
+    if (download) return res.blob();
+    return res.json();
+  },
+
+  async restoreStorageBackup(
+    file: File,
+    restoreMode: 'isolated' | 'replace_all' = 'isolated'
+  ): Promise<{
+    restore_mode: string;
+    restored_workspaces: string[];
+    active_workspace_id: string;
+    schema_version: number;
+  }> {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await apiFetch(`${API_BASE}/storage/restore?restore_mode=${restoreMode}`, {
+      method: 'POST',
+      body: form,
+    });
+    if (!res.ok) {
+      throw new ApiHttpError(res.status, await parseErrorDetail(res, 'Failed to restore backup archive'));
     }
     return res.json();
   },

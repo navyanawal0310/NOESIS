@@ -11,6 +11,9 @@ import {
 import { api } from '../services/api';
 import {
   createLocalStorageAdapter,
+  durableDeleteRecord,
+  durableListRecords,
+  durableUpsertRecord,
   STORAGE_KEYS,
 } from '../storage/workspaceStorage';
 
@@ -32,6 +35,40 @@ export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string)
   );
   const [storageError, setStorageError] = useState<string | null>(null);
   const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    Promise.all([
+      durableListRecords(workspaceId, 'hypothesis'),
+      durableListRecords(workspaceId, 'evidence_assignment'),
+    ])
+      .then(([hypRows, evRows]) => {
+        if (!active) return;
+        const remoteHyps = hypRows.map((r) => ({
+          ...(r.payload as HypothesisRecord),
+          workspace_id: workspaceId,
+        }));
+        setAllHypotheses((prev) => {
+          const otherWs = prev.filter((h) => h.workspace_id !== workspaceId);
+          return [...remoteHyps, ...otherWs];
+        });
+        const remoteEvs = evRows.map((r) => ({
+          ...(r.payload as EvidenceBoardAssignment),
+          workspace_id: workspaceId,
+        }));
+        setEvidenceAssignments((prev: any[]) => {
+          const otherWs = prev.filter((e) => e.workspace_id && e.workspace_id !== workspaceId);
+          return [...remoteEvs, ...otherWs];
+        });
+      })
+      .catch(() => {
+        // Keep local fallback when backend offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
 
   useEffect(() => {
     const res = hypothesesStorage.save(allHypotheses.slice(0, 80));
@@ -86,6 +123,7 @@ export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string)
         graph_revision: currentRevision,
       };
       setAllHypotheses((prev) => [rec, ...prev]);
+      void durableUpsertRecord(workspaceId, 'hypothesis', rec.hypothesis_id, rec.title, rec, currentRevision);
       return rec;
     },
     [workspaceId, currentRevision]
@@ -95,19 +133,31 @@ export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string)
     (hypothesisId: string, patch: Partial<HypothesisRecord>) => {
       const now = new Date().toISOString();
       setAllHypotheses((prev) =>
-        prev.map((h) =>
-          h.hypothesis_id === hypothesisId
-            ? { ...h, ...patch, updated_at: now }
-            : h
-        )
+        prev.map((h) => {
+          if (h.hypothesis_id !== hypothesisId) return h;
+          const updated = { ...h, ...patch, updated_at: now };
+          void durableUpsertRecord(
+            workspaceId,
+            'hypothesis',
+            hypothesisId,
+            updated.title,
+            updated,
+            currentRevision
+          );
+          return updated;
+        })
       );
     },
-    []
+    [workspaceId, currentRevision]
   );
 
-  const deleteHypothesis = useCallback((hypothesisId: string) => {
-    setAllHypotheses((prev) => prev.filter((h) => h.hypothesis_id !== hypothesisId));
-  }, []);
+  const deleteHypothesis = useCallback(
+    (hypothesisId: string) => {
+      setAllHypotheses((prev) => prev.filter((h) => h.hypothesis_id !== hypothesisId));
+      void durableDeleteRecord(workspaceId, 'hypothesis', hypothesisId);
+    },
+    [workspaceId]
+  );
 
   const evaluateHypothesis = useCallback(
     async (
@@ -128,28 +178,36 @@ export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string)
           temporal_constraint: opts?.temporalConstraint || null,
         });
         setAllHypotheses((prev) =>
-          prev.map((h) =>
-            h.hypothesis_id === hypothesis.hypothesis_id
-              ? {
-                  ...h,
-                  machine_status: res.machine_status,
-                  evaluation_result: res,
-                  supporting_evidence_ids: res.supporting_evidence.map((e) => e.evidence_id),
-                  opposing_evidence_ids: res.opposing_evidence.map((e) => e.evidence_id),
-                  related_discoveries: res.related_discoveries.map((d) => String(d.discovery_id)),
-                  structured_query_plan: res.structured_query_plan_used || h.structured_query_plan,
-                  graph_revision: res.graph_revision || currentRevision,
-                  updated_at: new Date().toISOString(),
-                }
-              : h
-          )
+          prev.map((h) => {
+            if (h.hypothesis_id !== hypothesis.hypothesis_id) return h;
+            const updated: HypothesisRecord = {
+              ...h,
+              machine_status: res.machine_status,
+              evaluation_result: res,
+              supporting_evidence_ids: res.supporting_evidence.map((e) => e.evidence_id),
+              opposing_evidence_ids: res.opposing_evidence.map((e) => e.evidence_id),
+              related_discoveries: res.related_discoveries.map((d) => String(d.discovery_id)),
+              structured_query_plan: res.structured_query_plan_used || h.structured_query_plan,
+              graph_revision: res.graph_revision || currentRevision,
+              updated_at: new Date().toISOString(),
+            };
+            void durableUpsertRecord(
+              workspaceId,
+              'hypothesis',
+              updated.hypothesis_id,
+              updated.title,
+              updated,
+              updated.graph_revision
+            );
+            return updated;
+          })
         );
         return res;
       } finally {
         setEvaluatingId(null);
       }
     },
-    [currentRevision]
+    [currentRevision, workspaceId]
   );
 
   const setEvidenceCategory = useCallback(
@@ -183,6 +241,15 @@ export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string)
               : '',
           updated_at: now,
         };
+        const recordId = `${params.scope_key}::${params.evidence_id}`;
+        void durableUpsertRecord(
+          workspaceId,
+          'evidence_assignment',
+          recordId,
+          `Evidence ${params.evidence_id} -> ${params.user_category}`,
+          { ...updated, workspace_id: workspaceId },
+          currentRevision
+        );
         if (idx >= 0) {
           const copy = [...prev];
           copy[idx] = updated;
@@ -191,7 +258,7 @@ export function useHypotheses(workspaceId: WorkspaceId, currentRevision: string)
         return [updated, ...prev];
       });
     },
-    []
+    [workspaceId, currentRevision]
   );
 
   return {

@@ -14,6 +14,10 @@ import {
 import { api } from '../services/api';
 import {
   createLocalStorageAdapter,
+  durableDeleteRecord,
+  durableListRecords,
+  durableUpsertRecord,
+  markUnsaved,
   STORAGE_KEYS,
   STORAGE_SCHEMA_VERSION,
 } from '../storage/workspaceStorage';
@@ -237,21 +241,58 @@ export function useCanvasBoards(workspaceId: WorkspaceId, currentRevision: strin
   const [allBoards, setAllBoards] = useState<CanvasBoard[]>(() => boardsStorage.load([]));
   const [storageError, setStorageError] = useState<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  const dirtyBoardRef = useRef<Map<string, CanvasBoard>>(new Map());
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    durableListRecords(workspaceId, 'canvas_board')
+      .then((rows) => {
+        if (!active) return;
+        const remote = rows.map((r) => ({ ...(r.payload as CanvasBoard), workspace_id: workspaceId }));
+        setAllBoards((prev) => {
+          const otherWs = prev.filter((b) => b.workspace_id !== workspaceId);
+          return [...remote, ...otherWs];
+        });
+      })
+      .catch(() => {
+        // Keep local draft fallback if backend offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
+
+  const flushDirtyBoard = useCallback(
+    (board: CanvasBoard) => {
+      markUnsaved();
+      dirtyBoardRef.current.set(board.board_id, board);
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = window.setTimeout(() => {
+        const entries = Array.from(dirtyBoardRef.current.values());
+        dirtyBoardRef.current.clear();
+        entries.forEach((b) => {
+          void durableUpsertRecord(
+            b.workspace_id,
+            'canvas_board',
+            b.board_id,
+            b.title,
+            b,
+            b.graph_revision || currentRevision
+          );
+        });
+      }, 280);
+    },
+    [currentRevision]
+  );
 
   const persistBoards = useCallback((boardsToSave: CanvasBoard[]) => {
     const res = boardsStorage.save(boardsToSave.slice(0, 40));
     setStorageError(res.ok ? null : res.error || 'Failed to persist investigation boards.');
   }, []);
 
-  // Debounced autosave to browser storage preserving schema integrity
   useEffect(() => {
-    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(() => {
-      persistBoards(allBoards);
-    }, 250);
-    return () => {
-      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    };
+    persistBoards(allBoards);
   }, [allBoards, persistBoards]);
 
   const boards = useMemo(
@@ -329,24 +370,34 @@ export function useCanvasBoards(workspaceId: WorkspaceId, currentRevision: strin
         persistBoards(next);
         return next;
       });
+      void durableUpsertRecord(workspaceId, 'canvas_board', board.board_id, board.title, board, currentRevision);
       return board;
     },
     [workspaceId, currentRevision, persistBoards]
   );
 
-  const updateBoard = useCallback((boardId: string, updater: (prev: CanvasBoard) => CanvasBoard) => {
-    setAllBoards((prev) =>
-      prev.map((b) =>
-        b.board_id === boardId
-          ? { ...updater(b), updated_at: new Date().toISOString() }
-          : b
-      )
-    );
-  }, []);
+  const updateBoard = useCallback(
+    (boardId: string, updater: (prev: CanvasBoard) => CanvasBoard) => {
+      setAllBoards((prev) =>
+        prev.map((b) => {
+          if (b.board_id !== boardId) return b;
+          const nextBoard = { ...updater(b), updated_at: new Date().toISOString() };
+          flushDirtyBoard(nextBoard);
+          return nextBoard;
+        })
+      );
+    },
+    [flushDirtyBoard]
+  );
 
-  const deleteBoard = useCallback((boardId: string) => {
-    setAllBoards((prev) => prev.filter((b) => b.board_id !== boardId));
-  }, []);
+  const deleteBoard = useCallback(
+    (boardId: string) => {
+      dirtyBoardRef.current.delete(boardId);
+      setAllBoards((prev) => prev.filter((b) => b.board_id !== boardId));
+      void durableDeleteRecord(workspaceId, 'canvas_board', boardId);
+    },
+    [workspaceId]
+  );
 
   const addItemToBoard = useCallback(
     (
@@ -403,16 +454,18 @@ export function useCanvasBoards(workspaceId: WorkspaceId, currentRevision: strin
           };
 
           result = { added: true, node: newNode, duplicate: false };
-          return {
+          const updatedBoard = {
             ...b,
             nodes: [...b.nodes, newNode],
             updated_at: new Date().toISOString(),
           };
+          flushDirtyBoard(updatedBoard);
+          return updatedBoard;
         })
       );
       return result;
     },
-    []
+    [flushDirtyBoard]
   );
 
   const importBoardFromJson = useCallback(
@@ -479,6 +532,14 @@ export function useCanvasBoards(workspaceId: WorkspaceId, currentRevision: strin
           persistBoards(next);
           return next;
         });
+        void durableUpsertRecord(
+          workspaceId,
+          'canvas_board',
+          imported.board_id,
+          imported.title,
+          imported,
+          currentRevision
+        );
         validation.board = imported;
       }
       return validation;

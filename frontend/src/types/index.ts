@@ -129,6 +129,10 @@ export interface HealthData {
   total_contradictions?: number;
   graph_revision?: string;
   is_seeded_demo?: boolean;
+  workspace_id?: string;
+  workspace_name?: string;
+  is_demo?: boolean;
+  schema_version?: number;
 }
 
 export interface GraphPayload {
@@ -511,7 +515,7 @@ export type NavigationTab =
   | 'bench'
   | 'validation';
 
-export type WorkspaceId = 'demo-synthetic' | 'research-workspace';
+export type WorkspaceId = string;
 
 export interface InvestigationHistoryEntry {
   id: string;
@@ -1752,4 +1756,142 @@ export interface InvestigationJournalEntry {
   detail?: string;
   timestamp: string;
   referenced_ids?: string[];
+}
+
+// ---------------------------------------------------------------------------
+// P-07: Durable Workspaces, Persistence, Snapshots, Backups & Portability
+// ---------------------------------------------------------------------------
+
+export type WorkspaceType =
+  | 'personal_investigation'
+  | 'technology_analysis'
+  | 'corporate_intelligence'
+  | 'scientific_research'
+  | 'document_analysis'
+  | 'synthetic_demonstration';
+
+export interface WorkspaceMetadata {
+  workspace_id: string;
+  name: string;
+  description: string;
+  workspace_type: WorkspaceType;
+  created_at: string;
+  updated_at: string;
+  last_opened_at: string;
+  graph_revision: string;
+  storage_schema_version: number;
+  archived_at?: string | null;
+  is_demo: boolean;
+  settings: Record<string, any>;
+  document_count: number;
+  entity_count: number;
+  claim_count: number;
+  evidence_count: number;
+  contradiction_count: number;
+  analyst_record_count: number;
+  thread_count: number;
+}
+
+export interface PersistentThreadPayload {
+  thread_id: string;
+  title: string;
+  parent_thread_id?: string | null;
+  parent_message_id?: string | null;
+  branched_from_entity_name?: string | null;
+  graph_revision_at_last_run: string;
+  context: Record<string, any>;
+  messages: any[];
+  created_at: string;
+  updated_at: string;
+  version: number;
+  expected_version?: number | null;
+}
+
+export interface AnalystRecordEnvelope {
+  record_id: string;
+  workspace_id: string;
+  record_type: string;
+  title: string;
+  payload: Record<string, any>;
+  graph_revision: string;
+  schema_version: number;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface BrowserMigrationItemSummary {
+  record_id: string;
+  record_type: string;
+  title: string;
+  status: 'new' | 'duplicate' | 'unresolved_refs' | 'incompatible' | string;
+  warnings: string[];
+}
+
+export interface BrowserMigrationResponse {
+  dry_run: boolean;
+  workspace_id: string;
+  migrated_count: number;
+  duplicate_count: number;
+  incompatible_count: number;
+  unresolved_reference_count: number;
+  items: BrowserMigrationItemSummary[];
+  errors: string[];
+}
+
+export interface SnapshotMetadata {
+  snapshot_id: string;
+  workspace_id: string;
+  description: string;
+  graph_revision: string;
+  schema_version: number;
+  counts: Record<string, number>;
+  created_at: string;
+}
+
+export interface StorageStatusResponse {
+  storage_mode: string;
+  db_path: string;
+  is_healthy: boolean;
+  schema_version: number;
+  workspace_count: number;
+  total_documents: number;
+  total_analyst_records: number;
+  total_threads: number;
+  db_size_bytes: number;
+  wal_size_bytes: number;
+  last_backup_at?: string | null;
+  last_backup_checksum?: string | null;
+  error?: string | null;
+}
+
+export interface DocumentVersionRecord {
+  version_id: string;
+  document_id: string;
+  version_number: number;
+  filename: string;
+  content_hash: string;
+  ingestion_timestamp: string;
+  processing_status: string;
+  claim_count: number;
+  evidence_count: number;
+  metadata: Record<string, any>;
+}
+
+export interface WorkspaceActivityEvent {
+  log_id: string;
+  event_type: string;
+  actor_kind: string;
+  summary: string;
+  details: Record<string, any>;
+  timestamp: string;
+}
+
+export type SaveStatusMode = 'saved' | 'saving' | 'unsaved' | 'failed' | 'retry_required';
+
+export interface SaveStatusState {
+  status: SaveStatusMode;
+  lastSavedAt: string | null;
+  pendingWrites: number;
+  errorMessage: string | null;
 }

@@ -7,6 +7,11 @@ import {
   EntityType,
   WorkspaceId,
 } from '../types';
+import {
+  durableDeleteRecord,
+  durableListRecords,
+  durableUpsertRecord,
+} from '../storage/workspaceStorage';
 
 const ATLAS_BOOKMARKS_STORAGE_KEY = 'noesis_atlas_bookmarks_v1';
 
@@ -47,6 +52,26 @@ export function useAtlasBookmarks(workspaceId: WorkspaceId, currentRevision: str
     }
     return [];
   });
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    durableListRecords(workspaceId, 'atlas_bookmark')
+      .then((rows) => {
+        if (!active) return;
+        const remote = rows.map((r) => ({ ...(r.payload as AtlasBookmark), workspaceId }));
+        setAllBookmarks((prev) => {
+          const otherWs = prev.filter((b) => b.workspaceId !== workspaceId);
+          return [...remote, ...otherWs];
+        });
+      })
+      .catch(() => {
+        // Keep local draft when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
 
   useEffect(() => {
     try {
@@ -101,20 +126,42 @@ export function useAtlasBookmarks(workspaceId: WorkspaceId, currentRevision: str
         cameraPan: params.cameraPan,
       };
       setAllBookmarks((prev) => [bm, ...prev]);
+      void durableUpsertRecord(workspaceId, 'atlas_bookmark', bm.id, bm.name, bm, currentRevision);
       return bm;
     },
     [workspaceId, currentRevision]
   );
 
-  const renameBookmark = useCallback((id: string, name: string) => {
-    const clean = name.trim();
-    if (!clean) return;
-    setAllBookmarks((prev) => prev.map((b) => (b.id === id ? { ...b, name: clean } : b)));
-  }, []);
+  const renameBookmark = useCallback(
+    (id: string, name: string) => {
+      const clean = name.trim();
+      if (!clean) return;
+      setAllBookmarks((prev) =>
+        prev.map((b) => {
+          if (b.id !== id) return b;
+          const updated = { ...b, name: clean };
+          void durableUpsertRecord(
+            workspaceId,
+            'atlas_bookmark',
+            id,
+            clean,
+            updated,
+            currentRevision
+          );
+          return updated;
+        })
+      );
+    },
+    [workspaceId, currentRevision]
+  );
 
-  const deleteBookmark = useCallback((id: string) => {
-    setAllBookmarks((prev) => prev.filter((b) => b.id !== id));
-  }, []);
+  const deleteBookmark = useCallback(
+    (id: string) => {
+      setAllBookmarks((prev) => prev.filter((b) => b.id !== id));
+      void durableDeleteRecord(workspaceId, 'atlas_bookmark', id);
+    },
+    [workspaceId]
+  );
 
   const isBookmarkStale = useCallback(
     (bm: AtlasBookmark) => Boolean(currentRevision && bm.graphRevision && bm.graphRevision !== currentRevision),

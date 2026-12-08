@@ -311,6 +311,8 @@ export const NavigationSidebar: React.FC = () => {
               <span className="text-[#B0AEA6]">
                 {!backendOnline
                   ? 'Unavailable'
+                  : health?.storage_mode === 'sqlite'
+                  ? 'SQLite'
                   : health?.storage_mode === 'neo4j'
                   ? 'Neo4j'
                   : 'In-memory'}

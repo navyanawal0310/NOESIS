@@ -22,13 +22,23 @@ import {
   NavigationTab,
   ReasoningPathDetail,
   SavedDiscoverySnapshot,
+  SaveStatusState,
   StructuredQueryPlan,
   UserPreferences,
   WorkspaceId,
+  WorkspaceMetadata,
   WorkspaceNotification,
+  WorkspaceType,
 } from '../types';
 import type { InvestigationHistoryEntry, NotificationTone } from '../types';
-import { api } from '../services/api';
+import { api, setActiveApiWorkspaceId } from '../services/api';
+import {
+  durableDeleteRecord,
+  durableListRecords,
+  durableUpsertRecord,
+  getSaveStatus,
+  subscribeSaveStatus,
+} from '../storage/workspaceStorage';
 import { getFriendlyStatus } from '../utils/statusLabels';
 import {
   buildSuggestedInvestigations,
@@ -128,8 +138,30 @@ interface NoesisContextValue {
   lastRefreshTimestamp: number;
   refreshAll: () => Promise<void>;
 
-  // Workspace switching
+  // Workspace switching & durable lifecycle
+  workspaces: WorkspaceMetadata[];
+  activeWorkspace: WorkspaceMetadata | null;
   activeWorkspaceId: WorkspaceId;
+  saveStatus: SaveStatusState;
+  selectWorkspace: (workspaceId: string) => Promise<void>;
+  createNewWorkspace: (params: {
+    name: string;
+    description?: string;
+    workspace_type?: WorkspaceType;
+  }) => Promise<WorkspaceMetadata | null>;
+  renameWorkspace: (
+    workspaceId: string,
+    patch: { name?: string; description?: string; workspace_type?: WorkspaceType }
+  ) => Promise<WorkspaceMetadata | null>;
+  duplicateWorkspaceById: (
+    workspaceId: string,
+    newName: string
+  ) => Promise<WorkspaceMetadata | null>;
+  archiveWorkspaceById: (workspaceId: string) => Promise<void>;
+  restoreWorkspaceById: (workspaceId: string) => Promise<void>;
+  deleteWorkspaceById: (workspaceId: string) => Promise<void>;
+  resetDemoWorkspace: () => Promise<void>;
+  duplicateDemoWorkspace: (newName?: string) => Promise<WorkspaceMetadata | null>;
   switchToCleanWorkspace: () => Promise<void>;
   loadSyntheticDemoWorkspace: () => Promise<void>;
   isSwitchingWorkspace: boolean;
@@ -305,9 +337,15 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     loadJsonStorage<Record<string, string[]>>(SAVED_ENTITIES_KEY, {})
   );
 
+  const [workspaces, setWorkspaces] = useState<WorkspaceMetadata[]>([]);
+  const [activeWorkspaceIdState, setActiveWorkspaceIdState] = useState<WorkspaceId>('');
+  const [saveStatus, setSaveStatus] = useState<SaveStatusState>(() => getSaveStatus());
+  const activeWorkspaceIdRef = useRef<string>('');
   const prevBackendRef = useRef<boolean | null>(null);
   const prevLlmRef = useRef<boolean | null>(null);
   const inFlightRefreshRef = useRef<Promise<void> | null>(null);
+
+  useEffect(() => subscribeSaveStatus(setSaveStatus), []);
 
   const pushNotification = useCallback(
     (n: {
@@ -416,7 +454,28 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const run = (async () => {
       setIsRefreshing(true);
       try {
+        try {
+          const wsResp = await api.listWorkspaces(true);
+          setWorkspaces(wsResp.workspaces || []);
+          const targetWs =
+            activeWorkspaceIdRef.current &&
+            wsResp.workspaces.some((w) => w.workspace_id === activeWorkspaceIdRef.current)
+              ? activeWorkspaceIdRef.current
+              : wsResp.active_workspace_id;
+          if (targetWs) {
+            activeWorkspaceIdRef.current = targetWs;
+            setActiveApiWorkspaceId(targetWs);
+            setActiveWorkspaceIdState(targetWs);
+          }
+        } catch {
+          // Proceed to health check which catches offline status
+        }
+
+        const requestWsId = activeWorkspaceIdRef.current;
         const strict = await api.getHealthStrict();
+        if (requestWsId && activeWorkspaceIdRef.current && activeWorkspaceIdRef.current !== requestWsId) {
+          return;
+        }
         if (!strict.online || !strict.data) {
           setBackendOnline(false);
           setBackendError(strict.error || 'Backend service offline');
@@ -463,14 +522,30 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setBackendOnline(true);
         setBackendError(null);
         setHealth(strict.data);
+        if (!activeWorkspaceIdRef.current && strict.data.workspace_id) {
+          activeWorkspaceIdRef.current = strict.data.workspace_id;
+          setActiveApiWorkspaceId(strict.data.workspace_id);
+          setActiveWorkspaceIdState(strict.data.workspace_id);
+        }
 
-        const [llm, ents, clms, docs, evs] = await Promise.all([
+        const effectiveWsId = activeWorkspaceIdRef.current || strict.data.workspace_id || '';
+        const [llm, ents, clms, docs, evs, remoteDiscs] = await Promise.all([
           api.getLLMStatus().catch(() => null),
           api.getEntities(),
           api.getClaims(),
           api.getDocuments(),
           api.getAllEvidence(),
+          effectiveWsId
+            ? durableListRecords(effectiveWsId, 'saved_discovery').catch(() => [])
+            : Promise.resolve([]),
         ]);
+        if (
+          effectiveWsId &&
+          activeWorkspaceIdRef.current &&
+          activeWorkspaceIdRef.current !== effectiveWsId
+        ) {
+          return;
+        }
 
         if (llm) {
           if (prevLlmRef.current === true && !llm.available) {
@@ -497,6 +572,16 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setClaims(clms);
         setDocuments(docs);
         setEvidence(evs);
+        if (effectiveWsId && Array.isArray(remoteDiscs) && remoteDiscs.length > 0) {
+          const mappedDiscs = remoteDiscs.map((r) => ({
+            ...(r.payload as SavedDiscoverySnapshot),
+            workspaceId: effectiveWsId,
+          }));
+          setSavedDiscoveriesAll((prev) => [
+            ...mappedDiscs,
+            ...prev.filter((d) => d.workspaceId !== effectiveWsId),
+          ]);
+        }
         setLastRefreshTimestamp(Date.now());
       } finally {
         setIsRefreshing(false);
@@ -575,26 +660,204 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [commandPaletteOpen, demoModalOpen, onboardingOpen, selectedEntity, selectedClaim, setActiveTab]);
 
-  const activeWorkspaceId: WorkspaceId = health?.is_seeded_demo
-    ? 'demo-synthetic'
-    : 'research-workspace';
+  const activeWorkspaceId: WorkspaceId =
+    activeWorkspaceIdState ||
+    health?.workspace_id ||
+    (health?.is_seeded_demo ? 'demo-synthetic' : 'research-workspace');
 
-  const switchToCleanWorkspace = useCallback(async () => {
+  const activeWorkspace = useMemo(
+    () => workspaces.find((w) => w.workspace_id === activeWorkspaceId) || null,
+    [workspaces, activeWorkspaceId]
+  );
+
+  const selectWorkspace = useCallback(
+    async (workspaceId: string) => {
+      setIsSwitchingWorkspace(true);
+      try {
+        await api.activateWorkspace(workspaceId);
+        activeWorkspaceIdRef.current = workspaceId;
+        setActiveApiWorkspaceId(workspaceId);
+        setActiveWorkspaceIdState(workspaceId);
+        inFlightRefreshRef.current = null;
+        await refreshAll();
+      } catch (err: any) {
+        pushNotification({
+          title: 'Workspace switch failed',
+          message: err?.message || 'Unable to switch active workspace.',
+          tone: 'error',
+        });
+      } finally {
+        setIsSwitchingWorkspace(false);
+      }
+    },
+    [pushNotification, refreshAll]
+  );
+
+  const createNewWorkspace = useCallback(
+    async (params: {
+      name: string;
+      description?: string;
+      workspace_type?: WorkspaceType;
+    }): Promise<WorkspaceMetadata | null> => {
+      setIsSwitchingWorkspace(true);
+      try {
+        const created = await api.createWorkspace({ ...params, activate: true });
+        activeWorkspaceIdRef.current = created.workspace_id;
+        setActiveApiWorkspaceId(created.workspace_id);
+        setActiveWorkspaceIdState(created.workspace_id);
+        inFlightRefreshRef.current = null;
+        await refreshAll();
+        pushNotification({
+          title: `Created "${created.name}"`,
+          message: 'Isolated workspace created cleanly with zero synthetic fixtures.',
+          tone: 'success',
+          actionTab: 'vault',
+          actionLabel: 'Upload sources',
+        });
+        return created;
+      } catch (err: any) {
+        pushNotification({
+          title: 'Failed to create workspace',
+          message: err?.message || 'Unable to create workspace.',
+          tone: 'error',
+        });
+        return null;
+      } finally {
+        setIsSwitchingWorkspace(false);
+      }
+    },
+    [pushNotification, refreshAll]
+  );
+
+  const renameWorkspace = useCallback(
+    async (
+      workspaceId: string,
+      patch: { name?: string; description?: string; workspace_type?: WorkspaceType }
+    ): Promise<WorkspaceMetadata | null> => {
+      try {
+        const updated = await api.updateWorkspace(workspaceId, patch);
+        await refreshAll();
+        return updated;
+      } catch (err: any) {
+        pushNotification({
+          title: 'Workspace update failed',
+          message: err?.message || 'Unable to update workspace.',
+          tone: 'error',
+        });
+        return null;
+      }
+    },
+    [pushNotification, refreshAll]
+  );
+
+  const duplicateWorkspaceById = useCallback(
+    async (workspaceId: string, newName: string): Promise<WorkspaceMetadata | null> => {
+      setIsSwitchingWorkspace(true);
+      try {
+        const cloned = await api.duplicateWorkspace(workspaceId, {
+          name: newName,
+          include_analyst_state: true,
+        });
+        await selectWorkspace(cloned.workspace_id);
+        pushNotification({
+          title: `Duplicated workspace "${cloned.name}"`,
+          message: 'Cloned all indexed documents, claims, threads, and analyst work.',
+          tone: 'success',
+        });
+        return cloned;
+      } catch (err: any) {
+        pushNotification({
+          title: 'Duplicate workspace failed',
+          message: err?.message || 'Unable to duplicate workspace.',
+          tone: 'error',
+        });
+        return null;
+      } finally {
+        setIsSwitchingWorkspace(false);
+      }
+    },
+    [pushNotification, selectWorkspace]
+  );
+
+  const archiveWorkspaceById = useCallback(
+    async (workspaceId: string) => {
+      try {
+        await api.archiveWorkspace(workspaceId);
+        await refreshAll();
+      } catch (err: any) {
+        pushNotification({
+          title: 'Archive failed',
+          message: err?.message || 'Unable to archive workspace.',
+          tone: 'error',
+        });
+      }
+    },
+    [pushNotification, refreshAll]
+  );
+
+  const restoreWorkspaceById = useCallback(
+    async (workspaceId: string) => {
+      try {
+        await api.restoreWorkspace(workspaceId);
+        await refreshAll();
+      } catch (err: any) {
+        pushNotification({
+          title: 'Restore failed',
+          message: err?.message || 'Unable to restore archived workspace.',
+          tone: 'error',
+        });
+      }
+    },
+    [pushNotification, refreshAll]
+  );
+
+  const deleteWorkspaceById = useCallback(
+    async (workspaceId: string) => {
+      setIsSwitchingWorkspace(true);
+      try {
+        await api.deleteWorkspace(workspaceId);
+        if (activeWorkspaceIdRef.current === workspaceId) {
+          activeWorkspaceIdRef.current = '';
+          setActiveApiWorkspaceId(null);
+        }
+        inFlightRefreshRef.current = null;
+        await refreshAll();
+        pushNotification({
+          title: 'Workspace deleted',
+          message: 'Workspace and its isolated graph data were permanently removed.',
+          tone: 'info',
+        });
+      } catch (err: any) {
+        pushNotification({
+          title: 'Delete blocked',
+          message: err?.message || 'Unable to delete workspace.',
+          tone: 'error',
+        });
+      } finally {
+        setIsSwitchingWorkspace(false);
+      }
+    },
+    [pushNotification, refreshAll]
+  );
+
+  const resetDemoWorkspace = useCallback(async () => {
     setIsSwitchingWorkspace(true);
     try {
-      await api.clearWorkspace();
+      const demo = await api.resetDemoExplicit();
+      activeWorkspaceIdRef.current = demo.workspace_id;
+      setActiveApiWorkspaceId(demo.workspace_id);
+      setActiveWorkspaceIdState(demo.workspace_id);
+      inFlightRefreshRef.current = null;
       await refreshAll();
       pushNotification({
-        title: 'Clean research workspace active',
-        message: 'Preloaded synthetic corpus cleared. Upload your own documents in Source Vault to build a fresh graph.',
-        tone: 'info',
-        actionTab: 'vault',
-        actionLabel: 'Open Source Vault',
+        title: 'Synthetic demonstration reset',
+        message: 'Restored canonical DOC_001–DOC_015 benchmark corpus without touching user workspaces.',
+        tone: 'success',
       });
     } catch (err: any) {
       pushNotification({
-        title: 'Workspace switch failed',
-        message: err?.message || 'Unable to clear workspace repository.',
+        title: 'Failed to reset demo',
+        message: err?.message || 'Backend API must be online.',
         tone: 'error',
       });
     } finally {
@@ -602,14 +865,63 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [pushNotification, refreshAll]);
 
+  const duplicateDemoWorkspace = useCallback(
+    async (newName: string = 'Demo Sandbox Copy'): Promise<WorkspaceMetadata | null> => {
+      setIsSwitchingWorkspace(true);
+      try {
+        const cloned = await api.duplicateDemoExplicit(newName);
+        activeWorkspaceIdRef.current = cloned.workspace_id;
+        setActiveApiWorkspaceId(cloned.workspace_id);
+        setActiveWorkspaceIdState(cloned.workspace_id);
+        inFlightRefreshRef.current = null;
+        await refreshAll();
+        return cloned;
+      } catch (err: any) {
+        pushNotification({
+          title: 'Demo copy failed',
+          message: err?.message || 'Unable to duplicate demo workspace.',
+          tone: 'error',
+        });
+        return null;
+      } finally {
+        setIsSwitchingWorkspace(false);
+      }
+    },
+    [pushNotification, refreshAll]
+  );
+
+  const switchToCleanWorkspace = useCallback(async () => {
+    const cleanTarget = workspaces.find((w) => !w.is_demo && w.workspace_id === 'research-workspace');
+    if (cleanTarget) {
+      await selectWorkspace(cleanTarget.workspace_id);
+      pushNotification({
+        title: 'Clean research workspace active',
+        message: 'Switched to isolated personal research workspace.',
+        tone: 'info',
+        actionTab: 'vault',
+        actionLabel: 'Open Source Vault',
+      });
+      return;
+    }
+    await createNewWorkspace({
+      name: 'Research Workspace',
+      description: 'Clean personal workspace ready for uploaded documents.',
+      workspace_type: 'personal_investigation',
+    });
+  }, [workspaces, selectWorkspace, createNewWorkspace, pushNotification]);
+
   const loadSyntheticDemoWorkspace = useCallback(async () => {
     setIsSwitchingWorkspace(true);
     try {
-      await api.loadDemoWorkspace();
+      const demo = await api.loadDemoExplicit();
+      activeWorkspaceIdRef.current = demo.workspace_id;
+      setActiveApiWorkspaceId(demo.workspace_id);
+      setActiveWorkspaceIdState(demo.workspace_id);
+      inFlightRefreshRef.current = null;
       await refreshAll();
       pushNotification({
-        title: 'Synthetic demonstration loaded',
-        message: 'Preloaded benchmark sources (DOC_001–DOC_015) are active for exploration.',
+        title: 'Synthetic demonstration active',
+        message: 'Preloaded benchmark sources (DOC_001–DOC_015) are active in the isolated demo workspace.',
         tone: 'success',
       });
     } catch (err: any) {
@@ -840,27 +1152,37 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const saveDiscovery = useCallback(
     (discovery: DiscoveryRecord) => {
+      const snap: SavedDiscoverySnapshot = {
+        discovery,
+        savedAt: new Date().toISOString(),
+        workspaceId: activeWorkspaceId,
+        graphRevisionAtSave: discovery.graph_revision || health?.graph_revision || '',
+      };
       setSavedDiscoveriesAll((prev) => {
         const filtered = prev.filter((item) => item.discovery.discovery_id !== discovery.discovery_id);
-        return [
-          {
-            discovery,
-            savedAt: new Date().toISOString(),
-            workspaceId: activeWorkspaceId,
-            graphRevisionAtSave: discovery.graph_revision || health?.graph_revision || '',
-          },
-          ...filtered,
-        ];
+        return [snap, ...filtered];
       });
+      void durableUpsertRecord(
+        activeWorkspaceId,
+        'saved_discovery',
+        discovery.discovery_id,
+        discovery.title,
+        snap,
+        snap.graphRevisionAtSave
+      );
     },
     [activeWorkspaceId, health?.graph_revision]
   );
 
-  const removeSavedDiscovery = useCallback((discoveryId: string) => {
-    setSavedDiscoveriesAll((prev) =>
-      prev.filter((item) => item.discovery.discovery_id !== discoveryId)
-    );
-  }, []);
+  const removeSavedDiscovery = useCallback(
+    (discoveryId: string) => {
+      setSavedDiscoveriesAll((prev) =>
+        prev.filter((item) => item.discovery.discovery_id !== discoveryId)
+      );
+      void durableDeleteRecord(activeWorkspaceId, 'saved_discovery', discoveryId);
+    },
+    [activeWorkspaceId]
+  );
 
   const dismissDiscovery = useCallback(
     (discoveryId: string) => {
@@ -961,7 +1283,19 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     isRefreshing,
     lastRefreshTimestamp,
     refreshAll,
+    workspaces,
+    activeWorkspace,
     activeWorkspaceId,
+    saveStatus,
+    selectWorkspace,
+    createNewWorkspace,
+    renameWorkspace,
+    duplicateWorkspaceById,
+    archiveWorkspaceById,
+    restoreWorkspaceById,
+    deleteWorkspaceById,
+    resetDemoWorkspace,
+    duplicateDemoWorkspace,
     switchToCleanWorkspace,
     loadSyntheticDemoWorkspace,
     isSwitchingWorkspace,

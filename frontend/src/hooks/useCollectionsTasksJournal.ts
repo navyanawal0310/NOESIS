@@ -11,6 +11,9 @@ import {
 } from '../types';
 import {
   createLocalStorageAdapter,
+  durableDeleteRecord,
+  durableListRecords,
+  durableUpsertRecord,
   STORAGE_KEYS,
 } from '../storage/workspaceStorage';
 
@@ -46,6 +49,15 @@ export function appendWorkspaceJournalEvent(params: {
     referenced_ids: params.referencedIds || [],
   };
   journalStorage.save([entry, ...existing].slice(0, 300));
+  if (params.workspaceId) {
+    void durableUpsertRecord(
+      params.workspaceId,
+      'journal_entry',
+      entry.entry_id,
+      entry.summary,
+      entry
+    );
+  }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('noesis-journal-updated'));
   }
@@ -61,6 +73,40 @@ export function useCollectionsTasksJournal(workspaceId: WorkspaceId) {
     journalStorage.load([])
   );
   const [storageError, setStorageError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    Promise.all([
+      durableListRecords(workspaceId, 'collection'),
+      durableListRecords(workspaceId, 'research_task'),
+      durableListRecords(workspaceId, 'journal_entry'),
+    ])
+      .then(([colRows, taskRows, jrnRows]) => {
+        if (!active) return;
+        const remoteCols = colRows.map((r) => ({
+          ...(r.payload as InvestigationCollection),
+          workspace_id: workspaceId,
+        }));
+        const remoteTasks = taskRows.map((r) => ({
+          ...(r.payload as ResearchTask),
+          workspace_id: workspaceId,
+        }));
+        const remoteJrns = jrnRows.map((r) => ({
+          ...(r.payload as InvestigationJournalEntry),
+          workspace_id: workspaceId,
+        }));
+        setAllCollections((prev) => [...remoteCols, ...prev.filter((c) => c.workspace_id !== workspaceId)]);
+        setAllTasks((prev) => [...remoteTasks, ...prev.filter((t) => t.workspace_id !== workspaceId)]);
+        setAllJournal((prev) => [...remoteJrns, ...prev.filter((j) => j.workspace_id !== workspaceId)]);
+      })
+      .catch(() => {
+        // Keep local fallback when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
 
   useEffect(() => {
     const res = collectionsStorage.save(allCollections.slice(0, 60));
@@ -126,6 +172,7 @@ export function useCollectionsTasksJournal(workspaceId: WorkspaceId) {
         updated_at: now,
       };
       setAllCollections((prev) => [col, ...prev]);
+      void durableUpsertRecord(workspaceId, 'collection', col.collection_id, col.title, col);
       return col;
     },
     [workspaceId]
@@ -134,35 +181,45 @@ export function useCollectionsTasksJournal(workspaceId: WorkspaceId) {
   const updateCollection = useCallback(
     (collectionId: string, patch: Partial<InvestigationCollection>) => {
       setAllCollections((prev) =>
-        prev.map((c) =>
-          c.collection_id === collectionId
-            ? { ...c, ...patch, updated_at: new Date().toISOString() }
-            : c
-        )
+        prev.map((c) => {
+          if (c.collection_id !== collectionId) return c;
+          const updated = { ...c, ...patch, updated_at: new Date().toISOString() };
+          void durableUpsertRecord(workspaceId, 'collection', collectionId, updated.title, updated);
+          return updated;
+        })
       );
     },
-    []
+    [workspaceId]
   );
 
-  const deleteCollection = useCallback((collectionId: string) => {
-    setAllCollections((prev) => prev.filter((c) => c.collection_id !== collectionId));
-  }, []);
+  const deleteCollection = useCallback(
+    (collectionId: string) => {
+      setAllCollections((prev) => prev.filter((c) => c.collection_id !== collectionId));
+      void durableDeleteRecord(workspaceId, 'collection', collectionId);
+    },
+    [workspaceId]
+  );
 
-  const toggleItemInCollection = useCallback((collectionId: string, itemId: string) => {
-    setAllCollections((prev) =>
-      prev.map((c) => {
-        if (c.collection_id !== collectionId) return c;
-        const exists = c.saved_item_ids.includes(itemId);
-        return {
-          ...c,
-          saved_item_ids: exists
-            ? c.saved_item_ids.filter((id) => id !== itemId)
-            : [...c.saved_item_ids, itemId],
-          updated_at: new Date().toISOString(),
-        };
-      })
-    );
-  }, []);
+  const toggleItemInCollection = useCallback(
+    (collectionId: string, itemId: string) => {
+      setAllCollections((prev) =>
+        prev.map((c) => {
+          if (c.collection_id !== collectionId) return c;
+          const exists = c.saved_item_ids.includes(itemId);
+          const updated = {
+            ...c,
+            saved_item_ids: exists
+              ? c.saved_item_ids.filter((id) => id !== itemId)
+              : [...c.saved_item_ids, itemId],
+            updated_at: new Date().toISOString(),
+          };
+          void durableUpsertRecord(workspaceId, 'collection', collectionId, updated.title, updated);
+          return updated;
+        })
+      );
+    },
+    [workspaceId]
+  );
 
   // Research Task actions
   const createTask = useCallback(
@@ -198,6 +255,7 @@ export function useCollectionsTasksJournal(workspaceId: WorkspaceId) {
         updated_at: now,
       };
       setAllTasks((prev) => [task, ...prev]);
+      void durableUpsertRecord(workspaceId, 'research_task', task.task_id, task.title, task);
       appendWorkspaceJournalEvent({
         workspaceId,
         scopeId: params.associated_board_id || 'workspace',
@@ -228,17 +286,27 @@ export function useCollectionsTasksJournal(workspaceId: WorkspaceId) {
     [createTask]
   );
 
-  const updateTask = useCallback((taskId: string, patch: Partial<ResearchTask>) => {
-    setAllTasks((prev) =>
-      prev.map((t) =>
-        t.task_id === taskId ? { ...t, ...patch, updated_at: new Date().toISOString() } : t
-      )
-    );
-  }, []);
+  const updateTask = useCallback(
+    (taskId: string, patch: Partial<ResearchTask>) => {
+      setAllTasks((prev) =>
+        prev.map((t) => {
+          if (t.task_id !== taskId) return t;
+          const updated = { ...t, ...patch, updated_at: new Date().toISOString() };
+          void durableUpsertRecord(workspaceId, 'research_task', taskId, updated.title, updated);
+          return updated;
+        })
+      );
+    },
+    [workspaceId]
+  );
 
-  const deleteTask = useCallback((taskId: string) => {
-    setAllTasks((prev) => prev.filter((t) => t.task_id !== taskId));
-  }, []);
+  const deleteTask = useCallback(
+    (taskId: string) => {
+      setAllTasks((prev) => prev.filter((t) => t.task_id !== taskId));
+      void durableDeleteRecord(workspaceId, 'research_task', taskId);
+    },
+    [workspaceId]
+  );
 
   // Journal actions
   const addManualJournalNote = useCallback(
@@ -255,6 +323,7 @@ export function useCollectionsTasksJournal(workspaceId: WorkspaceId) {
         referenced_ids: [],
       };
       setAllJournal((prev) => [entry, ...prev]);
+      void durableUpsertRecord(workspaceId, 'journal_entry', entry.entry_id, entry.summary, entry);
       return entry;
     },
     [workspaceId]

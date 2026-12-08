@@ -15,8 +15,12 @@ import {
   UnifiedSavedItemType,
   WorkspaceId,
 } from '../types';
+import { api } from '../services/api';
 import {
   createLocalStorageAdapter,
+  durableDeleteRecord,
+  durableUpsertRecord,
+  setTrackedRecordVersion,
   STORAGE_KEYS,
   STORAGE_SCHEMA_VERSION,
 } from '../storage/workspaceStorage';
@@ -86,8 +90,64 @@ export function useSavedIntelligence(params: {
   const [metaMap, setMetaMap] = useState<Record<string, SavedLibraryMetaRecord>>(() =>
     libraryMetaStorage.load({})
   );
+  const [remoteBuckets, setRemoteBuckets] = useState<{
+    loaded: boolean;
+    findings: SavedFinding[];
+    bookmarks: AtlasBookmark[];
+    experiments: StressExperimentHistoryEntry[];
+    conflicts: ConflictAnnotationRecord[];
+  }>({
+    loaded: false,
+    findings: [],
+    bookmarks: [],
+    experiments: [],
+    conflicts: [],
+  });
   const [storageError, setStorageError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    api
+      .listRecords(workspaceId)
+      .then((rows) => {
+        if (!active) return;
+        const nextMeta: Record<string, SavedLibraryMetaRecord> = {};
+        const findings: SavedFinding[] = [];
+        const bookmarks: AtlasBookmark[] = [];
+        const experiments: StressExperimentHistoryEntry[] = [];
+        const conflicts: ConflictAnnotationRecord[] = [];
+        rows.forEach((r) => {
+          setTrackedRecordVersion(workspaceId, r.record_type, r.record_id, r.version);
+          if (r.record_type === 'user_annotation') {
+            nextMeta[r.record_id] = r.payload as SavedLibraryMetaRecord;
+          } else if (r.record_type === 'saved_finding') {
+            findings.push({ ...(r.payload as SavedFinding), workspaceId });
+          } else if (r.record_type === 'atlas_bookmark') {
+            bookmarks.push({ ...(r.payload as AtlasBookmark), workspaceId });
+          } else if (r.record_type === 'stress_experiment') {
+            experiments.push({ ...(r.payload as StressExperimentHistoryEntry), workspaceId });
+          } else if (r.record_type === 'conflict_review') {
+            conflicts.push(r.payload as ConflictAnnotationRecord);
+          }
+        });
+        setMetaMap((prev) => ({ ...prev, ...nextMeta }));
+        setRemoteBuckets({
+          loaded: true,
+          findings,
+          bookmarks,
+          experiments,
+          conflicts,
+        });
+      })
+      .catch(() => {
+        // Offline fallback uses localStorage arrays
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId, refreshTick]);
 
   useEffect(() => {
     const res = libraryMetaStorage.save(metaMap);
@@ -109,9 +169,11 @@ export function useSavedIntelligence(params: {
     void docSet;
 
     // 1. Investigation findings (P-02)
-    const findings = readArray<SavedFinding>('noesis_saved_findings_v1').filter(
-      (f) => !f.workspaceId || f.workspaceId === workspaceId
-    );
+    const findings = remoteBuckets.loaded
+      ? remoteBuckets.findings
+      : readArray<SavedFinding>('noesis_saved_findings_v1').filter(
+          (f) => !f.workspaceId || f.workspaceId === workspaceId
+        );
     for (const f of findings) {
       const m = metaMap[f.id] || {};
       if (m.removed) continue;
@@ -168,9 +230,11 @@ export function useSavedIntelligence(params: {
     }
 
     // 3. Atlas Bookmarks (P-04)
-    const bookmarks = readArray<AtlasBookmark>('noesis_atlas_bookmarks_v1').filter(
-      (b) => b.workspaceId === workspaceId
-    );
+    const bookmarks = remoteBuckets.loaded
+      ? remoteBuckets.bookmarks
+      : readArray<AtlasBookmark>('noesis_atlas_bookmarks_v1').filter(
+          (b) => b.workspaceId === workspaceId
+        );
     for (const b of bookmarks) {
       const m = metaMap[b.id] || {};
       if (m.removed) continue;
@@ -199,9 +263,11 @@ export function useSavedIntelligence(params: {
     }
 
     // 4. Stress Lab Experiments (P-05)
-    const experiments = readArray<StressExperimentHistoryEntry>('noesis_stress_experiments_v1').filter(
-      (e) => e.workspaceId === workspaceId
-    );
+    const experiments = remoteBuckets.loaded
+      ? remoteBuckets.experiments
+      : readArray<StressExperimentHistoryEntry>('noesis_stress_experiments_v1').filter(
+          (e) => e.workspaceId === workspaceId
+        );
     for (const exp of experiments) {
       const m = metaMap[exp.experimentId] || {};
       if (m.removed) continue;
@@ -228,7 +294,10 @@ export function useSavedIntelligence(params: {
     }
 
     // 5. Conflict Reviews (P-05)
-    const conflictReviews = Object.values(readConflictStore(workspaceId)).filter(
+    const conflictSource = remoteBuckets.loaded
+      ? remoteBuckets.conflicts
+      : Object.values(readConflictStore(workspaceId));
+    const conflictReviews = conflictSource.filter(
       (cr) =>
         cr.status !== 'Unreviewed' ||
         cr.notes.trim().length > 0 ||
@@ -348,7 +417,7 @@ export function useSavedIntelligence(params: {
     }
 
     return out;
-  }, [workspaceId, savedDiscoveries, hypotheses, boards, entities, claims, documents, metaMap, refreshTick, currentRevision]);
+  }, [workspaceId, savedDiscoveries, hypotheses, boards, entities, claims, documents, metaMap, remoteBuckets, refreshTick, currentRevision]);
 
   const checkItemStaleness = useCallback(
     (item: UnifiedSavedItem): {
@@ -389,38 +458,64 @@ export function useSavedIntelligence(params: {
 
   const updateItemMeta = useCallback(
     (itemId: string, patch: Partial<SavedLibraryMetaRecord>) => {
-      setMetaMap((prev) => ({
-        ...prev,
-        [itemId]: {
+      setMetaMap((prev) => {
+        const nextEntry: SavedLibraryMetaRecord = {
           ...(prev[itemId] || {}),
           ...patch,
           updated_at: new Date().toISOString(),
-        },
-      }));
+        };
+        void durableUpsertRecord(
+          workspaceId,
+          'user_annotation',
+          itemId,
+          nextEntry.title || itemId,
+          nextEntry,
+          currentRevision
+        );
+        return {
+          ...prev,
+          [itemId]: nextEntry,
+        };
+      });
     },
-    []
+    [workspaceId, currentRevision]
   );
 
-  const pinEvidenceItem = useCallback((ev: Evidence, note?: string) => {
-    const key = `evpin_${ev.id}`;
-    setMetaMap((prev) => ({
-      ...prev,
-      [key]: {
-        ...(prev[key] || {}),
-        pinned_evidence: true,
-        evidence_snapshot: ev,
-        analyst_notes: note ?? prev[key]?.analyst_notes ?? '',
-        removed: false,
-        updated_at: new Date().toISOString(),
-      },
-    }));
-  }, []);
+  const pinEvidenceItem = useCallback(
+    (ev: Evidence, note?: string) => {
+      const key = `evpin_${ev.id}`;
+      setMetaMap((prev) => {
+        const nextEntry: SavedLibraryMetaRecord = {
+          ...(prev[key] || {}),
+          pinned_evidence: true,
+          evidence_snapshot: ev,
+          analyst_notes: note ?? prev[key]?.analyst_notes ?? '',
+          removed: false,
+          updated_at: new Date().toISOString(),
+        };
+        void durableUpsertRecord(
+          workspaceId,
+          'user_annotation',
+          key,
+          `Pinned Evidence ${ev.id}`,
+          nextEntry,
+          currentRevision
+        );
+        return {
+          ...prev,
+          [key]: nextEntry,
+        };
+      });
+    },
+    [workspaceId, currentRevision]
+  );
 
   const removeSavedItem = useCallback(
     (itemId: string, itemType: UnifiedSavedItemType) => {
       // Mark removed in meta AND delete underlying finding if applicable
       updateItemMeta(itemId, { removed: true });
       if (itemType === 'finding') {
+        void durableDeleteRecord(workspaceId, 'saved_finding', itemId);
         try {
           const existing = readArray<SavedFinding>('noesis_saved_findings_v1');
           window.localStorage.setItem(
@@ -433,7 +528,7 @@ export function useSavedIntelligence(params: {
         }
       }
     },
-    [updateItemMeta, reloadExternalStores]
+    [updateItemMeta, reloadExternalStores, workspaceId]
   );
 
   return {

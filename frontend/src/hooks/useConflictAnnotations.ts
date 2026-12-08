@@ -4,6 +4,10 @@ import {
   ConflictWorkflowStatus,
   WorkspaceId,
 } from '../types';
+import {
+  durableListRecords,
+  durableUpsertRecord,
+} from '../storage/workspaceStorage';
 
 const CONFLICT_ANNOTATIONS_KEY = 'noesis_conflict_annotations_v1';
 
@@ -20,6 +24,27 @@ export function useConflictAnnotations(workspaceId: WorkspaceId) {
     }
     return {};
   });
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    durableListRecords(workspaceId, 'conflict_review')
+      .then((rows) => {
+        if (!active) return;
+        const map: Record<string, ConflictAnnotationRecord> = {};
+        rows.forEach((r) => {
+          const rec = r.payload as ConflictAnnotationRecord;
+          map[rec.conflictId || r.record_id] = rec;
+        });
+        setStore((prev) => ({ ...prev, [workspaceId]: map }));
+      })
+      .catch(() => {
+        // Keep local draft when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
 
   useEffect(() => {
     try {
@@ -86,16 +111,24 @@ export function useConflictAnnotations(workspaceId: WorkspaceId) {
         const nextHistory = historyEvent
           ? [{ timestamp: now, action: historyEvent }, ...(current.historyLog || [])].slice(0, 25)
           : current.historyLog || [];
+        const nextRecord: ConflictAnnotationRecord = {
+          ...current,
+          ...patch,
+          historyLog: nextHistory,
+          updatedAt: now,
+        };
+        void durableUpsertRecord(
+          workspaceId,
+          'conflict_review',
+          conflictId,
+          `Conflict Review: ${conflictId}`,
+          nextRecord
+        );
         return {
           ...prev,
           [workspaceId]: {
             ...ws,
-            [conflictId]: {
-              ...current,
-              ...patch,
-              historyLog: nextHistory,
-              updatedAt: now,
-            },
+            [conflictId]: nextRecord,
           },
         };
       });

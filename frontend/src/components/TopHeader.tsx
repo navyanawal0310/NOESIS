@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   Database,
+  FolderPlus,
   HelpCircle,
   Loader2,
   RefreshCw,
@@ -92,7 +93,12 @@ export const TopHeader: React.FC = () => {
     backendError,
     health,
     llmStatus,
+    workspaces,
+    activeWorkspace,
     activeWorkspaceId,
+    saveStatus,
+    selectWorkspace,
+    createNewWorkspace,
     switchToCleanWorkspace,
     loadSyntheticDemoWorkspace,
     isSwitchingWorkspace,
@@ -106,6 +112,7 @@ export const TopHeader: React.FC = () => {
   } = useNoesis();
 
   const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
+  const [newWsName, setNewWsName] = useState('');
   const [showHealthMenu, setShowHealthMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -139,10 +146,50 @@ export const TopHeader: React.FC = () => {
           </div>
         )}
 
+        {/* Live Durable Save Status Indicator */}
+        <div
+          className={`hidden md:flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] ${
+            saveStatus.status === 'failed' || saveStatus.status === 'retry_required'
+              ? 'border-[#D96B57]/50 bg-[#D96B57]/10 text-[#E58A78]'
+              : saveStatus.status === 'saving' || saveStatus.status === 'unsaved'
+              ? 'border-[#D99B43]/40 bg-[#D99B43]/10 text-[#E3B065]'
+              : 'border-[#343430] bg-[#141413] text-[#7E7C75]'
+          }`}
+          title={
+            saveStatus.errorMessage ||
+            (saveStatus.lastSavedAt
+              ? `Last durable write: ${new Date(saveStatus.lastSavedAt).toLocaleTimeString()}`
+              : 'Workspace persisted in local SQLite')
+          }
+          data-testid="durable-save-status"
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              saveStatus.status === 'failed' || saveStatus.status === 'retry_required'
+                ? 'bg-[#D96B57]'
+                : saveStatus.status === 'saving' || saveStatus.status === 'unsaved'
+                ? 'bg-[#D99B43] animate-pulse'
+                : 'bg-[#5E9E7C]'
+            }`}
+          />
+          <span>
+            {saveStatus.status === 'saving'
+              ? 'Saving...'
+              : saveStatus.status === 'unsaved'
+              ? 'Unsaved'
+              : saveStatus.status === 'retry_required'
+              ? 'Conflict'
+              : saveStatus.status === 'failed'
+              ? 'Save Failed'
+              : 'Saved'}
+          </span>
+        </div>
+
         {/* Workspace Switcher */}
         <div className="relative">
           <button
             type="button"
+            data-testid="workspace-switcher-btn"
             onClick={() => {
               setShowWorkspaceMenu((p) => !p);
               setShowHealthMenu(false);
@@ -152,10 +199,12 @@ export const TopHeader: React.FC = () => {
             title="Switch active knowledge workspace"
           >
             <Database className="w-3.5 h-3.5 text-[#D97757]" />
-            <span className="hidden md:inline truncate max-w-[140px]">
-              {activeWorkspaceId === 'demo-synthetic' ? 'Synthetic Demo' : 'Research Workspace'}
+            <span className="hidden md:inline truncate max-w-[160px]">
+              {activeWorkspace?.name ||
+                health?.workspace_name ||
+                (activeWorkspaceId === 'demo-synthetic' ? 'Synthetic Demo' : activeWorkspaceId)}
             </span>
-            {activeWorkspaceId === 'demo-synthetic' && (
+            {(activeWorkspace?.is_demo || activeWorkspaceId === 'demo-synthetic') && (
               <span className="hidden lg:inline text-[10px] px-1.5 py-0.5 rounded bg-[#D97757]/15 text-[#E08A6C] border border-[#D97757]/30">
                 Demo
               </span>
@@ -164,60 +213,119 @@ export const TopHeader: React.FC = () => {
           </button>
 
           {showWorkspaceMenu && (
-            <div className="absolute right-0 mt-1.5 w-72 rounded-lg border border-[#343430] bg-[#242422] shadow-2xl p-2 z-50 space-y-1">
-              <div className="px-2 py-1 text-[11px] uppercase tracking-wider text-[#7E7C75]">
-                Active Workspace
+            <div className="absolute right-0 mt-1.5 w-80 rounded-lg border border-[#343430] bg-[#242422] shadow-2xl p-2 z-50 space-y-1.5">
+              <div className="px-2 py-1 flex items-center justify-between text-[11px] uppercase tracking-wider text-[#7E7C75]">
+                <span>Workspaces ({workspaces.filter((w) => !w.archived_at).length})</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowWorkspaceMenu(false);
+                    setActiveTab('settings');
+                  }}
+                  className="text-[10.5px] normal-case text-[#D97757] hover:underline"
+                >
+                  Manage all
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={isSwitchingWorkspace || !backendOnline}
-                onClick={async () => {
-                  setShowWorkspaceMenu(false);
-                  await loadSyntheticDemoWorkspace();
-                }}
-                className={`w-full text-left px-2.5 py-2 rounded-md border transition-colors ${
-                  activeWorkspaceId === 'demo-synthetic'
-                    ? 'bg-[#2C2C29] border-[#D97757]/50 text-[#F0EEE6]'
-                    : 'bg-transparent border-transparent hover:bg-[#2C2C29] text-[#B0AEA6]'
-                } disabled:opacity-50`}
-              >
-                <div className="flex items-center justify-between text-[12.5px] font-medium text-[#F0EEE6]">
-                  <span className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#D97757]" />
-                    Synthetic Demo Corpus
-                  </span>
-                  {activeWorkspaceId === 'demo-synthetic' && (
-                    <Check className="w-3.5 h-3.5 text-[#5E9E7C]" />
-                  )}
-                </div>
-                <p className="text-[11px] text-[#7E7C75] mt-0.5">
-                  Preloaded synthetic benchmark docs (DOC_001–015) with sample conflicts.
-                </p>
-              </button>
 
-              <button
-                type="button"
-                disabled={isSwitchingWorkspace || !backendOnline}
-                onClick={async () => {
+              <div className="max-h-60 overflow-y-auto space-y-1 pr-0.5">
+                {workspaces
+                  .filter((w) => !w.archived_at)
+                  .map((ws) => {
+                    const isActive = ws.workspace_id === activeWorkspaceId;
+                    return (
+                      <button
+                        key={ws.workspace_id}
+                        type="button"
+                        disabled={isSwitchingWorkspace || !backendOnline}
+                        onClick={async () => {
+                          setShowWorkspaceMenu(false);
+                          await selectWorkspace(ws.workspace_id);
+                        }}
+                        className={`w-full text-left px-2.5 py-2 rounded-md border transition-colors ${
+                          isActive
+                            ? 'bg-[#2C2C29] border-[#D97757]/50 text-[#F0EEE6]'
+                            : 'bg-transparent border-transparent hover:bg-[#2C2C29] text-[#B0AEA6]'
+                        } disabled:opacity-50`}
+                      >
+                        <div className="flex items-center justify-between text-[12.5px] font-medium text-[#F0EEE6]">
+                          <span className="flex items-center gap-1.5 truncate">
+                            {ws.is_demo && <Sparkles className="w-3.5 h-3.5 text-[#D97757] flex-shrink-0" />}
+                            <span className="truncate">{ws.name}</span>
+                            {ws.is_demo && (
+                              <span className="text-[9.5px] px-1 py-0.2 rounded bg-[#D97757]/15 text-[#E08A6C] border border-[#D97757]/30">
+                                Demo
+                              </span>
+                            )}
+                          </span>
+                          {isActive && <Check className="w-3.5 h-3.5 text-[#5E9E7C] flex-shrink-0" />}
+                        </div>
+                        <div className="text-[11px] text-[#7E7C75] mt-0.5 flex items-center justify-between">
+                          <span>
+                            {ws.document_count} docs · {ws.entity_count} entities · {ws.thread_count} threads
+                          </span>
+                          <span>{new Date(ws.last_opened_at).toLocaleDateString()}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+
+                {workspaces.length === 0 && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isSwitchingWorkspace || !backendOnline}
+                      onClick={async () => {
+                        setShowWorkspaceMenu(false);
+                        await loadSyntheticDemoWorkspace();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-md hover:bg-[#2C2C29] text-[12px] text-[#F0EEE6]"
+                    >
+                      Synthetic Demo Corpus
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSwitchingWorkspace || !backendOnline}
+                      onClick={async () => {
+                        setShowWorkspaceMenu(false);
+                        await switchToCleanWorkspace();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-md hover:bg-[#2C2C29] text-[12px] text-[#F0EEE6]"
+                    >
+                      Clean Research Workspace
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const clean = newWsName.trim();
+                  if (!clean || isSwitchingWorkspace) return;
+                  setNewWsName('');
                   setShowWorkspaceMenu(false);
-                  await switchToCleanWorkspace();
+                  await createNewWorkspace({ name: clean, workspace_type: 'personal_investigation' });
                 }}
-                className={`w-full text-left px-2.5 py-2 rounded-md border transition-colors ${
-                  activeWorkspaceId === 'research-workspace'
-                    ? 'bg-[#2C2C29] border-[#D97757]/50 text-[#F0EEE6]'
-                    : 'bg-transparent border-transparent hover:bg-[#2C2C29] text-[#B0AEA6]'
-                } disabled:opacity-50`}
+                className="pt-1.5 border-t border-[#343430] flex items-center gap-1.5"
               >
-                <div className="flex items-center justify-between text-[12.5px] font-medium text-[#F0EEE6]">
-                  <span>Clean Research Workspace</span>
-                  {activeWorkspaceId === 'research-workspace' && (
-                    <Check className="w-3.5 h-3.5 text-[#5E9E7C]" />
-                  )}
-                </div>
-                <p className="text-[11px] text-[#7E7C75] mt-0.5">
-                  Empty knowledge base ready for uploading your own PDF, Markdown, or TXT sources.
-                </p>
-              </button>
+                <input
+                  type="text"
+                  value={newWsName}
+                  onChange={(e) => setNewWsName(e.target.value)}
+                  placeholder="New clean workspace..."
+                  aria-label="New workspace name"
+                  className="flex-1 min-w-0 px-2 py-1 rounded bg-[#141413] border border-[#343430] text-[11.5px] text-[#F0EEE6] placeholder:text-[#7E7C75]"
+                />
+                <button
+                  type="submit"
+                  disabled={!newWsName.trim() || !backendOnline || isSwitchingWorkspace}
+                  className="px-2 py-1 rounded bg-[#D97757] text-[#141413] font-medium text-[11px] flex items-center gap-1 disabled:opacity-45"
+                >
+                  <FolderPlus className="w-3 h-3" />
+                  Create
+                </button>
+              </form>
             </div>
           )}
         </div>
@@ -297,7 +405,13 @@ export const TopHeader: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-[#B0AEA6]">Storage Mode</span>
                   <span className="text-[#F0EEE6]">
-                    {!backendOnline ? 'Unavailable' : health?.storage_mode === 'neo4j' ? 'Neo4j' : 'In-memory'}
+                    {!backendOnline
+                      ? 'Unavailable'
+                      : health?.storage_mode === 'sqlite'
+                      ? 'SQLite (Durable WAL)'
+                      : health?.storage_mode === 'neo4j'
+                      ? 'Neo4j'
+                      : 'In-memory'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
