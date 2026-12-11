@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     # Local LLM (Ollama) Settings
     OLLAMA_BASE_URL: str = "http://127.0.0.1:11434"
     OLLAMA_MODEL: str = "qwen3:4b"
+    OLLAMA_BASIC_AUTH_PASSWORD: str = ""
     OLLAMA_CONTEXT_LENGTH: int = Field(default=2048, gt=0, description="Ollama context window in tokens")
     OLLAMA_TEMPERATURE: float = Field(default=0.0, ge=0.0, le=2.0, description="Sampling temperature")
     OLLAMA_CONCURRENCY: int = Field(default=1, gt=0, description="Max concurrent inferences on GPU")
