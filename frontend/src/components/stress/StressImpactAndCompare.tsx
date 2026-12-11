@@ -16,37 +16,39 @@ interface StressImpactViewProps {
   experiment: StressExperimentResponse;
   selectedDocumentId: string | null;
   onSelectDocumentId: (docId: string | null) => void;
+  showTechnicalIds?: boolean;
 }
 
 export const StressImpactView: React.FC<StressImpactViewProps> = ({
   experiment,
   selectedDocumentId,
   onSelectDocumentId,
+  showTechnicalIds = false,
 }) => {
   const activeSource = experiment.sources.find((s) => s.document_id === selectedDocumentId) || experiment.sources[0];
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 bg-[#141413] space-y-5">
+    <div className="p-6 bg-[#141413] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-[15px] font-semibold text-[#F0EEE6] flex items-center gap-2">
             <GitFork className="w-4 h-4 text-[#D97757]" />
-            <span>Evidence Impact Map (Documents → Quotes → Claims → Paths → Conclusion)</span>
+            <span>Evidence Impact Map (Documents → Quotes → Claims → Conclusion)</span>
           </h3>
-          <p className="text-[12px] text-[#8C8A82] mt-0.5">
-            Select any document to trace which verbatim quotations, indexed claims, and reasoning paths depend on it.
+          <p className="text-[12.5px] text-[#8C8A82] mt-0.5">
+            Select any source document to trace which verbatim quotations, indexed claims, and reasoning paths depend on it.
           </p>
         </div>
       </div>
 
-      {/* 4-Column Traceability Flow */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+      {/* 4-Column Traceability Flow without nested scrollboxes */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-start">
         {/* Column 1: Source Documents */}
-        <div className="p-3 rounded-xl border border-[#343430] bg-[#181816] space-y-2">
+        <div className="p-3.5 rounded-xl border border-[#343430] bg-[#181816] space-y-2.5">
           <div className="text-[10.5px] uppercase tracking-wider font-semibold text-[#8C8A82]">
             1. Source Documents ({experiment.sources.length})
           </div>
-          <div className="space-y-1.5 max-h-[380px] overflow-y-auto">
+          <div className="space-y-2">
             {experiment.sources.map((src) => {
               const selected = activeSource?.document_id === src.document_id;
               return (
@@ -61,18 +63,19 @@ export const StressImpactView: React.FC<StressImpactViewProps> = ({
                       : 'border-[#343430] bg-[#141413] hover:border-[#494842]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[12px] font-medium text-[#F0EEE6] truncate">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[12px] font-medium text-[#F0EEE6] leading-snug">
                       {src.title}
                     </span>
                     {src.is_critical && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#F43F5E]/15 text-[#FDA4AF] text-[9px] font-mono shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-[#D97757]/20 text-[#D97757] text-[10px] font-medium shrink-0">
                         Essential
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] font-mono text-[#8C8A82] mt-1">
+                  <div className="text-[11px] text-[#8C8A82] mt-1">
                     {src.supporting_evidence_count} supporting · {src.opposing_evidence_count} opposing
+                    {showTechnicalIds && <span className="ml-1.5 font-mono text-[10px]">({src.document_id})</span>}
                   </div>
                 </button>
               );
@@ -81,21 +84,21 @@ export const StressImpactView: React.FC<StressImpactViewProps> = ({
         </div>
 
         {/* Column 2: Quotes from Selected Document */}
-        <div className="p-3 rounded-xl border border-[#343430] bg-[#181816] space-y-2">
+        <div className="p-3.5 rounded-xl border border-[#343430] bg-[#181816] space-y-2.5">
           <div className="text-[10.5px] uppercase tracking-wider font-semibold text-[#8C8A82]">
             2. Source Quotations
           </div>
           {!activeSource ? (
             <p className="text-[12px] text-[#7E7C75]">Select a source document.</p>
           ) : (
-            <div className="space-y-2 max-h-[380px] overflow-y-auto">
+            <div className="space-y-2">
               {activeSource.supporting_quotes.map((q, idx) => (
                 <div
                   key={`sup_${q.evidence_id}_${q.claim_id}_${idx}`}
                   className="p-2.5 rounded-lg border border-[#34D399]/30 bg-[#141413] space-y-1"
                 >
-                  <span className="text-[10px] font-mono text-[#34D399]">Supporting · {q.predicate}</span>
-                  <p className="text-[11px] text-[#E6E4DC] italic">&ldquo;{q.quote}&rdquo;</p>
+                  <span className="text-[10.5px] font-mono text-[#7BC29A]">Supporting · {q.predicate}</span>
+                  <p className="text-[11.5px] text-[#E6E4DC] italic leading-relaxed">&ldquo;{q.quote}&rdquo;</p>
                 </div>
               ))}
               {activeSource.opposing_quotes.map((q, idx) => (
@@ -103,8 +106,8 @@ export const StressImpactView: React.FC<StressImpactViewProps> = ({
                   key={`opp_${q.evidence_id}_${q.claim_id}_${idx}`}
                   className="p-2.5 rounded-lg border border-[#F43F5E]/30 bg-[#141413] space-y-1"
                 >
-                  <span className="text-[10px] font-mono text-[#F43F5E]">Opposing · {q.predicate}</span>
-                  <p className="text-[11px] text-[#E6E4DC] italic">&ldquo;{q.quote}&rdquo;</p>
+                  <span className="text-[10.5px] font-mono text-[#FDA4AF]">Opposing · {q.predicate}</span>
+                  <p className="text-[11.5px] text-[#E6E4DC] italic leading-relaxed">&ldquo;{q.quote}&rdquo;</p>
                 </div>
               ))}
             </div>
@@ -112,11 +115,11 @@ export const StressImpactView: React.FC<StressImpactViewProps> = ({
         </div>
 
         {/* Column 3: Dependent Claims */}
-        <div className="p-3 rounded-xl border border-[#343430] bg-[#181816] space-y-2">
+        <div className="p-3.5 rounded-xl border border-[#343430] bg-[#181816] space-y-2.5">
           <div className="text-[10.5px] uppercase tracking-wider font-semibold text-[#8C8A82]">
-            3. Dependent Claims
+            3. Dependent Relationships
           </div>
-          <div className="space-y-1.5 max-h-[380px] overflow-y-auto">
+          <div className="space-y-2">
             {experiment.original_graph.edges.map((edge) => {
               const linked = activeSource
                 ? activeSource.affected_claim_ids.includes(edge.id) ||
@@ -125,7 +128,7 @@ export const StressImpactView: React.FC<StressImpactViewProps> = ({
               return (
                 <div
                   key={edge.id}
-                  className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${
+                  className={`p-2.5 rounded-lg border text-[11.5px] space-y-1 ${
                     linked
                       ? 'border-[#D97757] bg-[#D97757]/10'
                       : 'border-[#2C2C28] bg-[#141413] opacity-60'
@@ -133,10 +136,10 @@ export const StressImpactView: React.FC<StressImpactViewProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[#D97757]">{edge.predicate}</span>
-                    <span className="text-[9.5px] font-mono text-[#A6A59F]">{edge.diff_status}</span>
+                    <span className="text-[10px] font-mono text-[#A6A59F]">{edge.diff_status}</span>
                   </div>
-                  <div className="text-[#E6E4DC] truncate">
-                    Evidence count: {edge.evidence_count}
+                  <div className="text-[#E6E4DC]">
+                    Supporting records: {edge.evidence_count}
                   </div>
                 </div>
               );
@@ -217,7 +220,7 @@ export const StressScenarioComparison: React.FC<StressScenarioComparisonProps> =
   );
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 bg-[#141413] space-y-4">
+    <div className="p-6 bg-[#141413] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-[15px] font-semibold text-[#F0EEE6] flex items-center gap-2">
@@ -293,9 +296,8 @@ export const StressScenarioComparison: React.FC<StressScenarioComparisonProps> =
                     onClick={() => onSelectScenario(sc)}
                     className="hover:bg-[#22221F] cursor-pointer transition-colors"
                   >
-                    <td className="px-3.5 py-2.5 font-medium text-[#F0EEE6]">
+                    <td className="px-3.5 py-2.5 font-medium text-[#F0EEE6]" title={sc.scenarioId}>
                       <div>{sc.title}</div>
-                      <div className="text-[10px] font-mono text-[#7E7C75]">{sc.scenarioId}</div>
                     </td>
                     <td className="px-3.5 py-2.5">
                       <span
