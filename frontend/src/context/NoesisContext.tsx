@@ -603,6 +603,26 @@ export const NoesisProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     refreshAll();
   }, [refreshAll]);
 
+  // Automatically recover disconnected services.
+  useEffect(() => {
+    const reconnect = () => {
+      if (!document.hidden &&
+          (!backendOnline || !llmStatus?.available || !llmStatus?.model_available)) {
+        void refreshAll().catch(() => {});
+      }
+    };
+
+    const timer = window.setInterval(reconnect, 15000);
+    window.addEventListener('online', reconnect);
+    document.addEventListener('visibilitychange', reconnect);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('online', reconnect);
+      document.removeEventListener('visibilitychange', reconnect);
+    };
+  }, [backendOnline, llmStatus?.available, llmStatus?.model_available, refreshAll]);
+
   // Global keyboard shortcuts: Ctrl/Cmd+K, Escape, numeric navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
