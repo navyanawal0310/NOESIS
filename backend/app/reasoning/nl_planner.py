@@ -1117,7 +1117,7 @@ class NLQueryPlanner:
             # Worked on
             if re.search(r"\b(?:who|how\s+many\s+\w+|which\s+\w+)\s+(?:worked\s+on|researched|contributed\s+to)\b", ql):
                 return _single("WORKED_ON", "incoming", EntityType.PERSON)
-            if ent.type == EntityType.PERSON and re.search(r"\bwhat\s+projects?\b.*\b(?:work\s+on|worked\s+on)\b", ql):
+            if ent.type == EntityType.PERSON and re.search(r"\b(?:what|which)\s+projects?\b.*\b(?:work\s+on|worked\s+on)\b", ql):
                 return _single("WORKED_ON", "outgoing", EntityType.PROJECT)
             # Uses
             if re.search(r"\b(?:uses?|used\s+by|rel(?:y|ies)\s+on|utilizes?)\b", ql) and "developed" not in ql:
