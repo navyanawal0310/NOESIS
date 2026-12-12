@@ -1,5 +1,6 @@
 """Local Ollama Provider Implementation with Strict Formatting and Concurrency Control."""
 
+import base64
 import json
 import logging
 import socket
@@ -57,11 +58,22 @@ class OllamaProvider(BaseLLMProvider):
         if settings.ALLOW_CLOUD_LLM:
             logger.warning("ALLOW_CLOUD_LLM is enabled in config, but NOESIS strictly enforces local inference.")
 
+    def _request_headers(self):
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "NOESIS-Agent/1.0",
+        }
+        if settings.OLLAMA_BASIC_AUTH_PASSWORD:
+            credentials = f"noesis:{settings.OLLAMA_BASIC_AUTH_PASSWORD}"
+            token = base64.b64encode(credentials.encode()).decode()
+            headers["Authorization"] = f"Basic {token}"
+        return headers
+
     def check_status(self) -> LLMStatus:
         """Queries /api/tags with health_timeout to detect running Ollama service without blocking inference."""
         url = f"{self.base_url}/api/tags"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "NOESIS-Agent/1.0"})
+            req = urllib.request.Request(url, headers=self._request_headers())
             with urllib.request.urlopen(req, timeout=self.health_timeout) as resp:
                 if resp.status == 200:
                     payload = json.loads(resp.read().decode("utf-8"))
@@ -214,7 +226,7 @@ class OllamaProvider(BaseLLMProvider):
                     req = urllib.request.Request(
                         url,
                         data=data_bytes,
-                        headers={"Content-Type": "application/json", "User-Agent": "NOESIS-Agent/1.0"},
+                        headers=self._request_headers(),
                         method="POST",
                     )
                     with urllib.request.urlopen(req, timeout=self.timeout) as resp:

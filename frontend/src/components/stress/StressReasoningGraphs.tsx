@@ -180,9 +180,9 @@ function toCyElements(
       target: e.target,
       label:
         e.diff_status === 'removed'
-          ? `${e.predicate} [severed]`
+          ? `${e.predicate} (severed)`
           : e.diff_status === 'reduced_evidence'
-          ? `${e.predicate} (${e.evidence_count} ev)`
+          ? `${e.predicate} (${e.evidence_count} quotes)`
           : e.predicate,
       diff_status: e.diff_status,
       is_disputed: e.is_disputed,
@@ -227,8 +227,8 @@ export const StressReasoningGraphs: React.FC<StressReasoningGraphsProps> = ({
         layout: {
           name: Object.keys(positionsCacheRef.current).length > 0 ? 'preset' : 'breadthfirst',
           directed: true,
-          padding: 45,
-          spacingFactor: 1.35,
+          padding: 48,
+          spacingFactor: 1.45,
           animate: false,
         } as any,
         wheelSensitivity: 0.25,
@@ -269,8 +269,8 @@ export const StressReasoningGraphs: React.FC<StressReasoningGraphsProps> = ({
         ),
         style: buildCytoscapeStyle(reducedMotion),
         layout: (hasCached
-          ? { name: 'preset', fit: true, padding: 45 }
-          : { name: 'breadthfirst', directed: true, padding: 45, spacingFactor: 1.35, animate: false }) as any,
+          ? { name: 'preset', fit: true, padding: 48 }
+          : { name: 'breadthfirst', directed: true, padding: 48, spacingFactor: 1.45, animate: false }) as any,
         wheelSensitivity: 0.25,
         minZoom: 0.3,
         maxZoom: 2.5,
@@ -326,9 +326,9 @@ export const StressReasoningGraphs: React.FC<StressReasoningGraphsProps> = ({
     const paths = experiment.modified_result.paths || [];
     const origPaths = experiment.original_result.paths || [];
     return (
-      <div className="p-4 space-y-3 overflow-y-auto h-full bg-[#141413]">
-        <div className="text-[12px] text-[#A6A59F]">
-          Compact Path Summary: <strong className="text-[#F0EEE6]">{paths.length}</strong> surviving of{' '}
+      <div className="p-5 space-y-3 bg-[#141413]">
+        <div className="text-[12.5px] text-[#B0AEA6]">
+          Path Comparison: <strong className="text-[#F0EEE6]">{paths.length}</strong> surviving of{' '}
           <strong className="text-[#F0EEE6]">{origPaths.length}</strong> baseline path(s).
         </div>
         {origPaths.map((path, idx) => {
@@ -339,18 +339,18 @@ export const StressReasoningGraphs: React.FC<StressReasoningGraphsProps> = ({
           return (
             <div
               key={idx}
-              className={`p-3 rounded-lg border space-y-2 ${
+              className={`p-3.5 rounded-xl border space-y-2 transition-colors ${
                 survives
                   ? 'border-[#34D399]/35 bg-[#1B1B19]'
-                  : 'border-[#F43F5E]/35 bg-[#F43F5E]/5 opacity-75'
+                  : 'border-[#F43F5E]/35 bg-[#F43F5E]/5 opacity-80'
               }`}
             >
-              <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className={survives ? 'text-[#34D399]' : 'text-[#F43F5E]'}>
-                  Path #{idx + 1} · {survives ? 'SURVIVES' : 'SEVERED BY EXCLUSION'}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                <span className={`font-medium ${survives ? 'text-[#7BC29A]' : 'text-[#E58A78]'}`}>
+                  Path {idx + 1} — {survives ? 'Survives under tested sources' : 'Broken by exclusion'}
                 </span>
-                <span className="text-[#8C8A82]">
-                  Sources: {path.supporting_document_ids.join(', ')}
+                <span className="text-[11px] text-[#7E7C75]">
+                  Supported by {path.supporting_document_ids.length} source(s)
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
@@ -359,7 +359,7 @@ export const StressReasoningGraphs: React.FC<StressReasoningGraphsProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectNodeId?.(seg.from_entity.id)}
-                      className="px-2 py-0.5 rounded bg-[#242422] border border-[#343430] text-[#F0EEE6] hover:border-[#D97757]"
+                      className="px-2.5 py-1 rounded-md bg-[#242422] border border-[#343430] text-[#F0EEE6] hover:border-[#D97757]"
                     >
                       {seg.from_entity.canonical_name}
                     </button>
@@ -370,7 +370,7 @@ export const StressReasoningGraphs: React.FC<StressReasoningGraphsProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectNodeId?.(seg.to_entity.id)}
-                        className="px-2 py-0.5 rounded bg-[#242422] border border-[#34D399]/40 text-[#F0EEE6] font-semibold"
+                        className="px-2.5 py-1 rounded-md bg-[#242422] border border-[#34D399]/40 text-[#F0EEE6] font-semibold"
                       >
                         {seg.to_entity.canonical_name}
                       </button>
@@ -386,57 +386,60 @@ export const StressReasoningGraphs: React.FC<StressReasoningGraphsProps> = ({
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#141413]">
+    <div className="flex-1 flex flex-col min-h-[420px] bg-[#141413]">
       {/* Accessible Legend Bar */}
-      <div className="px-3 py-1.5 border-b border-[#2C2C28] bg-[#161614] flex flex-wrap items-center gap-3 text-[10.5px] text-[#A6A59F] shrink-0">
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 h-0.5 bg-[#34D399] inline-block" />
-          <span>Unchanged</span>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 border-t-2 border-dotted border-[#F43F5E] inline-block" />
-          <span>Removed / Severed</span>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 border-t-2 border-dashed border-[#F59E0B] inline-block" />
-          <span>Reduced Evidence</span>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 h-0.5 bg-[#06B6D4] inline-block" />
-          <span>Surviving Alternative</span>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 border-t-2 border-dashed border-[#D97757] inline-block" />
-          <span>Remaining Conflict</span>
-        </span>
+      <div className="px-4 py-2 border-b border-[#2C2C28] bg-[#161614] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#A6A59F] shrink-0">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="flex items-center gap-1.5">
+            <span className="w-4 h-0.5 bg-[#34D399] inline-block" />
+            <span>Unchanged</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-4 border-t-2 border-dotted border-[#F43F5E] inline-block" />
+            <span>Removed / Severed</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-4 border-t-2 border-dashed border-[#F59E0B] inline-block" />
+            <span>Reduced Evidence</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-4 h-0.5 bg-[#06B6D4] inline-block" />
+            <span>Surviving Alternative</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-4 border-t-2 border-dashed border-[#D97757] inline-block" />
+            <span>Disputed Claim</span>
+          </span>
+        </div>
+        <span className="text-[11px] text-[#7E7C75]">Click any node or relationship line to inspect supporting quotes</span>
       </div>
 
       {/* Dual or Single Canvas */}
       <div
-        className={`flex-1 min-h-0 grid ${
+        className={`flex-1 min-h-[360px] grid ${
           layoutMode === 'side_by_side' ? 'grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-[#343430]' : 'grid-cols-1'
         }`}
       >
         {(layoutMode === 'side_by_side' || layoutMode === 'overlay') && (
-          <div className="relative min-h-[280px] h-full bg-[#141413]">
-            <div className="absolute top-2.5 left-3 z-10 px-2.5 py-1 rounded bg-[#1B1B19]/90 border border-[#343430] text-[11px] font-medium text-[#F0EEE6]">
+          <div className="relative min-h-[360px] h-full bg-[#141413]">
+            <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md bg-[#1B1B19]/92 border border-[#343430] text-[11.5px] font-medium text-[#F0EEE6]">
               {layoutMode === 'overlay'
                 ? 'Overlay Diff Graph (Before vs After)'
                 : `Original Reasoning Graph (${experiment.conclusion_comparison.original_paths_count} path${
                     experiment.conclusion_comparison.original_paths_count === 1 ? '' : 's'
                   })`}
             </div>
-            <div ref={origContainerRef} className="w-full h-full" />
+            <div ref={origContainerRef} className="w-full h-full min-h-[360px]" />
           </div>
         )}
 
         {(layoutMode === 'side_by_side' || layoutMode === 'modified_focus') && (
-          <div className="relative min-h-[280px] h-full bg-[#141413]">
-            <div className="absolute top-2.5 left-3 z-10 px-2.5 py-1 rounded bg-[#1B1B19]/90 border border-[#343430] text-[11px] font-medium text-[#F0EEE6]">
+          <div className="relative min-h-[360px] h-full bg-[#141413]">
+            <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md bg-[#1B1B19]/92 border border-[#343430] text-[11.5px] font-medium text-[#F0EEE6]">
               Modified Reasoning Graph ({experiment.conclusion_comparison.remaining_paths_count} surviving path
               {experiment.conclusion_comparison.remaining_paths_count === 1 ? '' : 's'})
             </div>
-            <div ref={modContainerRef} className="w-full h-full" />
+            <div ref={modContainerRef} className="w-full h-full min-h-[360px]" />
           </div>
         )}
       </div>

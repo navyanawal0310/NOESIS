@@ -369,8 +369,10 @@ def test_snapshots_backups_and_noesis_package_security(tmp_path: Path):
 
 
 def test_api_workspace_isolation_dedup_versions_and_benchmarks(tmp_path: Path):
+    orig_mode = settings.GRAPH_STORAGE_MODE
     orig_db = settings.SQLITE_DB_PATH
     orig_bak = settings.BACKUP_DIR
+    settings.GRAPH_STORAGE_MODE = "sqlite"
     settings.SQLITE_DB_PATH = str(tmp_path / "api_p07.db")
     settings.BACKUP_DIR = str(tmp_path / "api_backups")
     set_graph_repository(None)
@@ -458,6 +460,7 @@ def test_api_workspace_isolation_dedup_versions_and_benchmarks(tmp_path: Path):
     finally:
         set_graph_repository(None)
         set_workspace_manager(None)
+        settings.GRAPH_STORAGE_MODE = orig_mode
         settings.SQLITE_DB_PATH = orig_db
         settings.BACKUP_DIR = orig_bak
 
@@ -546,4 +549,52 @@ def test_document_truncation_recovery_and_partial_status_smoke(tmp_path: Path):
     assert stored_doc is not None
     for ev in repo.evidence.values():
         assert stored_doc.raw_text[ev.char_offset_start : ev.char_offset_end] == ev.quote
+
+
+def test_in_memory_repository_document_dedup_and_version_lineage():
+    """Verifies InMemoryGraphRepository maintains duplicate detection and v1->v2 version lineage."""
+    from backend.app.graph.in_memory import InMemoryGraphRepository
+
+    orig_mode = settings.GRAPH_STORAGE_MODE
+    settings.GRAPH_STORAGE_MODE = "in_memory"
+    repo = InMemoryGraphRepository()
+    set_graph_repository(repo)
+    set_workspace_manager(None)
+
+    try:
+        with TestClient(app) as client:
+            r1 = client.post(
+                "/api/v1/documents/upload",
+                files={"file": ("memo_mem.txt", b"In-memory briefing v1 content.", "text/plain")},
+            )
+            assert r1.status_code == 201
+            d1_id = r1.json()["document_id"]
+            assert r1.json()["version_number"] == 1
+            assert r1.json()["parent_document_id"] is None
+
+            r_dup = client.post(
+                "/api/v1/documents/upload",
+                files={"file": ("memo_mem.txt", b"In-memory briefing v1 content.", "text/plain")},
+            )
+            assert r_dup.status_code == 409
+
+            r2 = client.post(
+                "/api/v1/documents/upload",
+                files={"file": ("memo_mem.txt", b"In-memory briefing v2 updated content.", "text/plain")},
+            )
+            assert r2.status_code == 201
+            d2_id = r2.json()["document_id"]
+            assert r2.json()["version_number"] == 2
+            assert r2.json()["parent_document_id"] == d1_id
+
+            d1_doc = repo.get_document(d1_id)
+            d2_doc = repo.get_document(d2_id)
+            assert d1_doc is not None and d1_doc.metadata.get("is_latest_version") is False
+            assert d2_doc is not None and d2_doc.metadata.get("is_latest_version") is True
+            versions = repo.list_document_versions()
+            assert [v["version_number"] for v in versions] == [2, 1]
+    finally:
+        set_graph_repository(None)
+        set_workspace_manager(None)
+        settings.GRAPH_STORAGE_MODE = orig_mode
 

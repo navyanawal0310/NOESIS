@@ -1,6 +1,7 @@
 """High-Performance In-Memory Graph Repository with Native Traversal."""
 
 import logging
+import uuid
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from backend.app.graph.base import BaseGraphRepository, GraphRevisions
@@ -21,6 +22,7 @@ class InMemoryGraphRepository(BaseGraphRepository):
         self.claims: Dict[str, Claim] = {}
         self.evidence: Dict[str, Evidence] = {}
         self.documents: Dict[str, Document] = {}
+        self.document_versions: List[Dict[str, Any]] = []
 
         # Granular monotonic revisions for stale cache/plan invalidation
         self._revisions = GraphRevisions()
@@ -68,6 +70,7 @@ class InMemoryGraphRepository(BaseGraphRepository):
         self.claims.clear()
         self.evidence.clear()
         self.documents.clear()
+        self.document_versions.clear()
         self.subject_to_claims.clear()
         self.object_to_claims.clear()
         self.predicate_to_claims.clear()
@@ -279,6 +282,88 @@ class InMemoryGraphRepository(BaseGraphRepository):
 
     def list_documents(self) -> List[Document]:
         return list(self.documents.values())
+
+    def check_document_ingest_status(self, title: str, content_hash: str) -> Dict[str, Any]:
+        """Detects exact duplicate content vs updated version for an existing document title."""
+        norm_title = (title or "").strip().lower()
+        for doc in self.documents.values():
+            proc_status = str((doc.metadata or {}).get("processing_status", "")).lower()
+            if doc.content_hash == content_hash and proc_status != "failed":
+                return {
+                    "status": "duplicate",
+                    "existing_document_id": doc.id,
+                    "existing_title": doc.title,
+                    "version_number": int((doc.metadata or {}).get("version_number", 1)),
+                }
+
+        same_title_docs = [
+            doc
+            for doc in self.documents.values()
+            if (doc.title or "").strip().lower() == norm_title
+        ]
+        if same_title_docs:
+            latest = max(
+                same_title_docs,
+                key=lambda d: int((d.metadata or {}).get("version_number", 1)),
+            )
+            return {
+                "status": "new_version",
+                "parent_document_id": latest.id,
+                "next_version_number": int((latest.metadata or {}).get("version_number", 1)) + 1,
+            }
+        return {"status": "new", "parent_document_id": None, "next_version_number": 1}
+
+    def record_document_version(
+        self,
+        document: Document,
+        version_number: int = 1,
+        parent_document_id: Optional[str] = None,
+        processing_status: str = "indexed",
+        claim_ids: Optional[List[str]] = None,
+        evidence_ids: Optional[List[str]] = None,
+    ) -> str:
+        """Records a version entry for a document and updates latest-version lineage in memory."""
+        version_id = f"docver_{uuid.uuid4().hex[:12]}"
+        norm_title = (document.title or "").strip().lower()
+        if parent_document_id:
+            for doc_id, existing in list(self.documents.items()):
+                if doc_id == parent_document_id or (existing.title or "").strip().lower() == norm_title:
+                    prior_meta = dict(existing.metadata or {})
+                    prior_meta["is_latest_version"] = False
+                    self.documents[doc_id] = existing.model_copy(update={"metadata": prior_meta})
+
+        updated_meta = dict(document.metadata or {})
+        updated_meta["version_number"] = version_number
+        updated_meta["parent_document_id"] = parent_document_id
+        updated_meta["is_latest_version"] = True
+        updated_meta["processing_status"] = processing_status
+        updated_doc = document.model_copy(update={"metadata": updated_meta})
+        self.documents[updated_doc.id] = updated_doc
+
+        self.document_versions.append(
+            {
+                "version_id": version_id,
+                "document_id": document.id,
+                "version_number": int(version_number),
+                "filename": document.title,
+                "content_hash": document.content_hash,
+                "ingestion_timestamp": document.ingestion_timestamp,
+                "processing_status": processing_status,
+                "claim_count": len(claim_ids or []),
+                "evidence_count": len(evidence_ids or []),
+                "metadata": updated_meta,
+            }
+        )
+        return version_id
+
+    def list_document_versions(self) -> List[Dict[str, Any]]:
+        """Lists recorded document versions sorted newest first."""
+        ordered = sorted(
+            self.document_versions,
+            key=lambda row: (str(row.get("ingestion_timestamp", "")), int(row.get("version_number", 1))),
+            reverse=True,
+        )
+        return [dict(row) for row in ordered]
 
     def add_contradiction(self, claim_id_1: str, claim_id_2: str) -> None:
         if claim_id_1 in self.claims and claim_id_2 in self.claims:

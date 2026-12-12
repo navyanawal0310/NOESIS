@@ -148,19 +148,22 @@ export const ConflictRelationshipGraph: React.FC<ConflictRelationshipGraphProps>
 
   return (
     <div className="flex flex-col h-full bg-[#141413]">
-      <div className="px-4 py-2 border-b border-[#2C2C28] bg-[#161614] flex flex-wrap items-center gap-4 text-[11px] text-[#A6A59F]">
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 h-0.5 bg-[#34D399] inline-block" />
-          <span>Assertion A (Solid)</span>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 border-t-2 border-dashed border-[#F43F5E] inline-block" />
-          <span>Assertion B / Opposing (Dashed)</span>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-sm bg-[#D99B43] inline-block" />
-          <span>Evidence Document (Click to open)</span>
-        </span>
+      <div className="px-4 py-2.5 border-b border-[#2C2C28] bg-[#161614] flex flex-wrap items-center justify-between gap-4 text-[11.5px] text-[#A6A59F]">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="flex items-center gap-1.5">
+            <span className="w-4 h-0.5 bg-[#34D399] inline-block" />
+            <span>Claim A (Solid)</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-4 border-t-2 border-dashed border-[#F43F5E] inline-block" />
+            <span>Claim B (Dashed)</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm bg-[#D99B43] inline-block" />
+            <span>Source Document</span>
+          </span>
+        </div>
+        <span className="text-[11px] text-[#7E7C75]">Click any document or arrow to inspect</span>
       </div>
       <div ref={containerRef} className="flex-1 min-h-[300px] w-full" />
     </div>
